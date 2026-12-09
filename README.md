@@ -1,191 +1,202 @@
 <p align="center">
-  <img src="docs/cover.png" alt="E-Helper — Casper Excalibur Control Center" width="100%">
+  <img src="docs/hero.jpg" alt="E-Helper — Casper Excalibur kontrol paneli ve ayarlar penceresi" width="100%">
 </p>
 
 <h1 align="center">E-Helper</h1>
 
 <p align="center">
-  <b>A lightweight, open-source control center for Casper Excalibur gaming laptops.</b><br>
-  Power modes, live telemetry, RGB keyboard lighting and per-app profiles in a single portable executable.
+  <b>Casper Excalibur oyun laptopları için hafif ve açık kaynaklı kontrol merkezi.</b><br>
+  Güç modları, canlı donanım verileri, RGB klavye aydınlatması ve uygulamaya özel profiller tek bir taşınabilir exe dosyasında.
 </p>
 
 <p align="center">
-  <a href="https://github.com/berkevnl/E-Helper/releases/latest"><img src="https://img.shields.io/github/v/release/berkevnl/E-Helper?style=flat-square&color=0078D4&label=release" alt="Latest release"></a>
-  <a href="https://github.com/berkevnl/E-Helper/releases"><img src="https://img.shields.io/github/downloads/berkevnl/E-Helper/total?style=flat-square&color=0078D4&label=downloads" alt="Downloads"></a>
+  <a href="https://github.com/berkevnl/E-Helper/releases/latest"><img src="https://img.shields.io/github/v/release/berkevnl/E-Helper?style=flat-square&color=0078D4&label=s%C3%BCr%C3%BCm" alt="Son sürüm"></a>
+  <a href="https://github.com/berkevnl/E-Helper/releases"><img src="https://img.shields.io/github/downloads/berkevnl/E-Helper/total?style=flat-square&color=0078D4&label=indirme" alt="İndirme"></a>
   <a href="https://dotnet.microsoft.com/download/dotnet/8.0"><img src="https://img.shields.io/badge/.NET-8.0-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET 8"></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20x64-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Windows 10/11 x64">
-  <a href="https://hub.xerj.org/contributors/berkevnl"><img src="https://hub.xerj.org/contributors/berkevnl/badge.svg" alt="XERJ Corpus Hub contributor"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-green?style=flat-square" alt="GPL-3.0"></a>
+  <a href="https://hub.xerj.org/contributors/berkevnl"><img src="https://hub.xerj.org/contributors/berkevnl/badge.svg" alt="XERJ Derlem Merkezi katkıcısı"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/lisans-GPL--3.0-green?style=flat-square" alt="GPL-3.0"></a>
 </p>
 
 <p align="center">
-  <a href="README.tr.md">Türkçe</a> ·
-  <a href="https://github.com/berkevnl/E-Helper/releases/latest">Download</a> ·
-  <a href="#features">Features</a> ·
-  <a href="#compatibility">Compatibility</a> ·
-  <a href="#building-from-source">Build</a>
+  <a href="README_en.md">English</a> ·
+  <a href="#tanıtım-videosu">Video</a> ·
+  <a href="https://github.com/berkevnl/E-Helper/releases/latest">İndir</a> ·
+  <a href="#özellikler">Özellikler</a> ·
+  <a href="#uyumluluk">Uyumluluk</a> ·
+  <a href="#kaynak-koddan-derleme">Derleme</a>
 </p>
 
 ---
 
-## Overview
+## Tanıtım Videosu
 
-**E-Helper** replaces the vendor *Excalibur Control Center* with a small, fast and privacy-respecting utility. It talks directly to the laptop's Embedded Controller (EC) through ACPI WMI and reads NVIDIA GPU data through NVML. There are no background services, no telemetry and nothing to install.
+<p align="center">
+  <a href="https://youtube.com/shorts/RYL9SQN-yG8">
+    <img src="docs/video-preview.jpg" alt="E-Helper tanıtım videosu" width="320">
+  </a>
+  <br>
+  <sub><a href="https://youtube.com/shorts/RYL9SQN-yG8">▶ Tanıtım videosunu YouTube'da izle (35 sn)</a></sub>
+</p>
 
-Inspired by [G-Helper](https://github.com/seerge/g-helper), E-Helper lives in the system tray and opens a compact flyout panel with a single click.
+## Genel Bakış
+
+**E-Helper**, üreticinin *Excalibur Control Center* yazılımının yerini alan küçük, hızlı ve gizliliğe saygılı bir araçtır. Laptopun gömülü denetleyicisiyle (EC) doğrudan ACPI WMI üzerinden, NVIDIA ekran kartıyla ise NVML üzerinden haberleşir. Arka plan servisi, telemetri ya da kurulum gerektirmez.
+
+[G-Helper](https://github.com/seerge/g-helper)'dan ilham alan E-Helper, sistem tepsisinde çalışır ve tek tıkla kompakt bir kontrol paneli açar.
 
 <p align="center">
   <a href="https://github.com/berkevnl/E-Helper/releases/latest">
-    <img src="https://img.shields.io/badge/Download_latest_release-ZIP_~64_MB-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download the latest release" height="40">
+    <img src="https://img.shields.io/badge/Son_s%C3%BCr%C3%BCm%C3%BC_indir-ZIP_~64_MB-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Son sürümü indir" height="40">
   </a>
   <br>
-  <sub>Portable: extract and run. No installer and no separate .NET runtime required.</sub>
+  <sub>Taşınabilir: arşivden çıkarın ve çalıştırın. Kurulum veya ayrıca .NET yüklemek gerekmez.</sub>
 </p>
 
-## Highlights
+## Öne Çıkanlar
 
-| | Vendor Control Center | E-Helper |
+| | Üretici Control Center | E-Helper |
 | :--- | :--- | :--- |
-| **Memory use** | Several hundred MB | ~5–10 MB in tray · ~30–50 MB with panel open |
-| **Background services** | Multiple resident services | None |
-| **Telemetry / analytics** | Enabled | None, fully local |
-| **Installation** | Installer + drivers | Single portable executable |
-| **Panel open time** | Seconds | Instant |
-| **Settings after reboot** | May reset | Re-applied automatically after logon |
-| **Updates** | Manual download | One-click in-app update |
+| **Bellek kullanımı** | Yüzlerce MB | Tepside ~5–10 MB · panel açıkken ~30–50 MB |
+| **Arka plan servisleri** | Birden fazla sürekli servis | Yok |
+| **Telemetri / analiz** | Açık | Yok, tamamen yerel |
+| **Kurulum** | Kurulum sihirbazı + sürücüler | Tek taşınabilir exe |
+| **Panel açılış süresi** | Saniyeler | Anında |
+| **Yeniden başlatma sonrası ayarlar** | Sıfırlanabilir | Oturum açıldıktan sonra otomatik uygulanır |
+| **Güncellemeler** | Elle indirme | Uygulama içinden tek tık |
 
-## Features
+## Özellikler
 
-### Power modes
-- **Eco**, **Balanced** and **Performance** profiles written directly to the EC.
-- Each mode also switches the matching Windows power plan (Power saver / Balanced / High performance).
+### Güç modları
+- **Tasarruf**, **Dengeli** ve **Performans** modları doğrudan EC'ye yazılır.
+- Her mod, ilgili Windows güç planını da (Güç tasarrufu / Dengeli / Yüksek performans) etkinleştirir.
 
-### Live telemetry
-- CPU and GPU temperature, fan speed (RPM) and usage.
-- NVIDIA GPU temperature read from the driver via **NVML**, which is more accurate than the EC sensor.
-- RAM and system drive (C:) usage.
-- Tray icon tooltip shows CPU/GPU temperature and fan speed without opening the panel.
+### Canlı donanım verileri
+- İşlemci ve ekran kartı sıcaklığı, fan hızı (RPM) ve kullanım oranı.
+- NVIDIA ekran kartı sıcaklığı sürücüden **NVML** ile okunur; EC sensöründen daha doğrudur.
+- RAM ve sistem diski (C:) kullanımı.
+- Tepsi simgesinin üzerine gelince paneli açmadan CPU/GPU sıcaklığı ve fan hızı görünür.
 
-### RGB keyboard lighting
-| Mode | Description |
+### RGB klavye aydınlatması
+| Mod | Açıklama |
 | :--- | :--- |
-| **Static** | One color across the whole keyboard |
-| **Breathing** | Hardware breathing effect |
-| **Dynamic** | Hardware color cycle |
-| **Spectrum** | Smooth, synchronized full-spectrum cycle |
-| **Rainbow** | Rainbow wave flowing left → right |
-| **3-Zone** | Independent color for left, center and right zones |
+| **Sabit** | Tüm klavyede tek renk |
+| **Nefes** | Donanım tabanlı nefes efekti |
+| **Dinamik** | Donanım tabanlı renk döngüsü |
+| **Spektrum** | Tüm tuşlarda eş zamanlı, akıcı renk geçişi |
+| **Gökkuşağı** | Soldan sağa akan gökkuşağı dalgası |
+| **3-Bölge** | Sol, orta ve sağ bölgeye ayrı renk |
 
-- Brightness: **Off / 50% / 100%**.
-- Animation speed for Spectrum and Rainbow: **Slow / Medium / Fast**.
-- Color picker with HSV canvas, HEX input and quick swatches; the keyboard previews the color live.
-- **Sleep timer:** turns the backlight off after 15 s, 30 s, 45 s, 60 s or 5 min of inactivity and restores it on the next keyboard, mouse or touchpad input.
+- Parlaklık: **Kapalı / %50 / %100**.
+- Spektrum ve Gökkuşağı için animasyon hızı: **Yavaş / Orta / Hızlı**.
+- HSV paleti, HEX girişi ve hazır renklerle renk seçici; seçilen renk klavyede anında önizlenir.
+- **Uyku zamanlayıcısı:** 15 sn, 30 sn, 45 sn, 60 sn veya 5 dk işlem yapılmadığında klavye ışığını kapatır; klavye, fare ya da touchpad hareketinde son ayarlarla geri açar.
 
-### Application profiles
-- Bind a power mode + lighting setup to any game or application (`.exe`).
-- The profile is applied automatically when the application is in use and your own settings are restored when it closes.
-- Pick the app from the list of running processes or browse for the executable.
+### Uygulama profilleri
+- Herhangi bir oyun veya uygulamaya (`.exe`) güç modu ve aydınlatma ayarı bağlayın.
+- Uygulama kullanılırken profil otomatik uygulanır, kapandığında kendi ayarlarınıza geri dönülür.
+- Uygulamayı çalışan işlemler listesinden seçebilir ya da exe dosyasına göz atabilirsiniz.
 
-### Interface
-- Dark and light themes, plus 8 accent colors.
-- Turkish and English, switchable instantly without restart.
-- Optional start with Windows through Task Scheduler (no UAC prompt at logon).
-- Automatic update check on startup; one click downloads, replaces and restarts the app.
+### Arayüz
+- Koyu ve açık tema, 8 farklı vurgu rengi.
+- Türkçe ve İngilizce; yeniden başlatmadan anında değişir.
+- İsteğe bağlı Windows ile başlatma (Görev Zamanlayıcı ile; oturum açılışında UAC sorusu çıkmaz).
+- Açılışta otomatik güncelleme kontrolü; tek tıkla indirir, değiştirir ve yeniden başlatır.
 
-## Compatibility
+## Uyumluluk
 
-E-Helper targets **Casper Excalibur** laptops that use the Quanta ACPI/WMI EC interface.
+E-Helper, Quanta ACPI/WMI EC arayüzünü kullanan **Casper Excalibur** laptoplar için geliştirilmiştir.
 
-**Verified on hardware:** G770 · G850 / G860 · G870 · G911
+**Donanımda test edilenler:** G770 · G850 / G860 · G870 · G911
 
-**Expected to work (same EC interface):** G780 · G900 · G920
+**Çalışması beklenenler (aynı EC arayüzü):** G780 · G900 · G920
 
 > [!NOTE]
-> On unsupported machines E-Helper starts in **simulation mode** and does not send any commands to the hardware.
+> Desteklenmeyen cihazlarda E-Helper **simülasyon modunda** açılır ve donanıma hiçbir komut göndermez.
 
-**Requirements:** Windows 10 or 11 (64-bit), administrator rights (required by Windows for ACPI WMI access). An NVIDIA GPU is optional; it is used for GPU temperature and usage readings.
+**Gereksinimler:** Windows 10 veya 11 (64-bit) ve yönetici izni (Windows, ACPI WMI erişimi için bunu zorunlu tutar). NVIDIA ekran kartı isteğe bağlıdır; GPU sıcaklığı ve kullanımı için kullanılır.
 
-## Getting started
+## Hızlı Başlangıç
 
-1. Download `E-Helper-vX.Y.Z-win-x64.zip` from the **[latest release](https://github.com/berkevnl/E-Helper/releases/latest)**.
-2. Extract it to a permanent folder, for example `C:\Tools\E-Helper`.
-3. Run `E-Helper.exe` as administrator.
-4. E-Helper appears in the system tray next to the clock. Click the icon to open the panel.
-5. Optionally enable **Start with Windows** in **Settings**.
+1. **[Son sürüm](https://github.com/berkevnl/E-Helper/releases/latest)** sayfasından `E-Helper-vX.Y.Z-win-x64.zip` dosyasını indirin.
+2. Kalıcı bir klasöre çıkarın, örneğin `C:\Tools\E-Helper`.
+3. `E-Helper.exe` dosyasını yönetici olarak çalıştırın.
+4. E-Helper saatin yanındaki sistem tepsisine yerleşir. Paneli açmak için simgeye tıklayın.
+5. İsterseniz **Ayarlar** bölümünden **Başlangıçta Çalıştır** seçeneğini açın.
 
-Settings are stored in `%LOCALAPPDATA%\E-Helper\config.json`.
+Ayarlar `%LOCALAPPDATA%\E-Helper\config.json` dosyasında saklanır.
 
 > [!TIP]
-> The release also contains the uncompressed `E-Helper.exe` (~156 MB). The ZIP package (~64 MB) contains the same self-contained application and downloads faster.
+> Release sayfasında sıkıştırılmamış `E-Helper.exe` (~156 MB) da bulunur. ZIP paketi (~64 MB) aynı uygulamayı içerir ve daha hızlı iner.
 
-## How it works
+## Nasıl Çalışır
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │                 E-Helper  (WPF · .NET 8)                     │
-│   Tray flyout · Settings · Profile watcher · Auto-updater    │
+│   Tepsi paneli · Ayarlar · Profil izleyici · Güncelleyici    │
 └───────────────┬───────────────────────────────┬──────────────┘
                 │ ACPI WMI (root\WMI)           │ NVML
                 ▼                               ▼
      ┌──────────────────────┐        ┌──────────────────────┐
-     │  Casper / Quanta EC  │        │  NVIDIA GPU driver   │
-     │  power · fans · RGB  │        │  temp · fan · usage  │
+     │  Casper / Quanta EC  │        │  NVIDIA GPU sürücüsü │
+     │  güç · fan · RGB     │        │  sıcaklık · fan · %  │
      └──────────────────────┘        └──────────────────────┘
 ```
 
-- **EC bridge:** commands are sent as `SMI_STRUCT_S` packets through the `RW_GMWMI` WMI class.
-  - `0xFA00` read · `0xFB00` write
-  - Sub-functions: `0x0100` LED · `0x0200` CPU/GPU telemetry · `0x0205` fan speed · `0x0206` fan override · `0x0300` power mode
-- **NVML:** `nvml.dll` is loaded at runtime. If no NVIDIA driver is present, GPU readings are simply skipped.
-- **Startup:** a scheduled task with `HighestAvailable` run level starts E-Helper at logon; saved settings are re-applied shortly afterwards because the EC can reset its state during boot.
-- **Memory:** the working set is trimmed when the panel is hidden, keeping the tray footprint small.
-- **Privacy:** the only network request is the update check against the GitHub Releases API.
+- **EC köprüsü:** komutlar `RW_GMWMI` WMI sınıfı üzerinden `SMI_STRUCT_S` paketleri olarak gönderilir.
+  - `0xFA00` okuma · `0xFB00` yazma
+  - Alt fonksiyonlar: `0x0100` LED · `0x0200` CPU/GPU verileri · `0x0205` fan hızı · `0x0206` fan kontrolü · `0x0300` güç modu
+- **NVML:** `nvml.dll` çalışma anında yüklenir. NVIDIA sürücüsü yoksa GPU değerleri atlanır.
+- **Başlangıç:** `HighestAvailable` yetkili bir zamanlanmış görev E-Helper'ı oturum açılışında başlatır. EC açılış sırasında durumunu sıfırlayabildiği için kayıtlı ayarlar kısa bir süre sonra yeniden uygulanır.
+- **Bellek:** panel gizlendiğinde çalışma belleği küçültülür, böylece tepsideki bellek kullanımı düşük kalır.
+- **Gizlilik:** uygulamanın yaptığı tek ağ isteği GitHub Releases API'sine yapılan güncelleme kontrolüdür.
 
-## Building from source
+## Kaynak Koddan Derleme
 
-**Prerequisites:** Windows 10/11 x64, [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) or newer.
+**Gereksinimler:** Windows 10/11 x64, [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) veya üzeri.
 
 ```powershell
 git clone https://github.com/berkevnl/E-Helper.git
 cd E-Helper
 
-# Release build
+# Release derlemesi
 dotnet build src/EHelper/EHelper.csproj -c Release
 
-# Self-contained single-file build + release ZIP (output: publish-standalone\)
+# Bağımsız tek dosya derleme + release ZIP (çıktı: publish-standalone\)
 powershell -ExecutionPolicy Bypass -File scripts/build-and-sign.ps1 -SkipSign
 ```
 
-The application version is defined once in `src/EHelper/EHelper.csproj`.
+Uygulama sürümü yalnızca `src/EHelper/EHelper.csproj` dosyasında tanımlıdır.
 
-### Project structure
+### Proje yapısı
 
 ```
 src/EHelper/
-├── Core/          Domain types: power/LED enums, IHardwareProvider, AppProfile, hardware detection
+├── Core/          Temel tipler: güç/LED enum'ları, IHardwareProvider, AppProfile, donanım algılama
 ├── Hardware/
-│   ├── Casper/      EC bridge over ACPI WMI, SMI packet layout, Windows power plans
-│   ├── Common/      NVIDIA NVML interop
-│   └── Simulation/  Mock provider used on unsupported machines
-├── Services/      Telemetry polling, profile watcher, keyboard idle timer, updater,
-│                  startup task, localization, memory trimming
-├── Config/        Settings model and config.json persistence
-├── UI/            Settings, profile editor, color picker, tray icon, theme helpers
-├── MainWindow.*   Tray flyout panel
-└── App.*          Startup, single-instance handling, service wiring
-scripts/build-and-sign.ps1   Builds standalone + framework-dependent binaries and the release ZIP
+│   ├── Casper/      ACPI WMI üzerinden EC köprüsü, SMI paket yapısı, Windows güç planları
+│   ├── Common/      NVIDIA NVML entegrasyonu
+│   └── Simulation/  Desteklenmeyen cihazlarda kullanılan simülasyon sağlayıcısı
+├── Services/      Telemetri, profil izleyici, klavye uyku zamanlayıcısı, güncelleyici,
+│                  başlangıç görevi, dil desteği, bellek optimizasyonu
+├── Config/        Ayar modeli ve config.json kaydı
+├── UI/            Ayarlar, profil düzenleyici, renk seçici, tepsi simgesi, tema yardımcıları
+├── MainWindow.*   Tepsi kontrol paneli
+└── App.*          Başlatma, tek örnek kontrolü, servislerin bağlanması
+scripts/build-and-sign.ps1   Bağımsız ve framework'e bağlı exe'leri ve release ZIP'ini üretir
 ```
 
-## Contributing
+## Katkıda Bulunma
 
-Bug reports and pull requests are welcome. When reporting a hardware issue, please include your exact Excalibur model and BIOS version.
+Hata bildirimleri ve pull request'ler memnuniyetle karşılanır. Donanımla ilgili bir sorun bildirirken lütfen tam Excalibur modelinizi ve BIOS sürümünüzü belirtin.
 
-## Acknowledgments
+## Teşekkür
 
-Inspired by **[G-Helper](https://github.com/seerge/g-helper)** by [Seerge](https://github.com/seerge).
+**[G-Helper](https://github.com/seerge/g-helper)** ve geliştiricisi [Seerge](https://github.com/seerge)'den ilham alınmıştır.
 
-## License & disclaimer
+## Lisans ve Sorumluluk Reddi
 
-Released under the **[GNU GPL v3.0](LICENSE)**, provided without any warranty.
+**[GNU GPL v3.0](LICENSE)** lisansı ile, hiçbir garanti verilmeksizin dağıtılır.
 
-E-Helper is an independent community project and is not affiliated with or endorsed by Casper Bilgisayar Sistemleri A.Ş. *Casper*, *Excalibur*, *Windows* and *NVIDIA* are trademarks of their respective owners and are used only to describe compatibility.
+E-Helper bağımsız bir topluluk projesidir; Casper Bilgisayar Sistemleri A.Ş. ile bir bağlantısı yoktur ve onun tarafından desteklenmemektedir. *Casper*, *Excalibur*, *Windows* ve *NVIDIA* ilgili sahiplerinin ticari markalarıdır ve yalnızca uyumluluğu belirtmek için kullanılmıştır.
