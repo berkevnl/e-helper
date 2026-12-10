@@ -157,37 +157,50 @@ namespace EHelper.UI
             }
         }
 
+        /// <summary>
+        /// Last-resort icon drawn in code when no asset is found. Mirrors the 3-devir mark:
+        /// green rounded square, dark bar and open arc clipped to a circle (512-unit design grid).
+        /// </summary>
         private static Icon GenerateFallbackIcon()
         {
             const int size = 64;
+            const float k = size / 512f;
             using var bmp = new Bitmap(size, size);
             using (var g = Graphics.FromImage(bmp))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
-                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-                g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
                 g.Clear(Color.Transparent);
 
-                // Sleek dark squircle with neon green border & badge
-                using var bgBrush = new SolidBrush(Color.FromArgb(255, 26, 29, 34));
-                using var greenPen = new Pen(Color.FromArgb(255, 34, 197, 94), 2.5f);
-                g.FillEllipse(bgBrush, 2, 2, size - 5, size - 5);
-                g.DrawEllipse(greenPen, 2, 2, size - 5, size - 5);
-
-                // Neon green bold 'E'
-                using var textBrush = new SolidBrush(Color.FromArgb(255, 34, 197, 94));
-                using var font = new Font("Segoe UI", 24, FontStyle.Bold, GraphicsUnit.Pixel);
-                using var format = new StringFormat
+                using var greenBrush = new SolidBrush(Color.FromArgb(255, 0x74, 0xE8, 0x3A));
+                using (var squircle = RoundedRect(16 * k, 16 * k, 480 * k, 480 * k, 108 * k))
                 {
-                    Alignment = StringAlignment.Center,
-                    LineAlignment = StringAlignment.Center
-                };
+                    g.FillPath(greenBrush, squircle);
+                }
 
-                g.DrawString("E", font, textBrush, new RectangleF(0, -1, size, size), format);
+                using (var clip = new GraphicsPath())
+                {
+                    clip.AddEllipse(80 * k, 80 * k, 352 * k, 352 * k);
+                    g.SetClip(clip);
+                }
+
+                using var darkPen = new Pen(Color.FromArgb(255, 0x11, 0x15, 0x0E), 76 * k);
+                g.DrawLine(darkPen, 120 * k, 256 * k, 440 * k, 256 * k);
+                g.DrawArc(darkPen, 118 * k, 118 * k, 276 * k, 276 * k, 0, -315);
             }
 
             return BitmapToIcon(bmp);
+        }
+
+        private static GraphicsPath RoundedRect(float x, float y, float w, float h, float r)
+        {
+            var path = new GraphicsPath();
+            float d = r * 2;
+            path.AddArc(x, y, d, d, 180, 90);
+            path.AddArc(x + w - d, y, d, d, 270, 90);
+            path.AddArc(x + w - d, y + h - d, d, d, 0, 90);
+            path.AddArc(x, y + h - d, d, d, 90, 90);
+            path.CloseFigure();
+            return path;
         }
     }
 }
