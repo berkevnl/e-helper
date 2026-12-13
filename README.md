@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Casper Excalibur oyun laptopları için hafif ve açık kaynaklı kontrol merkezi.</b><br>
-  Güç modları, canlı donanım verileri, RGB klavye aydınlatması ve uygulamaya özel profiller tek bir taşınabilir exe dosyasında.
+  Güç modları, canlı donanım verileri, RGB klavye aydınlatması ve uygulama profilleri — tek bir taşınabilir exe dosyasında.
 </p>
 
 <p align="center">
@@ -20,8 +20,8 @@
 
 <p align="center">
   <a href="README_en.md">English</a> ·
-  <a href="#tanıtım-videosu">Video</a> ·
   <a href="https://github.com/berkevnl/E-Helper/releases/latest">İndir</a> ·
+  <a href="#kurulum">Kurulum</a> ·
   <a href="#özellikler">Özellikler</a> ·
   <a href="#uyumluluk">Uyumluluk</a> ·
   <a href="#kaynak-koddan-derleme">Derleme</a>
@@ -29,53 +29,58 @@
 
 ---
 
-## Tanıtım Videosu
-
-<p align="center">
-  <a href="https://youtube.com/shorts/RYL9SQN-yG8">
-    <img src="docs/video-preview.jpg" alt="E-Helper tanıtım videosu" width="320">
-  </a>
-  <br>
-  <sub><a href="https://youtube.com/shorts/RYL9SQN-yG8">▶ Tanıtım videosunu YouTube'da izle (35 sn)</a></sub>
-</p>
-
 ## Genel Bakış
 
-**E-Helper**, üreticinin *Excalibur Control Center* yazılımının yerini alan küçük, hızlı ve gizliliğe saygılı bir araçtır. Laptopun gömülü denetleyicisiyle (EC) doğrudan ACPI WMI üzerinden, NVIDIA ekran kartıyla ise NVML üzerinden haberleşir. Arka plan servisi, telemetri ya da kurulum gerektirmez.
+**E-Helper**, üreticinin *Excalibur Control Center* yazılımına hafif bir alternatiftir. Laptopun gömülü denetleyicisiyle (EC) ACPI WMI üzerinden, NVIDIA ekran kartıyla ise NVML üzerinden haberleşir.
 
-[G-Helper](https://github.com/seerge/g-helper)'dan ilham alan E-Helper, sistem tepsisinde çalışır ve tek tıkla kompakt bir kontrol paneli açar.
+- **Sistem tepsisinde çalışır:** Tek tıkla kompakt bir kontrol paneli açılır.
+- **Kurulum gerektirmez:** Tek bir taşınabilir exe, ayrıca .NET yüklemeye gerek yoktur.
+- **Arka plan servisi ve telemetri yoktur:** Tüm veriler yerel kalır.
+
+[G-Helper](https://github.com/seerge/g-helper)'dan ilham alınmıştır.
 
 <p align="center">
   <a href="https://github.com/berkevnl/E-Helper/releases/latest">
     <img src="https://img.shields.io/badge/Son_s%C3%BCr%C3%BCm%C3%BC_indir-ZIP_~64_MB-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Son sürümü indir" height="40">
   </a>
-  <br>
-  <sub>Taşınabilir: arşivden çıkarın ve çalıştırın. Kurulum veya ayrıca .NET yüklemek gerekmez.</sub>
 </p>
 
-## Öne Çıkanlar
+## Neden E-Helper?
 
 | | Üretici Control Center | E-Helper |
 | :--- | :--- | :--- |
 | **Bellek kullanımı** | Yüzlerce MB | Tepside ~5–10 MB · panel açıkken ~30–50 MB |
 | **Arka plan servisleri** | Birden fazla sürekli servis | Yok |
 | **Telemetri / analiz** | Açık | Yok, tamamen yerel |
-| **Kurulum** | Kurulum sihirbazı + sürücüler | Tek taşınabilir exe |
+| **Kurulum** | Kurulum sihirbazı ve sürücüler | Tek taşınabilir exe |
 | **Panel açılış süresi** | Saniyeler | Anında |
 | **Yeniden başlatma sonrası ayarlar** | Sıfırlanabilir | Oturum açıldıktan sonra otomatik uygulanır |
-| **Güncellemeler** | Elle indirme | Uygulama içinden tek tık |
+| **Güncellemeler** | Elle indirme | Uygulama içinden tek tıkla |
+
+## 📦 Kurulum
+
+1. **[Son sürüm](https://github.com/berkevnl/E-Helper/releases/latest)** sayfasından `E-Helper-vX.Y.Z-win-x64.zip` dosyasını indirin.
+2. Kalıcı bir klasöre çıkarın, örneğin `C:\Tools\E-Helper`.
+3. `E-Helper.exe` dosyasını **yönetici olarak** çalıştırın.
+4. Uygulama saatin yanındaki sistem tepsisine yerleşir. Paneli açmak için simgeye tıklayın.
+5. İsterseniz **Ayarlar** bölümünden **Başlangıçta çalıştır** seçeneğini açın.
+
+Ayarlar `%LOCALAPPDATA%\E-Helper\config.json` dosyasında saklanır.
+
+> [!TIP]
+> Release sayfasında sıkıştırılmamış `E-Helper.exe` (~156 MB) dosyası da bulunur. ZIP paketi (~64 MB) aynı uygulamayı içerir ve daha hızlı iner.
 
 ## Özellikler
 
 ### Güç modları
 - **Tasarruf**, **Dengeli** ve **Performans** modları doğrudan EC'ye yazılır.
-- Her mod, ilgili Windows güç planını da (Güç tasarrufu / Dengeli / Yüksek performans) etkinleştirir.
+- Her mod, karşılık gelen Windows güç planını da etkinleştirir (Güç tasarrufu / Dengeli / Yüksek performans).
 
 ### Canlı donanım verileri
 - İşlemci ve ekran kartı sıcaklığı, fan hızı (RPM) ve kullanım oranı.
 - NVIDIA ekran kartı sıcaklığı sürücüden **NVML** ile okunur; EC sensöründen daha doğrudur.
 - RAM ve sistem diski (C:) kullanımı.
-- Tepsi simgesinin üzerine gelince paneli açmadan CPU/GPU sıcaklığı ve fan hızı görünür.
+- Tepsi simgesinin üzerine gelindiğinde panel açılmadan CPU/GPU sıcaklığı ve fan hızı görünür.
 
 ### RGB klavye aydınlatması
 | Mod | Açıklama |
@@ -85,49 +90,40 @@
 | **Dinamik** | Donanım tabanlı renk döngüsü |
 | **Spektrum** | Tüm tuşlarda eş zamanlı, akıcı renk geçişi |
 | **Gökkuşağı** | Soldan sağa akan gökkuşağı dalgası |
-| **3-Bölge** | Sol, orta ve sağ bölgeye ayrı renk |
+| **3 Bölge** | Sol, orta ve sağ bölgeye ayrı renk |
 
 - Parlaklık: **Kapalı / %50 / %100**.
 - Spektrum ve Gökkuşağı için animasyon hızı: **Yavaş / Orta / Hızlı**.
 - HSV paleti, HEX girişi ve hazır renklerle renk seçici; seçilen renk klavyede anında önizlenir.
-- **Uyku zamanlayıcısı:** 15 sn, 30 sn, 45 sn, 60 sn veya 5 dk işlem yapılmadığında klavye ışığını kapatır; klavye, fare ya da touchpad hareketinde son ayarlarla geri açar.
+- **Uyku zamanlayıcısı:** 15 sn, 30 sn, 45 sn, 60 sn veya 5 dk hareketsizlikten sonra klavye ışığını kapatır. Klavye, fare veya touchpad hareketiyle son ayarlarla geri açılır.
 
 ### Uygulama profilleri
-- Herhangi bir oyun veya uygulamaya (`.exe`) güç modu ve aydınlatma ayarı bağlayın.
-- Uygulama kullanılırken profil otomatik uygulanır, kapandığında kendi ayarlarınıza geri dönülür.
-- Uygulamayı çalışan işlemler listesinden seçebilir ya da exe dosyasına göz atabilirsiniz.
+- Herhangi bir oyun ya da uygulamaya (`.exe`) güç modu ve aydınlatma ayarı bağlanabilir.
+- Uygulama çalışırken profil otomatik uygulanır; uygulama kapandığında kendi ayarlarınıza geri dönülür.
+- Uygulama, çalışan işlemler listesinden seçilebilir ya da exe dosyasına göz atılarak eklenebilir.
 
 ### Arayüz
 - Koyu ve açık tema, 8 farklı vurgu rengi.
 - Türkçe ve İngilizce; yeniden başlatmadan anında değişir.
-- İsteğe bağlı Windows ile başlatma (Görev Zamanlayıcı ile; oturum açılışında UAC sorusu çıkmaz).
-- Açılışta otomatik güncelleme kontrolü; tek tıkla indirir, değiştirir ve yeniden başlatır.
+- İsteğe bağlı Windows ile başlatma (Görev Zamanlayıcı üzerinden; oturum açılışında UAC sorusu çıkmaz).
+- Açılışta otomatik güncelleme kontrolü; tek tıkla indirir, uygulamayı değiştirir ve yeniden başlatır.
 
 ## Uyumluluk
 
 E-Helper, Quanta ACPI/WMI EC arayüzünü kullanan **Casper Excalibur** laptoplar için geliştirilmiştir.
 
-**Donanımda test edilenler:** G770 · G850 / G860 · G870 · G911
-
-**Çalışması beklenenler (aynı EC arayüzü):** G780 · G900 · G920
+| Durum | Modeller |
+| :--- | :--- |
+| ✅ **Donanımda test edildi** | G770 · G850 / G860 · G870 · G911 |
+| 🟡 **Çalışması beklenen** (aynı EC arayüzü) | G780 · G900 · G920 |
 
 > [!NOTE]
 > Desteklenmeyen cihazlarda E-Helper **simülasyon modunda** açılır ve donanıma hiçbir komut göndermez.
 
-**Gereksinimler:** Windows 10 veya 11 (64-bit) ve yönetici izni (Windows, ACPI WMI erişimi için bunu zorunlu tutar). NVIDIA ekran kartı isteğe bağlıdır; GPU sıcaklığı ve kullanımı için kullanılır.
-
-## Hızlı Başlangıç
-
-1. **[Son sürüm](https://github.com/berkevnl/E-Helper/releases/latest)** sayfasından `E-Helper-vX.Y.Z-win-x64.zip` dosyasını indirin.
-2. Kalıcı bir klasöre çıkarın, örneğin `C:\Tools\E-Helper`.
-3. `E-Helper.exe` dosyasını yönetici olarak çalıştırın.
-4. E-Helper saatin yanındaki sistem tepsisine yerleşir. Paneli açmak için simgeye tıklayın.
-5. İsterseniz **Ayarlar** bölümünden **Başlangıçta Çalıştır** seçeneğini açın.
-
-Ayarlar `%LOCALAPPDATA%\E-Helper\config.json` dosyasında saklanır.
-
-> [!TIP]
-> Release sayfasında sıkıştırılmamış `E-Helper.exe` (~156 MB) da bulunur. ZIP paketi (~64 MB) aynı uygulamayı içerir ve daha hızlı iner.
+**Gereksinimler**
+- Windows 10 veya 11 (64-bit).
+- Yönetici izni. Windows, ACPI WMI erişimi için bunu zorunlu tutar.
+- NVIDIA ekran kartı isteğe bağlıdır; yalnızca GPU sıcaklığı ve kullanım verileri için kullanılır.
 
 ## Nasıl Çalışır
 
@@ -144,17 +140,17 @@ Ayarlar `%LOCALAPPDATA%\E-Helper\config.json` dosyasında saklanır.
      └──────────────────────┘        └──────────────────────┘
 ```
 
-- **EC köprüsü:** komutlar `RW_GMWMI` WMI sınıfı üzerinden `SMI_STRUCT_S` paketleri olarak gönderilir.
+- **EC köprüsü:** Komutlar `RW_GMWMI` WMI sınıfı üzerinden `SMI_STRUCT_S` paketleri olarak gönderilir.
   - `0xFA00` okuma · `0xFB00` yazma
   - Alt fonksiyonlar: `0x0100` LED · `0x0200` CPU/GPU verileri · `0x0205` fan hızı · `0x0206` fan kontrolü · `0x0300` güç modu
 - **NVML:** `nvml.dll` çalışma anında yüklenir. NVIDIA sürücüsü yoksa GPU değerleri atlanır.
-- **Başlangıç:** `HighestAvailable` yetkili bir zamanlanmış görev E-Helper'ı oturum açılışında başlatır. EC açılış sırasında durumunu sıfırlayabildiği için kayıtlı ayarlar kısa bir süre sonra yeniden uygulanır.
-- **Bellek:** panel gizlendiğinde çalışma belleği küçültülür, böylece tepsideki bellek kullanımı düşük kalır.
-- **Gizlilik:** uygulamanın yaptığı tek ağ isteği GitHub Releases API'sine yapılan güncelleme kontrolüdür.
+- **Başlangıç:** `HighestAvailable` yetkili bir zamanlanmış görev, E-Helper'ı oturum açılışında başlatır. EC açılış sırasında durumunu sıfırlayabildiği için kayıtlı ayarlar kısa bir süre sonra yeniden uygulanır.
+- **Bellek:** Panel gizlendiğinde çalışma belleği küçültülür; tepsideki bellek kullanımı düşük kalır.
+- **Gizlilik:** Uygulamanın yaptığı tek ağ isteği, GitHub Releases API'sine yapılan güncelleme kontrolüdür.
 
 ## Kaynak Koddan Derleme
 
-**Gereksinimler:** Windows 10/11 x64, [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) veya üzeri.
+**Gereksinimler:** Windows 10/11 x64 ve [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (veya üzeri).
 
 ```powershell
 git clone https://github.com/berkevnl/E-Helper.git
@@ -163,11 +159,11 @@ cd E-Helper
 # Release derlemesi
 dotnet build src/EHelper/EHelper.csproj -c Release
 
-# Bağımsız tek dosya derleme + release ZIP (çıktı: publish-standalone\)
+# Bağımsız tek dosya derlemesi + release ZIP (çıktı: publish-standalone\)
 powershell -ExecutionPolicy Bypass -File scripts/build-and-sign.ps1 -SkipSign
 ```
 
-Uygulama sürümü yalnızca `src/EHelper/EHelper.csproj` dosyasında tanımlıdır.
+Uygulama sürümü yalnızca `src/EHelper/EHelper.csproj` içinde tanımlıdır.
 
 ### Proje yapısı
 
@@ -184,7 +180,7 @@ src/EHelper/
 ├── UI/            Ayarlar, profil düzenleyici, renk seçici, tepsi simgesi, tema yardımcıları
 ├── MainWindow.*   Tepsi kontrol paneli
 └── App.*          Başlatma, tek örnek kontrolü, servislerin bağlanması
-scripts/build-and-sign.ps1   Bağımsız ve framework'e bağlı exe'leri ve release ZIP'ini üretir
+scripts/build-and-sign.ps1   Bağımsız ve framework'e bağlı exe'leri ile release ZIP'ini üretir
 ```
 
 ## Katkıda Bulunma
@@ -197,6 +193,6 @@ Hata bildirimleri ve pull request'ler memnuniyetle karşılanır. Donanımla ilg
 
 ## Lisans ve Sorumluluk Reddi
 
-**[GNU GPL v3.0](LICENSE)** lisansı ile, hiçbir garanti verilmeksizin dağıtılır.
+Proje **[GNU GPL v3.0](LICENSE)** lisansı altında, hiçbir garanti verilmeden dağıtılır.
 
-E-Helper bağımsız bir topluluk projesidir; Casper Bilgisayar Sistemleri A.Ş. ile bir bağlantısı yoktur ve onun tarafından desteklenmemektedir. *Casper*, *Excalibur*, *Windows* ve *NVIDIA* ilgili sahiplerinin ticari markalarıdır ve yalnızca uyumluluğu belirtmek için kullanılmıştır.
+E-Helper bağımsız bir topluluk projesidir; Casper Bilgisayar Sistemleri A.Ş. ile bağlantısı yoktur ve onun tarafından desteklenmez. *Casper*, *Excalibur*, *Windows* ve *NVIDIA* ilgili sahiplerinin ticari markalarıdır; yalnızca uyumluluğu belirtmek için kullanılmıştır.
