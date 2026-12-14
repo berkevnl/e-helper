@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://github.com/berkevnl/E-Helper/releases/latest"><img src="https://img.shields.io/badge/Download-Windows_10_|_11-74E83A?style=for-the-badge&labelColor=1f2328" alt="Download the latest release" height="36"></a>
   &nbsp;
-  <a href="https://www.instagram.com/ehelper.official/"><img src="https://img.shields.io/badge/Instagram-@ehelper.official-2d333b?style=for-the-badge&logo=instagram&logoColor=E4405F&labelColor=1f2328" alt="Instagram: @ehelper.official" height="36"></a>
+  <a href="https://www.instagram.com/ehelper.official/"><img src="https://img.shields.io/badge/Instagram-@ehelper.official-C13584?style=for-the-badge&logo=instagram&logoColor=E4405F&labelColor=1f2328" alt="Instagram: @ehelper.official" height="36"></a>
 </p>
 
 <p align="center">
