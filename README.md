@@ -7,13 +7,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/berkevnl/E-Helper/releases/latest"><img src="https://img.shields.io/badge/İndir-Windows_10_|_11-74E83A?style=for-the-badge&labelColor=1f2328" alt="Son sürümü indir" height="36"></a>
+  <a href="https://github.com/berkevnl/E-Helper/releases/latest"><img src="https://img.shields.io/badge/%C4%B0ndir-Windows_10_%7C_11-74E83A?style=for-the-badge&labelColor=1f2328" alt="Son sürümü indir" height="36"></a>
   &nbsp;
   <a href="https://www.instagram.com/ehelper.official/"><img src="https://img.shields.io/badge/Instagram-@ehelper.official-2d333b?style=for-the-badge&logo=instagram&logoColor=E4405F&labelColor=1f2328" alt="Instagram: @ehelper.official" height="36"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/berkevnl/E-Helper/releases/latest"><img src="https://img.shields.io/github/v/release/berkevnl/E-Helper?style=flat-square&labelColor=1f2328&color=3f9d2f&label=sürüm" alt="Son sürüm"></a>
+  <a href="https://github.com/berkevnl/E-Helper/releases/latest"><img src="https://img.shields.io/github/v/release/berkevnl/E-Helper?style=flat-square&labelColor=1f2328&color=3f9d2f&label=s%C3%BCr%C3%BCm" alt="Son sürüm"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/lisans-GPL--3.0-3f9d2f?style=flat-square&labelColor=1f2328" alt="GPL-3.0"></a>
 </p>
 
