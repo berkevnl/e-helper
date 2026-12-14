@@ -1,0 +1,80 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="EHelper.Desktop.SettingsWindow" Title="Ayarlar" Width="390" SizeToContent="Height" CanResize="False" WindowDecorations="None" Background="Transparent" TransparencyLevelHint="Transparent" WindowStartupLocation="CenterOwner" UseLayoutRounding="True" PointerPressed="Window_MouseLeftButtonDown" MaxHeight="580">
+    <Border Background="{DynamicResource WindowBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="10" Margin="8">
+        <Grid Margin="16,14">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0" Margin="0,0,0,14">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="TxtTitle" Text="Ayarlar" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+                </StackPanel>
+                <Button x:Name="BtnClose" HorizontalAlignment="Right" Click="BtnClose_Click" Theme="{StaticResource CloseBtnStyle}">
+                    <TextBlock Text="✕" FontSize="11" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
+                </Button>
+            </Grid>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" MaxHeight="480">
+                <StackPanel Margin="0,0,2,0">
+                    <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,10">
+                        <CheckBox x:Name="ChkStartWithWindows" IsCheckedChanged="ChkStartWithWindows_Changed" Theme="{StaticResource ModernCheckBoxStyle}">
+                            <StackPanel Margin="0,1,0,0">
+                                <TextBlock x:Name="TxtStartTitle" Text="Başlangıçta Çalıştır" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" />
+                                <TextBlock x:Name="TxtStartDesc" Text="Windows açıldığında E-Helper otomatik başlatılsın" FontSize="10.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </CheckBox>
+                    </Border>
+                    <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock x:Name="TxtSendDataTitle" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" />
+                            <TextBlock x:Name="TxtSendDataDesc" FontSize="10.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,10" TextWrapping="Wrap" />
+                            <Button x:Name="BtnSendData" HorizontalAlignment="Left" Height="30" Padding="14,0" Click="BtnSendData_Click" Theme="{StaticResource ModernBtnStyle}" />
+                            <TextBlock x:Name="TxtSendDataStatus" FontSize="10" Foreground="{DynamicResource TextMuted}" Margin="0,8,0,0" TextWrapping="Wrap" IsVisible="False" />
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="12,11" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock x:Name="TxtThemeColorTitle" Text="Uygulama Renk Teması" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" />
+                            <TextBlock x:Name="TxtThemeColorDesc" Text="Çerçeve, vurgu ve aktif seçimlerin parlama rengi" FontSize="10.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,10" />
+                            <Grid x:Name="PnlColorPresets" Margin="0,0,0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0" x:Name="BtnColorCyan" Tag="#22D3EE" Background="#22D3EE" Click="PresetColor_Click" ToolTip.Tip="Cyan" Theme="{StaticResource ColorPresetButtonStyle}">
+                                    <TextBlock x:Name="CheckCyan" Text="✓" FontSize="10" FontWeight="Bold" Foreground="#14151B" IsVisible="False" />
+                                </Button>
+                                <Button Grid.Column="1" x:Name="BtnColorBlue" Tag="#3B82F6" Background="#3B82F6" Click="PresetColor_Click" ToolTip.Tip="Blue" Theme="{StaticResource ColorPresetButtonStyle}">
+                                    <TextBlock x:Name="CheckBlue" Text="✓" FontSize="10" FontWeight="Bold" Foreground="#FFFFFF" IsVisible="False" />
+                                </Button>
+                                <Button Grid.Column="2" x:Name="BtnColorPurple" Tag="#8B5CF6" Background="#8B5CF6" Click="PresetColor_Click" ToolTip.Tip="Purple" Theme="{StaticResource ColorPresetButtonStyle}">
+                                    <TextBlock x:Name="CheckPurple" Text="✓" FontSize="10" FontWeight="Bold" Foreground="#FFFFFF" IsVisible="False" />
+                                </Button>
+                                <Button Grid.Column="3" x:Name="BtnColorPink" Tag="#EC4899" Background="#EC4899" Click="PresetColor_Click" ToolTip.Tip="Pink" Theme="{StaticResource ColorPresetButtonStyle}">
+                                    <TextBlock x:Name="CheckPink" Text="✓" FontSize="10" FontWeight="Bold" Foreground="#FFFFFF" IsVisible="False" />
+                                </Button>
+                                <Button Grid.Column="4" x:Name="BtnColorRed" Tag="#EF4444" Background="#EF4444" Click="PresetColor_Click" ToolTip.Tip="Red" Theme="{StaticResource ColorPresetButtonStyle}">
+                                    <TextBlock x:Name="CheckRed" Text="✓" FontSize="10" FontWeight="Bold" Foreground="#FFFFFF" IsVisible="False" />
+                                </Button>
+                                <Button Grid.Column="5" x:Name="BtnColorOrange" Tag="#F97316" Background="#F97316" Click="PresetColor_Click" ToolTip.Tip="Orange" Theme="{StaticResource ColorPresetButtonStyle}">
+                                    <TextBlock x:Name="CheckOrange" Text="✓" FontSize="10" FontWeight="Bold" Foreground="#FFFFFF" IsVisible="False" />
+                                </Button>
+                                <Button Grid.Column="6" x:Name="BtnColorAmber" Tag="#EAB308" Background="#EAB308" Click="PresetColor_Click" ToolTip.Tip="Gold" Theme="{StaticResource ColorPresetButtonStyle}">
+                                    <TextBlock x:Name="CheckAmber" Text="✓" FontSize="10" FontWeight="Bold" Foreground="#14151B" IsVisible="False" />
+                                </Button>
+                                <Button Grid.Column="7" x:Name="BtnColorGreen" Tag="#10B981" Background="#10B981" Click="PresetColor_Click" ToolTip.Tip="Green" Theme="{StaticResource ColorPresetButtonStyle}">
+                                    <TextBlock x:Name="CheckGreen" Text="✓" FontSize="10" FontWeight="Bold" Foreground="#FFFFFF" IsVisible="False" />
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Border>
+</Window>

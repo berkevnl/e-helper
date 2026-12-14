@@ -1,0 +1,19 @@
+name: Native Linux
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: linux
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: python scripts/verify-ui-layout.py
+      - run: dotnet restore E-Helper.Linux.slnx
+      - run: dotnet build E-Helper.Linux.slnx -c Release --no-restore
+      - run: dotnet run --project tests/EHelper.Tests -c Release --no-build
+      - run: dotnet publish src/EHelper.Avalonia -c Release --no-restore --self-contained false -o out/gui
+      - run: dotnet publish src/EHelper.Cli -c Release --no-restore --self-contained false -o out/cli

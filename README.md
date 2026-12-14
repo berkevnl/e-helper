@@ -27,6 +27,20 @@
 
 ---
 
+## Deneysel Linux desteği
+
+E-Helper için yerel .NET/Avalonia tabanlı bir **deneysel Linux portu** bulunmaktadır. Geliştirme ortamı Casper Excalibur G770 / CP231 ve Arch tabanlı Linux üzerinde Hyprland/Wayland'dir; diğer modeller için uyumluluk garantisi verilmez.
+
+Depo kökünde, normal kullanıcınızla:
+
+```bash
+bash linux/install.sh
+```
+
+Betik uygulamayı ve ayrı Excalibur WMI kernel modülünü derler; DKMS, donanım erişim izinleri, ikon ve masaüstü girdisini kurar. Sistem değişikliklerinde sudo ister; grafik uygulama root olarak çalışmaz. Erişim izinleri mevcut oturumda uygulanır, çıkış yapmak gerekmez. Linux sürümü Windows sürümünün tüm özelliklerini henüz sunmaz.
+
+Desteklenen özellikler, sınırlamalar, sürücünün kaynağı ve lisans bilgileri için **[Linux kurulum ve kullanım belgesine](linux/README.md)** bakın. Aşağıdaki genel tanıtım ve Windows kurulum adımları özgün Windows sürümünü anlatır.
+
 ## Genel Bakış
 
 **E-Helper**, üreticinin *Excalibur Control Center* yazılımına hafif bir alternatiftir. Laptopun gömülü denetleyicisiyle (EC) ACPI WMI üzerinden, NVIDIA ekran kartıyla ise NVML üzerinden haberleşir.
