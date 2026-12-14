@@ -1,3 +1,20 @@
+# Pre-merge driver maintenance — 2026-12-15
+
+The historical review below describes the initial snapshot. Current downstream
+1.0.1 adds exact CP231 DMI matching, rejects unknown matches, serializes hwmon,
+LED state and WMI mailbox transactions, and uses blocking brightness callbacks.
+No command IDs, packet layout, RGB modes or plan values were added or changed.
+State lock precedes the shared mailbox lock; query request/response remains
+indivisible even across driver instances. Firmware errors are propagated; LED
+cache is never a physical readback. Standard brightness sysfs may queue the blocking callback; userspace reports
+queue acceptance, not synchronous firmware success. Patched-driver brightness does not replay
+cached animation modes from userspace. The legacy fallback remains available
+for an already-loaded old module and warns that the kernel fix is not active.
+
+Original notices and the upstream LICENSE file are preserved. Source and license
+ambiguity details: [DRIVER-LICENSE.md](DRIVER-LICENSE.md). The local source now
+differs from the pinned upstream snapshot; the old hash denotes that snapshot.
+
 # Current CP231 support
 
 The G770 owner confirms successful use of all four driver features on CP231:

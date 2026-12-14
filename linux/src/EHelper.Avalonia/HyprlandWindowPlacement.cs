@@ -56,7 +56,7 @@ internal static class HyprlandWindowPlacement
             }
             return "Hyprland: window closed during placement";
         }
-        catch (Exception e) when (e is IOException or Win32Exception or JsonException or InvalidOperationException or OperationCanceledException)
+        catch (Exception e) when (e is IOException or Win32Exception or JsonException or InvalidOperationException or OperationCanceledException or KeyNotFoundException or ArgumentOutOfRangeException)
         { return "Hyprland placement unavailable: " + e.Message; }
     }
     private static async Task<string> RunAsync(params string[] arguments)
@@ -77,7 +77,7 @@ internal static class HyprlandWindowPlacement
         }
         catch (OperationCanceledException)
         {
-            try { command.Kill(); } catch (InvalidOperationException) { }
+            try { command.Kill(entireProcessTree: true); await command.WaitForExitAsync(); } catch (InvalidOperationException) { }
             throw;
         }
     }

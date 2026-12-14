@@ -174,3 +174,28 @@ preflight and `bash linux/install.sh` for the complete installation.
 The owner has installed the module and the application on the target machine;
 real fan RPM and LED interface discovery were subsequently verified.
 See [driver notes](../drivers/excalibur/README.e-helper.md) for scope and checks.
+
+## Pre-merge maintenance (2026-12-15)
+
+The active Linux workflow is `.github/workflows/linux.yml`; it is not a template.
+It only touches the Linux solution, and compiles rather than loads the kernel
+module. NuGet auditing covers direct and transitive dependencies; NU1900–NU1905
+are errors. See VALIDATION.md for the actual completed audit and local test results.
+
+Driver 1.0.1 adds exact G770/CP231 DMI matching, device-state and shared mailbox
+locking, and sleepable/error-reporting LED brightness callbacks. Unknown DMI
+matches are refused. Existing 1.0.0 sources are not overwritten and a running
+older module is not automatically reloaded. Reboot after an upgrade to activate
+the new kernel binary. Live tests of this maintenance binary are still pending.
+
+Direct-install file deployment uses an allowlist and a checked SHA256 manifest;
+symlinks, hardlinks, special files and modified installed files are rejected.
+Run `bash linux/uninstall.sh` from the repository root to remove the GUI/CLI and
+revoke access, retaining the driver and user preferences. `--remove-driver` also
+removes the 1.0.1 DKMS component, but refuses while the module is loaded. Neither
+path automatically unloads a module. Package-managed installs must use pacman;
+the package removal hook revokes only reviewed sysfs permissions.
+
+The pinned driver's MIT LICENSE, GPL-2.0-or-later SPDX and GPL v2 module
+identifiers are retained. See DRIVER-LICENSE.md for evidence and questions for
+the original author; the ambiguity has not been resolved by this port.

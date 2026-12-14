@@ -1,37 +1,65 @@
-# Separate Excalibur kernel module
+# Ayrı Excalibur WMI kernel modülü
 
-Source: https://github.com/thekayrasari/excalibur
-Reviewed revision: ec785aecc0c191c03e580b369542209517a432e2
-Source excalibur.c SHA256: 200017cfeabc3345439cb97c28c4db1d422a6beeddb72db06413ffc9629b5737
+Kaynak: [thekayrasari/excalibur](https://github.com/thekayrasari/excalibur)
 
-The C file, Makefile, DKMS configuration and original LICENSE are preserved.
-C source declares GPL-2.0-or-later while repository LICENSE is MIT; both original
-notices remain intact. This module is separate from the C#/Avalonia application.
+Başlangıç revizyonu: `ec785aecc0c191c03e580b369542209517a432e2`.
+Özgün `excalibur.c` SHA-256:
+`200017cfeabc3345439cb97c28c4db1d422a6beeddb72db06413ffc9629b5737`.
+Bu hash artık değiştirilmiş yerel dosyanın hash'i değildir.
 
-Prepared and compiled for the running normal Arch kernel 7.3.8-arch1-1.
-The binary is unsigned; the running kernel reports sig_enforce=N, lockdown=none.
-It must not be force-loaded into a different kernel or the CachyOS EAC entry.
+## Yerel bakım sürümü: 1.0.1
 
-From the repository root, preflight without changing anything:
+- G770/CP231 için cihaz sahibinin RGB, parlaklık, RPM ve güç planı doğrulamasına
+  dayanan açık DMI girdisi eklendi. Firmware komutları ve sayısal değerleri aynı.
+- DMI eşleşmeleri tam eşleşme kullanır. Bilinmeyen cihaz/BIOS için tahmin edilen
+  fan endian varsayımıyla devam edilmez; probe `-ENODEV` döner.
+- Bütün değiştirilebilir bölge durumları ve hwmon işlemleri cihaz mutex'iyle
+  korunur. WMI yardımcıları kilidin tutulduğunu lockdep ile doğrular.
+- Bütün sürücü örneklerinin paylaştığı ikinci mutex, firmware posta kutusunu
+  korur. İki aşamalı okuma isteği ve yanıtı tek transaction'dır; RGB ve güç planı
+  yazmaları araya giremez. Kilit sırası yalnızca **cihaz durumu → posta kutusu**.
+  Yardımcılar cihaz kilidini tekrar almaz. Firmware veya başka bağımsız bir
+  sürücünün davranışı bu kilitle yönetilemez.
+- Uyuyabilen WMI parlaklık işlemleri `brightness_set_blocking` kullanır;
+  bloklamayan LED callback'i içinde mutex/WMI çalıştırılmaz. Getter yalnızca
+  atomik sürücü önbelleğini okur, donanıma erişmez.
+- Klavye parlaklığı her bölgenin önbellekteki rengini/modunu koruyarak gönderilir.
+  Firmware hataları bloklayan callback üzerinden kernel LED çekirdeğine döndürülür.
+  Standart `brightness` sysfs yazması işi kuyruğa alabilir; bu dosyanın başarılı
+  yazılması firmware onayı değildir. Uygulama yalnızca kuyruk kabulünü bildirir. Kısmi başarı fiziksel olarak geri alınamaz; hata bildirilir
+  ve son kabul edilen ortak parlaklık önbellekte tutulur. Fiziksel LED okuması yoktur.
+- Renk/mod işlemi başarısızsa önerilen değer önbelleğe başarılı durum olarak yazılmaz.
+- DKMS sürümü 1.0.1; eski 1.0.0 kaynak dizini üzerine yazılmaz. Çalışmakta olan
+  eski modül kendiliğinden kaldırılmaz/yüklenmez. Yükleyici eski modülün aktif
+  olduğunu saptarsa yeni sürüm için yeniden başlatma gerektiğini açıkça bildirir.
 
-```sh
+Bu modül yeni WMI komutu veya ham EC erişimi eklemez. Upstream'deki root-only
+`raw` debug niteliği korunur, fakat uygulama bunu kullanmaz ve erişim politikası
+bu niteliğe kullanıcı yetkisi vermez.
+
+## Derleme ve kurulum
+
+Depo kökünde:
+
+```bash
 bash linux/install.sh --check
-```
-
-Install the application and module from the repository root, using a regular user terminal:
-
-```sh
+bash linux/install.sh --build-only
 bash linux/install.sh
 ```
 
-The installer registers DKMS for the running kernel, installs only the narrow
-Excalibur access policy, explicitly loads the module, and verifies LED/hwmon
-interfaces. It preserves differing existing source or policy files instead of
-overwriting them. No unrelated packages, Python control panel, boot configuration,
-firmware settings, Secure Boot keys or thermal controls are changed. It refuses
-EAC/signature-enforced/lockdown kernels rather than bypassing their restrictions.
-Module probe may initialize LED state; no profile, RGB or fan target is explicitly
-applied by the installer.
+İlk ikisi modülü yüklemez. Kurulum normal kullanıcı tarafından açıkça başlatılır;
+DKMS ve yükleme aşaması sudo ister. GUI root olarak çalıştırılmaz. Uygun kernel
+başlıkları gerekir. İmza zorlaması, lockdown veya EAC kısıtlamaları aşılmaz.
 
-After group membership is updated, use `newgrp e-helper` in your user terminal
-(or log out/in), then run `out/gui/e-helper` normally, without sudo.
+Bu bakım sürümü derlenip mock WMI yarış testlerine alınmıştır. Yeni modül bu
+incelemede canlı cihaza yüklenmemiştir; lockdep/KASAN ile gerçek kernel stres
+testi ve fiziksel RGB testi yapılmış gibi sunulmaz. Cihaz sahibinin önceki
+sürücü hakkındaki doğrulaması, bu yeni binary'nin fiziksel testi değildir.
+
+Standart LED kuyruğunun davranışı [Linux LED class kaynağında](https://github.com/torvalds/linux/blob/master/drivers/leds/led-class.c) ve [LED core kaynağında](https://github.com/torvalds/linux/blob/master/drivers/leds/led-core.c) görülebilir. Sürücü callback hata dönüşü ile kullanıcı alanına eşzamanlı firmware onayı birbirine karıştırılmaz. Renk/mod sysfs işlemleri ise doğrudan sürücü hata dönüşünü verir.
+
+## Lisans
+
+Özgün telif bildirimleri ve lisans deklarasyonları korunur. MIT LICENSE ile
+GPL-2.0-or-later SPDX/GPL v2 modül bildirimi arasındaki farklılık sürmektedir.
+[Ayrıntılı kaynak incelemesi ve geliştiriciden açıklama gerekenler](../../docs/DRIVER-LICENSE.md).

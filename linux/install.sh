@@ -30,7 +30,10 @@ bash drivers/install-excalibur.sh --check
 export DOTNET_CLI_HOME="$base/.build-cache/dotnet"
 export NUGET_PACKAGES="$base/.build-cache/nuget"
 python3 scripts/verify-ui-layout.py
-dotnet build E-Helper.Linux.slnx -c Release -m:1 -nr:false -p:UseSharedCompilation=false
+python3 tests/test_installation.py
+python3 tests/test_driver.py
+dotnet restore E-Helper.Linux.slnx --force
+dotnet build E-Helper.Linux.slnx --no-restore -c Release -m:1 -nr:false -p:UseSharedCompilation=false
 dotnet run --project tests/EHelper.Tests -c Release --no-build
 for app in Avalonia Cli; do
     output=gui; [[ "$app" != Cli ]] || output=cli

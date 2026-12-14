@@ -49,7 +49,7 @@ public sealed partial class MainWindow : Window
         {
             var placement = await HyprlandWindowPlacement.FloatAsync(Title ?? "E-Helper", 435, (int)Math.Ceiling(RootCard.DesiredSize.Height));
             if (placement != null) ToolTip.SetTip(RootCard, placement);
-            if (!closed) { await Refresh(); timer.Start(); }
+            if (!closed) { await Refresh(); if (!closed) timer.Start(); }
         };
         Closed += (_, _) => { closed = true; timer.Stop(); };
     }
@@ -238,7 +238,7 @@ public sealed partial class MainWindow : Window
     private void SetMessage(string text) { lastMessage = text; ToolTip.SetTip(TxtModelStatus, text); TxtModelStatus.Text = T(" · Ayrıntılar", " · Details"); }
     private async Task Apply(Func<OperationResult> action)
     {
-        if (busy) return;
+        if (busy || closed) return;
         busy = true;
         try { var result = await Task.Run(action); SetMessage((result.Success ? T("İstek kabul edildi: ", "Accepted: ") : T("Başarısız: ", "Failed: ")) + result.Message); }
         catch (Exception e) { SetMessage(e.Message); }

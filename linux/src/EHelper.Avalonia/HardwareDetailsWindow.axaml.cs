@@ -20,7 +20,7 @@ public sealed partial class HardwareDetailsWindow : Window
         catch (Exception e) when (e is System.Text.Json.JsonException or IOException or UnauthorizedAccessException) { Result.Text = "Configuration was not changed: " + e.Message; }
         timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(settings.PollSeconds) };
         timer.Tick += async (_, _) => await Refresh();
-        Opened += async (_, _) => { await Refresh(); timer.Start(); };
+        Opened += async (_, _) => { await Refresh(); if (!closed) timer.Start(); };
         Closed += (_, _) => { closed = true; timer.Stop(); };
         Keyboards.SelectionChanged += (_, _) => UpdateKeyboardControls();
     }
@@ -85,7 +85,7 @@ public sealed partial class HardwareDetailsWindow : Window
     }
     private async Task Apply(Func<OperationResult> action)
     {
-        if (busy) return;
+        if (busy || closed) return;
         busy = true;
         try { var result = await Task.Run(action); Result.Text = (result.Success ? "Accepted: " : "Failed: ") + result.Message; }
         catch (Exception e) { Result.Text = "Failed: " + e.Message; }

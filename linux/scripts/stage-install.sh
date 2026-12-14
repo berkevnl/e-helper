@@ -20,7 +20,7 @@ install -Dm644 "$base/packaging/e-helper.desktop" "$target/usr/share/application
 install -Dm644 "$base/../src/EHelper/Assets/logo.png" "$target/usr/share/icons/hicolor/512x512/apps/e-helper.png"
 install -Dm644 "$base/../LICENSE" "$target/usr/share/licenses/e-helper-linux/LICENSE"
 install -Dm644 "$base/docs/THIRD-PARTY-NOTICES.txt" "$target/usr/share/licenses/e-helper-linux/THIRD-PARTY-NOTICES.txt"
-for doc in README.md PROTOCOL.md; do install -Dm644 "$base/docs/$doc" "$target/usr/share/doc/e-helper-linux/$doc"; done
+for doc in README.md PROTOCOL.md DRIVER-LICENSE.md; do install -Dm644 "$base/docs/$doc" "$target/usr/share/doc/e-helper-linux/$doc"; done
 for file in excalibur.c Makefile dkms.conf LICENSE; do
-    install -Dm644 "$base/drivers/excalibur/$file" "$target/usr/src/excalibur-wmi-1.0.0/$file"
+    install -Dm644 "$base/drivers/excalibur/$file" "$target/usr/src/excalibur-wmi-1.0.1/$file"
 done

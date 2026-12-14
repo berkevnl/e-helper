@@ -1,38 +1,25 @@
 #!/usr/bin/env bash
-# Privileged deployment only. No SDK build and no graphical process runs as root.
+# Privileged deployment only. GUI and SDK builds never run as root.
 set -euo pipefail
 base=$(cd -- "$(dirname -- "$0")/.." && pwd)
 [[ $(id -u) = 0 ]] || { echo 'Use linux/install.sh as your regular user.' >&2; exit 1; }
 stage=${1:?Missing staged installation}
-[[ -d "$stage/usr/lib/e-helper/gui" && -d "$stage/usr/src/excalibur-wmi-1.0.0" ]] || exit 1
-manifest=/usr/lib/e-helper/install-manifest.sha256
-# Preflight every destination before changing anything. Existing untracked,
-# differing files are preserved, as are modifications to managed files.
-while IFS= read -r -d '' file; do
-    relative=${file#"$stage/"}; destination=/$relative
-    parent=$(dirname -- "$destination")
-    while [[ "$parent" != / ]]; do
-        [[ ! -L "$parent" ]] || { echo "Refusing symlink parent: $parent" >&2; exit 1; }
-        parent=$(dirname -- "$parent")
-    done
-    [[ ! -L "$destination" ]] || { echo "Refusing symlink: $destination" >&2; exit 1; }
-    if [[ -e "$destination" ]] && ! cmp -s "$file" "$destination"; then
-        expected=''
-        if [[ -f "$manifest" ]]; then expected=$(awk -v p="$relative" '$2 == p {print $1}' "$manifest"); fi
-        actual=$(sha256sum "$destination"); actual=${actual%% *}
-        [[ -n "$expected" && "$actual" = "$expected" ]] || { echo "Existing modified file preserved: $destination" >&2; exit 1; }
-    fi
-done < <(find "$stage" -type f -print0)
-# Existing driver installer performs model/BIOS/kernel validation, DKMS and
-# narrow udev setup, and loads only the explicitly requested reviewed module.
+# A root-private snapshot prevents payload changes after preflight. The Python
+# deployer also rejects symlinks, special files, hardlinks and unapproved targets.
+snapshot=$(mktemp -d /var/tmp/e-helper-install.XXXXXX)
+trap 'rm -rf -- "$snapshot"' EXIT
+python3 "$base/scripts/install_files.py" check --stage "$stage"
+cp -r -- "$stage/." "$snapshot/"
+python3 "$base/scripts/install_files.py" check --stage "$snapshot"
+bash "$base/scripts/refresh-access.sh" --check
+if command -v pacman >/dev/null && pacman -Q e-helper-linux >/dev/null 2>&1; then
+    echo 'Package-managed installation detected. Update it with pacman; direct installation stopped.' >&2
+    exit 1
+fi
+# Install only preflighted paths. A later DKMS failure is reported as failure;
+# no claim is made that a multi-step system installation is fully atomic.
+python3 "$base/scripts/install_files.py" install --stage "$snapshot"
 bash "$base/drivers/install-excalibur.sh" --install
-while IFS= read -r -d '' file; do
-    relative=${file#"$stage/"}
-    install -D -o root -g root -m "$(stat -c %a "$file")" "$file" "/$relative"
-done < <(find "$stage" -type f -print0)
-(cd "$stage" && find usr -type f -print0 | sort -z | xargs -0 sha256sum) > "$manifest"
-chmod 644 "$manifest"
 command -v update-desktop-database >/dev/null && update-desktop-database /usr/share/applications || true
 command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -q -t /usr/share/icons/hicolor || true
-printf '\nE-Helper installed. Launch E-Helper from the application menu.\n'
-printf 'Hardware access is active now; no logout required.\n'
+printf '\nE-Helper installed. Launch E-Helper from the application menu.\nHardware access is active now; no logout required.\n'

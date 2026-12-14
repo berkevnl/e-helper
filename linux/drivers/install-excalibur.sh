@@ -8,7 +8,7 @@ source_dir="$base/excalibur"
 release=$(uname -r)
 headers="/lib/modules/$release/build"
 name=excalibur-wmi
-version=1.0.0
+version=1.0.1
 mode=${1:---install}
 fail() { printf '%s\n' "$*" >&2; exit 1; }
 check_policy() {
@@ -21,6 +21,7 @@ check_policy() {
     fi
     [[ $(cat /proc/sys/kernel/modules_disabled) != 1 ]] || fail "Kernel module loading is disabled; no security setting will be changed."
     [[ -d "$headers" ]] || fail "Matching headers are missing: $headers"
+    [[ $(cat /sys/class/dmi/id/sys_vendor) = "CASPER BILGISAYAR SISTEMLERI" ]] || fail "Unsupported system vendor"
     model=$(cat /sys/class/dmi/id/product_name)
     bios=$(cat /sys/class/dmi/id/bios_version)
     case "$model|$bios" in
@@ -49,7 +50,8 @@ case "$mode" in
 esac
 [[ $(id -u) == 0 ]] || fail "Run in your normal terminal: sudo bash $base/install-excalibur.sh"
 check_policy
-for command in dkms modprobe depmod install systemd-sysusers udevadm usermod cmp; do
+bash "$project/scripts/refresh-access.sh" --check
+for command in dkms modprobe depmod install systemd-sysusers udevadm cmp; do
     command -v "$command" >/dev/null || fail "Required command missing: $command"
 done
 # Fail before touching the system if any managed file would overwrite different contents.
@@ -65,7 +67,7 @@ for i in "${!policy_targets[@]}"; do
     [[ -f "${policy_sources[$i]}" ]] || fail "Missing policy source: ${policy_sources[$i]}"
     if [[ -e "${policy_targets[$i]}" ]] && ! cmp -s "${policy_sources[$i]}" "${policy_targets[$i]}"; then
         existing=$(sha256sum "${policy_targets[$i]}"); existing=${existing%% *}
-        if [[ "$i" = 0 && "$existing" = b38914f35f1cbe9cc3947b204037469606df462c114925ceec65b47cc802cd03 ]]; then continue; fi
+        if [[ "$i" = 0 && ( "$existing" = b38914f35f1cbe9cc3947b204037469606df462c114925ceec65b47cc802cd03 || "${existing}" = f38f68015b484e9b204755ed89d75652f13835dfdccf77f95180a99305d41b87 ) ]]; then continue; fi
         fail "Existing access policy differs; preserved without overwrite: ${policy_targets[$i]}"
     fi
 done
@@ -82,12 +84,17 @@ for i in "${!policy_targets[@]}"; do
     install -Dm"$permission" -o root -g root "${policy_sources[$i]}" "${policy_targets[$i]}"
 done
 systemd-sysusers /usr/lib/sysusers.d/e-helper.conf
-user=${SUDO_USER:-}
-if [[ -n "$user" && "$user" != root ]]; then usermod -aG e-helper "$user"; fi
 bash "$project/scripts/refresh-access.sh"
 udevadm control --reload-rules
 # Explicitly requested module load. No force flags or firmware writes.
-modprobe excalibur
+if [[ -d /sys/module/excalibur ]]; then
+    running=$(cat /sys/module/excalibur/version 2>/dev/null || true)
+    if [[ "$running" != "$version" ]]; then
+        printf '%s\n' "The previous module is still running. Reboot to activate $version; no live unload/reload was attempted."
+    fi
+else
+    modprobe excalibur
+fi
 udevadm settle --timeout=15
 udevadm trigger --action=add --subsystem-match=leds --sysname-match='excalibur::kbd_backlight-*'
 udevadm trigger --action=add --subsystem-match=hwmon --attr-match=name=excalibur_wmi

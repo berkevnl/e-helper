@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 namespace EHelper.Linux;
 
 public sealed record LinuxSettings(int PollSeconds = 3, string LastColor = "22D3EE", string AccentColor = "#22D3EE", bool IsDark = true, string Language = "TR");
@@ -13,6 +14,10 @@ public static class XdgSettings
         if (!File.Exists(path)) return new();
         // Malformed configuration is surfaced, never silently overwritten.
         var s = JsonSerializer.Deserialize<LinuxSettings>(File.ReadAllText(path)) ?? throw new InvalidDataException("Empty configuration");
+        if (s.LastColor is null || !Regex.IsMatch(s.LastColor, "\\A[0-9a-fA-F]{6}\\z") ||
+            s.AccentColor is null || !Regex.IsMatch(s.AccentColor, "\\A#[0-9a-fA-F]{6}\\z") ||
+            s.Language is not ("TR" or "EN"))
+            throw new JsonException("Invalid Linux preferences; existing file preserved");
         return s with { PollSeconds = Math.Clamp(s.PollSeconds, 1, 60) };
     }
     public static void Save(LinuxSettings settings)

@@ -38,6 +38,20 @@ bash linux/install.sh --build-only
 sudo bash linux/scripts/refresh-access.sh
 ```
 
+## Kaldırma ve sürücü güncellemesi
+
+Doğrudan kurulum için:
+
+```bash
+bash linux/uninstall.sh
+```
+
+Kaldırıcı önce bütün yönetilen dosyaları doğrular; değiştirilmiş dosyaları silmek yerine durur. GUI/CLI, masaüstü girdisi ve dar erişim politikasını kaldırır, mevcut sysfs yazma izinlerini geri alır. Kullanıcı ayarları ve kernel modülü varsayılan olarak korunur. Root izinleri yalnızca kaldırma aşamasında istenir.
+
+DKMS bileşenini de kaldırmak için `bash linux/uninstall.sh --remove-driver` kullanılabilir. Modül hâlâ yüklüyse bu işlem durur; sürücü kendiliğinden kaldırılmaz veya zorla unload edilmez. Eski 1.0.0 kurulumunun ayrı kaynak/registration kayıtlarına dokunulmaz. Paket yöneticisiyle kurulan sürüm `sudo pacman -R e-helper-linux` ile kaldırılmalıdır. Paket kaldırma hook'u dar donanım izinlerini geri alır; kullanıcı ayarlarını ve yerel UID yapılandırmasını saklar.
+
+1.0.1 yeni bir DKMS sürümüdür; 1.0.0 kaynaklarının üzerine yazılmaz. Eski sürücü bellekte yüklüyse yükleyici bunu bildirir ve otomatik unload/reload yapmaz. **Yeni kernel kilitleme düzeltmelerini etkinleştirmek için yeniden başlatmak gerekir.** Bu, uygulama erişim izni için logout gereksinimiyle ilgili değildir. Yeni binary bu incelemede canlı donanıma yüklenmemiştir.
+
 ## Donanım desteği
 
 | Özellik | Durum |
@@ -63,13 +77,13 @@ Linux WMI sürücüsü Kayra Sarı'nın [thekayrasari/excalibur](https://github.
 ec785aecc0c191c03e580b369542209517a432e2
 ```
 
-Kaynak dosyalar [drivers/excalibur](drivers/excalibur/) altında, kullanıcı uygulamasından ayrı tutulur. `excalibur.c` SHA-256 değeri:
+Kaynak dosyalar [drivers/excalibur](drivers/excalibur/) altında, kullanıcı uygulamasından ayrı tutulur. Bu portta kilitleme ve CP231 düzeltmeleri içeren **1.0.1 bakım sürümü** bulunur. Aşağıdaki hash alınan **özgün** `excalibur.c` dosyasına aittir; değiştirilmiş yerel dosyanın hash’i değildir:
 
 ```text
 200017cfeabc3345439cb97c28c4db1d422a6beeddb72db06413ffc9629b5737
 ```
 
-Sürücünün `LICENSE` dosyası MIT metni taşırken C kaynak başlığı GPL-2.0-or-later, modül lisans bildirimi ise GPL v2 belirtir. Bu farklılık gizlenmemiştir; özgün lisans ve telif bildirimleri korunur. Sürücüyü yeniden dağıtırken bu farklılık dikkate alınmalıdır. Ayrıntılar [sürücü notlarında](drivers/excalibur/README.e-helper.md) ve [protokol incelemesinde](docs/PROTOCOL.md) bulunur.
+Sürücünün `LICENSE` dosyası MIT metni taşırken C kaynak başlığı GPL-2.0-or-later, modül lisans bildirimi ise GPL v2 belirtir. Bu farklılık [ayrı lisans incelemesinde](docs/DRIVER-LICENSE.md) belgelenmiştir; özgün geliştiriciden açıklama gerekir. Hiçbir bildirim değiştirilmeden korunmuştur. Bu farklılık gizlenmemiştir; özgün lisans ve telif bildirimleri korunur. Sürücüyü yeniden dağıtırken bu farklılık dikkate alınmalıdır. Ayrıntılar [sürücü notlarında](drivers/excalibur/README.e-helper.md) ve [protokol incelemesinde](docs/PROTOCOL.md) bulunur.
 
 E-Helper'ın özgün geliştiricisi [berkevnl](https://github.com/berkevnl/e-helper)'dir. Uygulamanın [GPL-3.0 lisansı](../LICENSE), telif bildirimleri ve görselleri korunur. Üçüncü taraf bağımlılıkların bildirimleri [THIRD-PARTY-NOTICES.txt](docs/THIRD-PARTY-NOTICES.txt) dosyasındadır.
 
@@ -97,7 +111,23 @@ Elle geliştirme için `linux/` dizininde:
 dotnet build E-Helper.Linux.slnx -c Release -m:1 -p:UseSharedCompilation=false
 dotnet run --project tests/EHelper.Tests -c Release --no-build
 python3 scripts/verify-ui-layout.py
+python3 tests/test_installation.py
+python3 tests/test_driver.py
 dotnet run --project src/EHelper.Avalonia -c Release --no-build
 ```
 
 Arch `PKGBUILD` dosyası [packaging/arch](packaging/arch/) altındadır. Yerel kaynak arşivini `bash linux/packaging/arch/source-archive.sh` ile oluşturup bu klasörde `makepkg` çalıştırabilirsiniz. Paket üzerinden kurulumda mevcut oturuma kullanıcı erişimi için yukarıdaki `refresh-access.sh` komutunu çalıştırın. Teknik kullanım ayrıntıları [docs/README.md](docs/README.md) dosyasındadır.
+
+## CI ve bağımlılık güvenliği
+
+Linux workflow'u [`.github/workflows/linux.yml`](../.github/workflows/linux.yml) konumundadır. Yalnızca ilgili Linux/paylaşılan kaynak değişikliklerinde çalışır; Windows projesini veya Windows derleme ayarlarını değiştirmez. Modül CI'da yalnızca derlenir, yüklenmez. Gerçek GitHub Actions çalışması commit/push sonrasında doğrulanmalıdır.
+
+NuGet denetimi doğrudan ve geçişli paketler için açıktır. NU1900 gibi denetim bağlantı hataları ve güvenlik uyarıları hata olarak değerlendirilir; başarısız denetim başarılı güvenlik sonucu sayılmaz. `NuGetAudit=false` veya güvenlik uyarısı bastırma kullanılmaz. Tam komut:
+
+```bash
+cd linux
+dotnet restore E-Helper.Linux.slnx --force --no-http-cache
+dotnet list E-Helper.Linux.slnx package --vulnerable --include-transitive
+```
+
+Gerçek sonuçlar ve canlı donanım testi sınırları [VALIDATION.md](docs/VALIDATION.md) dosyasındadır.

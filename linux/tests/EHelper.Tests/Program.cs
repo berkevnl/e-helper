@@ -95,10 +95,95 @@ Check(driverState.Sensors.Any(v => v.Name.Contains("cpu_fan") && v.Value == 2100
 var rediscoveryBefore = fs.Writes.Count; backend.Read();
 Check(fs.Writes.Count == rediscoveryBefore, "Driver capability discovery never applies settings");
 
+// Patched driver handles sleepable callbacks; brightness sysfs queues them.
+// Do not replay a stale mode or treat an old cached read as a failed write.
+fs.Put("/sys/module/excalibur/version", "1.0.1");
+var fixedBrightnessStart = fs.Writes.Count;
+Check(backend.SetKeyboardBrightness("excalibur::kbd_backlight-left", 1).Success &&
+    fs.Writes.Skip(fixedBrightnessStart).All(w => w.Item1 != led + "/mode"),
+    "Patched driver brightness never replays cached animation mode");
+fs.IgnoreWrites = true;
+Check(backend.SetKeyboardBrightness("excalibur::kbd_backlight-left", 2) is { Success: true, Message: var queued } &&
+    queued.Contains("queued") && queued.Contains("not synchronously acknowledged"),
+    "Queued LED brightness never fabricates synchronous firmware acknowledgment");
+fs.IgnoreWrites = false;
+fs.Remove("/sys/module/excalibur/version");
+var concurrentFs = new ConcurrentSysfs(fs);
+using (var concurrentBackend = new LinuxHardwareBackend(concurrentFs, useNvml: false))
+{
+    Task.WaitAll(Enumerable.Range(0, 24).Select(i => Task.Run(() =>
+    {
+        if (i % 3 == 0) concurrentBackend.Read();
+        else if (i % 3 == 1) concurrentBackend.SetProfile("gaming");
+        else concurrentBackend.SetKeyboardColor("excalibur::kbd_backlight-left", "123456");
+    })).ToArray());
+}
+Check(concurrentFs.MaxActive == 1, "HAL serializes telemetry, RGB and profile access across callers");
+var disposedBackend = new LinuxHardwareBackend(fs, useNvml: false);
+disposedBackend.Dispose(); disposedBackend.Dispose();
+bool disposedRead = false, disposedWrite = false;
+try { disposedBackend.Read(); } catch (ObjectDisposedException) { disposedRead = true; }
+try { disposedBackend.SetProfile("gaming"); } catch (ObjectDisposedException) { disposedWrite = true; }
+Check(disposedRead && disposedWrite, "Disposed backend cannot reinitialize NVML or issue hardware requests");
+var previousConfig = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
+var testConfig = Path.Combine(Path.GetTempPath(), "e-helper-config-" + Guid.NewGuid().ToString("N"));
+try
+{
+    Environment.SetEnvironmentVariable("XDG_CONFIG_HOME", testConfig);
+    Directory.CreateDirectory(XdgSettings.ConfigDirectory);
+    var configPath = Path.Combine(XdgSettings.ConfigDirectory, "linux.json");
+    foreach (var invalid in new[] { "{\"LastColor\":null}", "{\"AccentColor\":\"invalid\"}", "{\"Language\":null}" })
+    {
+        File.WriteAllText(configPath, invalid);
+        bool rejected = false;
+        try { XdgSettings.Load(); } catch (System.Text.Json.JsonException) { rejected = true; }
+        Check(rejected && File.ReadAllText(configPath) == invalid, "Malformed preferences rejected and preserved: " + invalid);
+    }
+    File.Delete(configPath);
+    XdgSettings.Save(new(PollSeconds: 999));
+    Check(XdgSettings.Load().PollSeconds == 60, "Preference polling interval remains bounded");
+}
+finally
+{
+    Environment.SetEnvironmentVariable("XDG_CONFIG_HOME", previousConfig);
+    Directory.Delete(testConfig, recursive: true);
+}
+
 Check(ExcaliburSmiHelper.PackLedData(LedMode.Static, 2, 0x22, 0xD3, 0xEE) == 0x1222D3EE, "Preserved upstream RGB packet format");
 Check(FanCurve.Evaluate(FanCurve.Balanced.Cpu, 60) == 50, "Preserved shared curve logic");
 using var mock = new MockHardwareBackend();
 Check(mock.Read().IsMock && !mock.SetProfile("balanced").Success, "Mock explicitly labeled and never reports hardware success");
+// Intercept only this assembly's libc import. This tests the real entry point
+// with a simulated UID, without changing process privileges or invoking hardware.
+var uidDirectory = Path.Combine(Path.GetTempPath(), "e-helper-uid-" + Guid.NewGuid().ToString("N"));
+Directory.CreateDirectory(uidDirectory);
+try
+{
+    var code = Path.Combine(uidDirectory, "uid.c");
+    var library = Path.Combine(uidDirectory, "uid.so");
+    File.WriteAllText(code, "#include <sys/types.h>\nuid_t geteuid(void) { return 0; }\n");
+    var compilerInfo = new System.Diagnostics.ProcessStartInfo("cc") { UseShellExecute = false };
+    foreach (var argument in new[] { "-shared", "-fPIC", code, "-o", library }) compilerInfo.ArgumentList.Add(argument);
+    using var compiler = System.Diagnostics.Process.Start(compilerInfo)!;
+    compiler.WaitForExit();
+    Check(compiler.ExitCode == 0, "Root guard fixture compiles without privilege changes");
+    var uidLibrary = System.Runtime.InteropServices.NativeLibrary.Load(library);
+    System.Runtime.InteropServices.NativeLibrary.SetDllImportResolver(typeof(MainWindow).Assembly,
+        (name, assembly, searchPath) => name == "libc" ? uidLibrary : IntPtr.Zero);
+    var entry = typeof(MainWindow).Assembly.GetType("EHelper.Desktop.Program")!.GetMethod("Main")!;
+    var stderr = Console.Error;
+    using var output = new StringWriter();
+    try
+    {
+        Console.SetError(output);
+        var exit = (int)entry.Invoke(null, new object[] { new[] { "--mock" } })!;
+        Check(exit == 1 && output.ToString().Contains("regular desktop user"),
+            "GUI rejects root before backend/display initialization (mock UID, no elevation)");
+    }
+    finally { Console.SetError(stderr); }
+    // The runtime caches the resolved symbol; keep the handle until process exit.
+}
+finally { Directory.Delete(uidDirectory, recursive: true); }
 AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).UseSkia().SetupWithoutStarting();
 var window = new MainWindow(mock); window.Show();
 Avalonia.Threading.Dispatcher.UIThread.RunJobs();
@@ -121,6 +206,18 @@ using (var frame = window.CaptureRenderedFrame())
     { Directory.CreateDirectory(arg[10..]); frame.Save(System.IO.Path.Combine(arg[10..], "main-mock.png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default); }
 }
 window.Close();
+using (var delayed = new DelayedBackend())
+{
+    var closing = new MainWindow(delayed); closing.Show();
+    Check(delayed.Started.Wait(TimeSpan.FromSeconds(2)), "Delayed telemetry fixture starts before close");
+    closing.Close(); delayed.Release.Set();
+    var deadline = DateTime.UtcNow.AddSeconds(1);
+    while (DateTime.UtcNow < deadline)
+    { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); Thread.Sleep(5); }
+    var timerField = typeof(MainWindow).GetField("timer", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+    var closingTimer = (Avalonia.Threading.DispatcherTimer)timerField.GetValue(closing)!;
+    Check(delayed.Finished.IsSet && !closingTimer.IsEnabled, "Closing during telemetry cannot restart the polling timer");
+}
 var driverWindowWrites = fs.Writes.Count;
 var driverWindow = new MainWindow(backend); driverWindow.Show();
 var driverUntil = DateTime.UtcNow.AddSeconds(5);
@@ -185,4 +282,40 @@ sealed class FakeSysfs : ISysfs
         if (!CanWrite(path)) throw new UnauthorizedAccessException();
         Writes.Add((path, value)); if (!IgnoreWrites) Values[path] = value;
     }
+}
+
+sealed class ConcurrentSysfs(ISysfs inner) : ISysfs
+{
+    private int active;
+    public int MaxActive;
+    private T Probe<T>(Func<T> action)
+    {
+        var current = Interlocked.Increment(ref active);
+        int prior;
+        do { prior = MaxActive; } while (current > prior && Interlocked.CompareExchange(ref MaxActive, current, prior) != prior);
+        try { Thread.SpinWait(2000); return action(); }
+        finally { Interlocked.Decrement(ref active); }
+    }
+    public string? Read(string path) => Probe(() => inner.Read(path));
+    public IReadOnlyList<string> Directories(string path) => Probe(() => inner.Directories(path));
+    public IReadOnlyList<string> Files(string path, string pattern) => Probe(() => inner.Files(path, pattern));
+    public bool CanWrite(string path) => Probe(() => inner.CanWrite(path));
+    public void Write(string path, string value) => Probe(() => { inner.Write(path, value); return true; });
+}
+
+sealed class DelayedBackend : IHardwareBackend
+{
+    public readonly ManualResetEventSlim Started = new(), Release = new(), Finished = new();
+    public HardwareSnapshot Read()
+    {
+        Started.Set();
+        if (!Release.Wait(TimeSpan.FromSeconds(5))) throw new TimeoutException("Fixture was not released");
+        Finished.Set();
+        return new MockHardwareBackend().Read();
+    }
+    public OperationResult SetProfile(string profile) => new(false, "Mock");
+    public OperationResult SetKeyboardColor(string device, string rgb) => new(false, "Mock");
+    public OperationResult SetKeyboardBrightness(string device, int brightness) => new(false, "Mock");
+    public OperationResult SetChargeEnd(string battery, int percent) => new(false, "Mock");
+    public void Dispose() { Release.Set(); Started.Dispose(); Release.Dispose(); Finished.Dispose(); }
 }

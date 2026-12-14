@@ -38,5 +38,12 @@ internal sealed class Nvml : IDisposable
         { missing = true; LastError = "Native NVML unavailable: " + e.GetType().Name; }
         return result;
     }
-    public void Dispose() { if (initialized) { Shutdown(); initialized = false; } }
+    public void Dispose()
+    {
+        if (!initialized) return;
+        initialized = false;
+        try { Shutdown(); }
+        catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException)
+        { LastError = "NVML shutdown unavailable: " + e.GetType().Name; }
+    }
 }
