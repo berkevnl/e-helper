@@ -121,7 +121,7 @@ E-Helper, Quanta ACPI/WMI EC arayüzünü kullanan **Casper Excalibur** laptopla
 
 | Durum | Modeller |
 | :--- | :--- |
-| ✅ **Donanımda test edildi** | G770 · G850 / G860 · G870 · G911 |
+| ✅ **Donanımda test edildi** | G770 · G850 · G860 · G870 · G911 |
 | 🟡 **Çalışması beklenen** (aynı EC arayüzü) | G780 · G900 · G920 |
 
 > [!NOTE]
