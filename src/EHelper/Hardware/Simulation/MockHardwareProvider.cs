@@ -6,7 +6,7 @@ namespace EHelper.Hardware.Simulation
     public class MockHardwareProvider : IHardwareProvider
     {
         private readonly Random _rand = new();
-        private PowerMode _currentPowerMode = PowerMode.Gaming;
+        private PowerMode _currentPowerMode = PowerMode.Balanced;
 
         public string VendorName { get; }
         public string DeviceModel { get; }
@@ -33,9 +33,9 @@ namespace EHelper.Hardware.Simulation
         {
             var (baseCpuTemp, baseGpuTemp, baseCpuRpm) = _currentPowerMode switch
             {
-                PowerMode.Office => (45, 40, 1800),
-                PowerMode.Gaming => (68, 62, 3400),
-                PowerMode.HighPerformance => (78, 74, 4900),
+                PowerMode.Silent => (45, 40, 1800),
+                PowerMode.Balanced => (68, 62, 3400),
+                PowerMode.Turbo => (78, 74, 4900),
                 _ => (50, 45, 2500)
             };
 
@@ -66,6 +66,8 @@ namespace EHelper.Hardware.Simulation
         public bool SetFanSpeed(byte cpuPercent, byte gpuPercent, byte sysPercent = 255) => true;
 
         public void ResetFansToAuto() { }
+
+        public string ReadFanRegisters() => "simulation (no hardware read)";
 
         public bool SetLed(LedZone zone, LedMode mode, byte brightness, byte r, byte g, byte b) => true;
 

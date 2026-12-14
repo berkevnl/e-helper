@@ -5,7 +5,16 @@ namespace EHelper.Config
 {
     public class AppSettings : ILightingProfile
     {
-        public PowerMode PowerMode { get; set; } = PowerMode.Gaming;
+        public PowerMode PowerMode { get; set; } = PowerMode.Balanced;
+
+        // Varsayılan kapalı: fanlar EC'nin kendi kontrolünde kalır. Açmak için config.json'da true yapın.
+        // Fan eğrisi EC sürücüsü (PawnIO) yoksa hiçbir şey yapmaz; bu yüzden varsayılan açık.
+        public FanProfile FanProfile { get; set; } = FanProfile.FollowMode;
+        public FanCurveData? CustomFanCurve { get; set; } = FanCurveData.Default();
+        public List<CustomFanMode> CustomFanModes { get; set; } = new();
+        public string? ActiveCustomModeId { get; set; }
+        // Windows güç planı: Unchanged = uygulama başlarken Windows planına dokunulmaz.
+        public WindowsPowerPlan PowerPlan { get; set; } = WindowsPowerPlan.Unchanged;
         public LedMode LedMode { get; set; } = LedMode.Static;
         public byte LedBrightness { get; set; } = 2;
         public byte Red { get; set; } = 0;

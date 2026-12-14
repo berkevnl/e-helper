@@ -4,6 +4,7 @@ using System.Management;
 using System.Runtime.InteropServices;
 using EHelper.Core;
 using EHelper.Hardware.Common;
+using EHelper.Services;
 
 namespace EHelper.Hardware.Casper
 {
@@ -30,10 +31,31 @@ namespace EHelper.Hardware.Casper
             HasGpuModeSwitch: false
         );
 
+        private EcFanDriver? _ecFan;
+        private string _ecFanReason = "";
+
         public ExcaliburBridge(string detectedModel)
         {
             DeviceModel = detectedModel;
             InitializeWmi();
+            OpenEcFan();
+        }
+
+        /// <summary>
+        /// PawnIO ile EC fan sürücüsünü açar. Açılırsa fanları otomatiğe alır: önceki bir oturumun bıraktığı
+        /// hedef değer (crash vb.) fanı sabit tutmasın diye.
+        /// </summary>
+        private void OpenEcFan()
+        {
+            _ecFan = EcFanDriver.TryOpen(out _ecFanReason);
+            Diagnostics.Mark("ec_fan_driver", _ecFan is not null, _ecFanReason);
+            if (_ecFan is null)
+            {
+                FanLog.Write($"EC fan driver unavailable: {_ecFanReason}");
+                return;
+            }
+            FanLog.Write($"EC fan driver open (EC {_ecFan.ReadEcVersion() ?? "?"})");
+            ResetFansToAuto();
         }
 
         private void InitializeWmi()
@@ -213,10 +235,8 @@ namespace EHelper.Hardware.Casper
                 gpuTemp = 0;
             }
 
-            if (gpuRpm == 0 && nvGpu.FanPercent > 0)
-            {
-                gpuRpm = (ushort)(nvGpu.FanPercent * 45); // approximate RPM from NVML fan duty %
-            }
+            // GPU fan RPM yalnızca EC'den okunur. NVML'in fan yüzdesi RPM değildir; yüzdeyi 45 ile çarpmak
+            // gerçek olmayan (CPU fanından sapan) değerler üretiyordu. EC 0 dönerse arayüz "--" gösterir.
 
             bool isAvailable = smiSuccess || cpuTemp > 0 || gpuTemp > 0 || cpuRpm > 0 || gpuRpm > 0;
             return isAvailable
@@ -244,15 +264,66 @@ namespace EHelper.Hardware.Casper
 
         public bool SetPowerMode(PowerMode mode) => WriteSmi(ExcaliburSmiHelper.SUB_POWER_MODE, (uint)mode);
 
-        public bool SetManualFanControl(bool enabled) => WriteSmi(ExcaliburSmiHelper.SUB_FAN_OVERRIDE, enabled ? 1u : 0u);
+        /// <summary>
+        /// Fan kontrolü EC üzerinden yapılır (PawnIO). Sürücü açık değilse false döner ve fanlara dokunulmaz.
+        /// BIOS'un 0x0206 fan geçersiz kılma komutu artık yazılmaz: G770'te etkisi gözlenmedi.
+        /// </summary>
+        public bool SetManualFanControl(bool enabled)
+        {
+            if (!enabled)
+            {
+                ResetFansToAuto();
+                return true;
+            }
+            return _ecFan is not null;
+        }
 
+        /// <summary>Yüzde değerlerini EC'nin CPU ve GPU fan hedeflerine (0x2C / 0x2D) yazar. Sys fanı yok sayılır.</summary>
         public bool SetFanSpeed(byte cpuPercent, byte gpuPercent, byte sysPercent = 255)
-            => WriteSmi(ExcaliburSmiHelper.SUB_FAN_SPEED, cpuPercent, gpuPercent, sysPercent);
+        {
+            if (_ecFan is null || cpuPercent > 100 || gpuPercent > 100) return false;
+            try
+            {
+                _ecFan.WriteFanTarget(EcFanDriver.CpuFanTarget, cpuPercent);
+                _ecFan.WriteFanTarget(EcFanDriver.GpuFanTarget, gpuPercent);
+                return true;
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or TimeoutException or ArgumentOutOfRangeException)
+            {
+                FanLog.Write($"EC fan write failed: {ex.Message}");
+                return false;
+            }
+        }
 
+        /// <summary>Her iki fanı EC otomatik moduna (0xFF) döndürür. Hata olsa da sessizce devam eder.</summary>
         public void ResetFansToAuto()
         {
-            SetManualFanControl(false);
-            SetFanSpeed(255, 255, 255);
+            if (_ecFan is null) return;
+            try
+            {
+                _ecFan.WriteFanTarget(EcFanDriver.CpuFanTarget, EcFanDriver.AutoValue);
+                _ecFan.WriteFanTarget(EcFanDriver.GpuFanTarget, EcFanDriver.AutoValue);
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or TimeoutException)
+            {
+                FanLog.Write($"EC fan reset failed: {ex.Message}");
+            }
+        }
+
+        /// <summary>Tanılama: EC fan register'larını (salt okuma) döndürür.</summary>
+        public string ReadFanRegisters()
+        {
+            if (_ecFan is null) return $"EC sürücüsü yok: {_ecFanReason}";
+            try
+            {
+                return $"EC {_ecFan.ReadEcVersion() ?? "?"}: hedef CPU={_ecFan.ReadRegister(EcFanDriver.CpuFanTarget)} " +
+                       $"GPU={_ecFan.ReadRegister(EcFanDriver.GpuFanTarget)} uygulanan CPU={_ecFan.ReadRegister(EcFanDriver.CpuFanApplied)} " +
+                       $"GPU={_ecFan.ReadRegister(EcFanDriver.GpuFanApplied)}";
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or TimeoutException)
+            {
+                return $"EC okuma hatası: {ex.Message}";
+            }
         }
 
         public bool SetLed(LedZone zone, LedMode mode, byte brightness, byte r, byte g, byte b)
@@ -318,6 +389,8 @@ namespace EHelper.Hardware.Casper
 
             try
             {
+                ResetFansToAuto();
+                _ecFan?.Dispose();
                 _wmiInstance?.Dispose();
             }
             catch

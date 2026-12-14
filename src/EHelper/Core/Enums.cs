@@ -2,13 +2,13 @@ using System;
 
 namespace EHelper.Core
 {
+    /// <summary>
+    /// Güç modu. Değerler EC'ye (SUB_POWER_MODE) yazılır; değiştirilirse kayıtlı ayarlar kayabilir.
+    /// </summary>
     public enum PowerMode : uint
     {
-        HighPerformance = 0,
         Turbo = 0,
-        Gaming = 1,
         Balanced = 1,
-        Office = 2,
         Silent = 2
     }
 
