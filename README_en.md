@@ -121,7 +121,7 @@ E-Helper targets **Casper Excalibur** laptops that use the Quanta ACPI/WMI EC in
 
 | Status | Models |
 | :--- | :--- |
-| ✅ **Verified on hardware** | G770 · G850 / G860 · G870 · G911 |
+| ✅ **Verified on hardware** | G770 · G850 · G860 · G870 · G911 |
 | 🟡 **Expected to work** (same EC interface) | G780 · G900 · G920 |
 
 > [!NOTE]
