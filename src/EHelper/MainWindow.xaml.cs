@@ -27,6 +27,7 @@ namespace EHelper
         private readonly IHardwareProvider _bridge;
         private readonly ConfigManager _config;
         private readonly HardwareMonitorService _monitor;
+        private readonly FanCurveController _fanCurve;
 
         // Live power + lighting state (also used as the template when capturing profiles)
         private readonly AppProfile _state = new();
@@ -43,18 +44,17 @@ namespace EHelper
         private UpdateCheckResult? _latestUpdateResult;
         private bool _isUpdating;
 
-        private AppProfile? _editingProfile;
-        private bool _isProfileSetupMode;
         private string? _activeProfileName;
         private AppProfile? _snapshotBeforeProfile;
 
         private readonly KeyboardIdleWatcherService _idleWatcher;
 
-        public MainWindow(IHardwareProvider bridge, ConfigManager config, HardwareMonitorService monitor)
+        public MainWindow(IHardwareProvider bridge, ConfigManager config, HardwareMonitorService monitor, FanCurveController fanCurve)
         {
             _bridge = bridge ?? throw new ArgumentNullException(nameof(bridge));
             _config = config ?? throw new ArgumentNullException(nameof(config));
             _monitor = monitor ?? throw new ArgumentNullException(nameof(monitor));
+            _fanCurve = fanCurve ?? throw new ArgumentNullException(nameof(fanCurve));
 
             _idleWatcher = new KeyboardIdleWatcherService(_config.CurrentSettings.KeyboardIdleTimeoutSeconds);
             _idleWatcher.IdleStateChanged += isIdle =>
@@ -92,6 +92,10 @@ namespace EHelper
         {
             var s = _config.CurrentSettings;
             s.CopyLightingTo(_state);
+            // Açılışta her zaman hazır performans modunun eğrisi kullanılır; özel eğri yalnızca profillerde kalıcıdır.
+            _state.FanProfile = FanProfile.FollowMode;
+            _state.CustomFanCurve ??= s.CustomFanCurve;
+            s.FanProfile = FanProfile.FollowMode;
             _state.LedBrightness = Math.Min(s.LedBrightness, (byte)2);
             _state.CycleSpeed = Math.Clamp(s.CycleSpeed, 0, 2);
 
@@ -141,6 +145,8 @@ namespace EHelper
             {
                 try
                 {
+                    // Uygulama açılırken genel Windows güç planı (ayarlarda seçiliyse) uygulanır; performans modundan bağımsızdır.
+                    WindowsPowerPlanService.Apply(_config.CurrentSettings.PowerPlan);
                     PushPowerModeToHardware();
                     ApplyLedSettings();
                 }
@@ -172,6 +178,8 @@ namespace EHelper
         {
             _monitor.TelemetryUpdated += telemetry =>
             {
+                Diagnostics.Mark("telemetry", telemetry.IsAvailable, "telemetri okunamadı");
+
                 // Zero UI overhead when minimized/hidden in tray
                 if (!IsVisible) return;
 
@@ -206,7 +214,7 @@ namespace EHelper
             SetTextIfChanged(TxtGpuTemp, t.GpuTemperature > 0 ? $"{t.GpuTemperature}" : "--");
 
             SetTextIfChanged(TxtCpuRpm, t.CpuFanRpm > 0 ? $"{t.CpuFanRpm} RPM" : "0 RPM");
-            SetTextIfChanged(TxtGpuRpm, t.GpuFanRpm > 0 ? $"{t.GpuFanRpm} RPM" : "0 RPM");
+            SetTextIfChanged(TxtGpuRpm, t.GpuFanRpm > 0 ? $"{t.GpuFanRpm} RPM" : "-- RPM");
         }
 
         private void UpdateSystemResourcesUI()
@@ -317,34 +325,129 @@ namespace EHelper
 
         #region Power Modes
 
-        private void BtnPowerOffice_Click(object sender, RoutedEventArgs e) => SetPowerMode(PowerMode.Office);
+        private void BtnPowerOffice_Click(object sender, RoutedEventArgs e) => SetPowerMode(PowerMode.Silent);
 
-        private void BtnPowerGaming_Click(object sender, RoutedEventArgs e) => SetPowerMode(PowerMode.Gaming);
+        private void BtnPowerGaming_Click(object sender, RoutedEventArgs e) => SetPowerMode(PowerMode.Balanced);
 
-        private void BtnPowerTurbo_Click(object sender, RoutedEventArgs e) => SetPowerMode(PowerMode.HighPerformance);
+        private void BtnPowerTurbo_Click(object sender, RoutedEventArgs e) => SetPowerMode(PowerMode.Turbo);
 
         private void SetPowerMode(PowerMode mode)
         {
             _state.PowerMode = mode;
+            // Performans modu fan eğrisini moda bağlar. Windows güç planına dokunmaz: ikisi bağımsızdır.
+            _state.FanProfile = FanProfile.FollowMode;
+            _config.CurrentSettings.FanProfile = FanProfile.FollowMode;
+            _config.CurrentSettings.ActiveCustomModeId = null;
+            Diagnostics.Record("power_mode", new Dictionary<string, object?> { ["mode"] = mode.ToString() });
             UpdatePowerModeButtonsUI();
             PushPowerModeToHardware();
+            UpdateFanProfileUI();
 
             _config.CurrentSettings.PowerMode = mode;
             _config.SaveSettings();
         }
 
-        /// <summary>Applies the current power mode to the EC and the matching Windows power plan.</summary>
+        /// <summary>
+        /// Applies the current performance mode and fan curve to the hardware. Does not touch the UI, so it is safe on
+        /// background threads. Windows power plans are not changed here.
+        /// </summary>
         private void PushPowerModeToHardware()
         {
-            _bridge.SetPowerMode(_state.PowerMode);
-            ExcaliburPowerPlan.ApplyPowerPlan(_state.PowerMode);
+            bool modeOk = _bridge.SetPowerMode(_state.PowerMode);
+            Diagnostics.Mark("power_mode_write", modeOk, modeOk ? null : $"SetPowerMode({_state.PowerMode}) başarısız");
+            ApplyFanCurve();
+        }
+
+        /// <summary>Seçili fan profiline (moda bağlı ya da özel) göre eğriyi EC denetleyicisine verir. UI'a dokunmaz.</summary>
+        private void ApplyFanCurve()
+        {
+            _fanCurve.SetEnabled(true); // Özel fan modu uygulanınca eğri kendiliğinden çalışır; ayrı bir anahtar yok.
+            _fanCurve.SetCurve(FanCurve.Resolve(_state.FanProfile, _state.PowerMode, _state.CustomFanCurve));
+            Diagnostics.Record("fan_curve", new Dictionary<string, object?>
+            {
+                ["profile"] = _state.FanProfile.ToString(),
+                ["mode"] = _state.PowerMode.ToString(),
+            });
+        }
+
+        /// <summary>"Özel" kartı: fan eğrisi editörünü açar. Güç modunu değiştirmez.</summary>
+        private void BtnPowerCustom_Click(object sender, RoutedEventArgs e)
+        {
+            var s = _config.CurrentSettings;
+            var window = new CustomModesWindow(s.CustomFanModes, _isDarkTheme, s.ThemeAccentColor,
+                _state.FanProfile == FanProfile.Custom ? s.ActiveCustomModeId : null)
+            {
+                Owner = this,
+            };
+            PositionToLeftOf(window);
+            window.ShowDialog();
+
+            // Oluşturulan/düzenlenen/silinen modlar her kapanışta kaydedilir.
+            _config.SaveSettings();
+
+            if (window.AppliedMode is { } mode)
+            {
+                ApplyCustomMode(mode);
+            }
+            else if (_state.FanProfile == FanProfile.Custom &&
+                     (s.ActiveCustomModeId is null || s.CustomFanModes.All(m => m.Id != s.ActiveCustomModeId)))
+            {
+                // Aktif özel mod silindi: varsayılan olarak Dengeli moda dön.
+                SetPowerMode(PowerMode.Balanced);
+            }
+            UpdatePowerModeButtonsUI();
+            UpdateFanProfileUI();
+        }
+
+        /// <summary>Özel fan modunu şimdi uygular. Performans modu, eğri ve fan kontrolü o modun değerlerine geçer.</summary>
+        private void ApplyCustomMode(CustomFanMode mode)
+        {
+            var s = _config.CurrentSettings;
+            var curve = mode.Curve.Clone();
+            _state.CustomFanCurve = curve;
+            _state.FanProfile = FanProfile.Custom;
+            _state.PowerMode = curve.BasePowerMode;
+            s.PowerMode = curve.BasePowerMode;
+            s.CustomFanCurve = curve.Clone();
+            s.FanProfile = FanProfile.Custom;
+            s.ActiveCustomModeId = mode.Id;
+            _config.SaveSettings();
+            PushPowerModeToHardware();
+        }
+
+        /// <summary>Ek Özellikler penceresini ana pencerenin soluna açar. Profil işlemleri o pencere içinde yapılır.</summary>
+        private void BtnExtras_Click(object sender, RoutedEventArgs e)
+        {
+            var extras = new ExtrasWindow(_config, _isDarkTheme, _config.CurrentSettings.ThemeAccentColor, ApplyWindowsPowerPlan)
+            {
+                Owner = this
+            };
+            PositionToLeftOf(extras);
+            extras.ShowDialog();
+        }
+
+        /// <summary>Windows güç planını uygular. Performans modundan bağımsızdır.</summary>
+        private void ApplyWindowsPowerPlan(WindowsPowerPlan plan)
+        {
+            _state.PowerPlan = plan;
+            WindowsPowerPlanService.Apply(plan);
+            Diagnostics.Record("windows_power_plan", new Dictionary<string, object?> { ["plan"] = plan.ToString() });
+        }
+
+        private void UpdateFanProfileUI()
+        {
+            // "Özel" kartı, özel eğri seçiliyken seçili görünür (güç modu değişmez).
+            ApplyPowerCardState(BtnPowerCustom, new System.Windows.Shapes.Path(), TxtPowerCustomTitle, TxtPowerCustomSub,
+                _state.FanProfile == FanProfile.Custom, isStroke: false);
         }
 
         private void UpdatePowerModeButtonsUI()
         {
-            ApplyPowerCardState(BtnPowerOffice, IconPowerOffice, TxtPowerOfficeTitle, TxtPowerOfficeSub, _state.PowerMode == PowerMode.Office, isStroke: true);
-            ApplyPowerCardState(BtnPowerGaming, IconPowerGaming, TxtPowerGamingTitle, TxtPowerGamingSub, _state.PowerMode == PowerMode.Gaming, isStroke: true);
-            ApplyPowerCardState(BtnPowerTurbo, IconPowerTurbo, TxtPowerTurboTitle, TxtPowerTurboSub, _state.PowerMode == PowerMode.HighPerformance, isStroke: false);
+            // Özel fan profili seçiliyken hazır modların hiçbiri seçili görünmez.
+            bool custom = _state.FanProfile == FanProfile.Custom;
+            ApplyPowerCardState(BtnPowerOffice, IconPowerOffice, TxtPowerOfficeTitle, TxtPowerOfficeSub, !custom && _state.PowerMode == PowerMode.Silent, isStroke: true);
+            ApplyPowerCardState(BtnPowerGaming, IconPowerGaming, TxtPowerGamingTitle, TxtPowerGamingSub, !custom && _state.PowerMode == PowerMode.Balanced, isStroke: true);
+            ApplyPowerCardState(BtnPowerTurbo, IconPowerTurbo, TxtPowerTurboTitle, TxtPowerTurboSub, !custom && _state.PowerMode == PowerMode.Turbo, isStroke: false);
         }
 
         private void ApplyPowerCardState(Button? btn, System.Windows.Shapes.Path? icon, TextBlock? title, TextBlock? sub, bool isActive, bool isStroke)
@@ -902,84 +1005,9 @@ namespace EHelper
 
         #region Profile Management & Custom Presets
 
-        public void EnterProfileSetupMode(AppProfile? existingProfile = null)
-        {
-            _editingProfile = existingProfile;
-            _isProfileSetupMode = true;
-
-            if (existingProfile != null)
-            {
-                // Pre-load existing profile settings into UI
-                existingProfile.CopyLightingTo(_state);
-                UpdatePowerModeButtonsUI();
-                RefreshLightingUI();
-            }
-
-            PnlProfileSetupBanner.Visibility = Visibility.Visible;
-
-            if (!IsVisible)
-            {
-                ToggleFlyout();
-            }
-            else
-            {
-                Activate();
-                Focus();
-            }
-        }
-
-        private void BtnConfirmProfileSettings_Click(object sender, RoutedEventArgs e)
-        {
-            PnlProfileSetupBanner.Visibility = Visibility.Collapsed;
-            _isProfileSetupMode = false;
-
-            var profile = _editingProfile?.Clone() ?? new AppProfile();
-            _state.CopyLightingTo(profile);
-
-            bool isNew = _editingProfile == null;
-            var editWin = new ProfileEditWindow(profile, isNew, _isDarkTheme, _config.CurrentSettings.ThemeAccentColor)
-            {
-                Owner = this
-            };
-            PositionToLeftOf(editWin);
-
-            if (editWin.ShowDialog() == true)
-            {
-                if (isNew)
-                {
-                    _config.CurrentSettings.Profiles.Add(profile);
-                }
-                else if (_editingProfile != null)
-                {
-                    _editingProfile.Name = profile.Name;
-                    _editingProfile.ProcessName = profile.ProcessName;
-                    _editingProfile.AppPath = profile.AppPath;
-                    profile.CopyLightingTo(_editingProfile);
-                }
-                _config.SaveSettings();
-                _editingProfile = null;
-                OpenSettingsWindow();
-            }
-            else if (editWin.RecaptureRequested)
-            {
-                EnterProfileSetupMode(profile);
-            }
-            else
-            {
-                _editingProfile = null;
-            }
-        }
-
-        private void BtnCancelProfileSettings_Click(object sender, RoutedEventArgs e)
-        {
-            PnlProfileSetupBanner.Visibility = Visibility.Collapsed;
-            _isProfileSetupMode = false;
-            _editingProfile = null;
-        }
-
         public void ApplyProfile(AppProfile profile)
         {
-            if (profile == null || _isProfileSetupMode) return;
+            if (profile == null) return;
 
             // Remember the user's own settings once, so they can be restored when the app closes
             if (_snapshotBeforeProfile == null)
@@ -991,8 +1019,24 @@ namespace EHelper
             _activeProfileName = profile.Name;
             profile.CopyLightingTo(_state);
 
+            // Özel profil, seçtiği özel modun güncel eğrisini kullanır (mod sonradan düzenlendiyse profil de yeni eğriyi alır).
+            if (profile.FanProfile == FanProfile.Custom && profile.CustomModeId is { } modeId &&
+                _config.CurrentSettings.CustomFanModes.FirstOrDefault(m => m.Id == modeId) is { } liveMode)
+            {
+                _state.CustomFanCurve = liveMode.Curve.Clone();
+                _state.PowerMode = liveMode.Curve.BasePowerMode;
+            }
+            else if (profile.FanProfile == FanProfile.Custom && profile.CustomModeId != null)
+            {
+                // Profilin özel modu silinmiş: varsayılan olarak Dengeli.
+                _state.FanProfile = FanProfile.FollowMode;
+                _state.PowerMode = PowerMode.Balanced;
+            }
+
             PushPowerModeToHardware();
+            if (_state.PowerPlan != WindowsPowerPlan.Unchanged) WindowsPowerPlanService.Apply(_state.PowerPlan);
             UpdatePowerModeButtonsUI();
+            UpdateFanProfileUI();
             RefreshLightingUI();
             ApplyLedHardwareOnly();
             UpdateModelStatus();
@@ -1000,7 +1044,6 @@ namespace EHelper
 
         public void RestoreDefaultSettings()
         {
-            if (_isProfileSetupMode) return;
 
             _activeProfileName = null;
 
@@ -1015,6 +1058,8 @@ namespace EHelper
 
             s.CopyLightingTo(_state);
             PushPowerModeToHardware();
+            if (_state.PowerPlan != WindowsPowerPlan.Unchanged) WindowsPowerPlanService.Apply(_state.PowerPlan);
+            UpdateFanProfileUI();
             _config.CurrentSettings.PowerMode = _state.PowerMode;
             UpdatePowerModeButtonsUI();
 
@@ -1096,27 +1141,23 @@ namespace EHelper
             {
                 ApplyTheme(_isDarkTheme);
             };
-            settingsWin.RecaptureRequested += (profileToRecapture) =>
-            {
-                EnterProfileSetupMode(profileToRecapture);
-            };
             settingsWin.ShowDialog();
 
-            if (settingsWin.RequestProfileCreation)
-            {
-                EnterProfileSetupMode(null);
-            }
         }
 
         private void ApplyLocalization()
         {
             TxtHeaderPowerOptions.Text = LocalizationManager.PowerOptionsHeader;
-            TxtPowerOfficeTitle.Text = LocalizationManager.PowerOffice;
-            TxtPowerOfficeSub.Text = LocalizationManager.PowerOfficeSub;
-            TxtPowerGamingTitle.Text = LocalizationManager.PowerGaming;
-            TxtPowerGamingSub.Text = LocalizationManager.PowerGamingSub;
+            TxtPowerOfficeTitle.Text = LocalizationManager.PowerSilent;
+            TxtPowerOfficeSub.Text = LocalizationManager.PowerSilentSub;
+            TxtPowerGamingTitle.Text = LocalizationManager.PowerBalanced;
+            TxtPowerGamingSub.Text = LocalizationManager.PowerBalancedSub;
             TxtPowerTurboTitle.Text = LocalizationManager.PowerTurbo;
             TxtPowerTurboSub.Text = LocalizationManager.PowerTurboSub;
+            TxtPowerCustomTitle.Text = LocalizationManager.CustomCardTitle;
+            TxtPowerCustomSub.Text = LocalizationManager.CustomCardSub;
+            TxtExtrasButton.Text = LocalizationManager.ExtrasButton;
+            UpdateFanProfileUI();
 
             TxtHeaderSystemResources.Text = LocalizationManager.SystemResourcesHeader;
             TxtCpuHeader.Text = LocalizationManager.CpuHeader;
@@ -1155,10 +1196,6 @@ namespace EHelper
             BtnLangToggle.ToolTip = LocalizationManager.LanguageTooltip;
             BtnExitApp.ToolTip = LocalizationManager.Exit;
 
-            TxtProfileSetupBannerTitle.Text = LocalizationManager.ProfileSetupBannerTitle;
-            TxtProfileSetupBannerDesc.Text = LocalizationManager.ProfileSetupBannerDesc;
-            BtnConfirmProfileSettings.Content = $"✓ {LocalizationManager.ConfirmSettings}";
-            BtnCancelProfileSettings.Content = LocalizationManager.Cancel;
 
             UpdatePowerModeButtonsUI();
             UpdateLedModeButtonsUI();

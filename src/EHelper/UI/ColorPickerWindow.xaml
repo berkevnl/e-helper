@@ -73,9 +73,6 @@
 
     <!-- Dialog Outer Frame: Clean Windows Native Dark #1F1F1F with 1px border #383838 -->
     <Border Background="#1F1F1F" BorderBrush="#383838" BorderThickness="1" CornerRadius="4" Margin="8">
-        <Border.Effect>
-            <DropShadowEffect BlurRadius="16" ShadowDepth="3" Opacity="0.7" Color="#000000"/>
-        </Border.Effect>
 
         <Grid Margin="16,12,16,14">
             <Grid.RowDefinitions>

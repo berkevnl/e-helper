@@ -367,9 +367,6 @@
                                         CornerRadius="6"
                                         MinWidth="{TemplateBinding ActualWidth}"
                                         Margin="0,4,0,0">
-                                    <Border.Effect>
-                                        <DropShadowEffect BlurRadius="16" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.4"/>
-                                    </Border.Effect>
                                     <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto">
                                         <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" Margin="2"/>
                                     </ScrollViewer>
@@ -415,60 +412,6 @@
             </Setter>
         </Style>
         <!-- Profile Banner Action Buttons -->
-        <Style x:Key="ProfileBannerBtnCancel" TargetType="Button">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontSize" Value="10.5"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Height" Value="26"/>
-            <Setter Property="Padding" Value="10,0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" 
-                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="b" Property="Background" Value="{DynamicResource CardBg}"/>
-                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="ProfileBannerBtnConfirm" TargetType="Button">
-            <Setter Property="Background" Value="{DynamicResource CardActiveBorder}"/>
-            <Setter Property="Foreground" Value="#14151B"/>
-            <Setter Property="FontSize" Value="10.5"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Height" Value="26"/>
-            <Setter Property="Padding" Value="12,0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="b" Property="Opacity" Value="0.88"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
     </Window.Resources>
 
     <!-- Main Container with Drop Shadow -->
@@ -478,9 +421,6 @@
             BorderThickness="1"
             CornerRadius="12"
             Margin="8">
-        <Border.Effect>
-            <DropShadowEffect BlurRadius="18" ShadowDepth="3" Direction="270" Color="#000000" Opacity="0.55"/>
-        </Border.Effect>
 
         <Grid Margin="16,14">
             <Grid.RowDefinitions>
@@ -492,8 +432,9 @@
                 <RowDefinition Height="Auto"/> <!-- 5: CPU & GPU Kartları -->
                 <RowDefinition Height="Auto"/> <!-- 6: RAM & SSD Kartı -->
                 <RowDefinition Height="Auto"/> <!-- 7: RGB Klavye Aydınlatma Kartı -->
-                <RowDefinition Height="Auto"/> <!-- 8: Güncelleme Kartı (Varsa) -->
-                <RowDefinition Height="Auto"/> <!-- 9: Footer -->
+                <RowDefinition Height="Auto"/> <!-- 8: Ek Özellikler -->
+                <RowDefinition Height="Auto"/> <!-- 9: Güncelleme Kartı (Varsa) -->
+                <RowDefinition Height="Auto"/> <!-- 10: Footer -->
             </Grid.RowDefinitions>
 
             <!-- ========================================== -->
@@ -524,35 +465,9 @@
             </Grid>
 
             <!-- ========================================== -->
-            <!-- 1: PROFILE SETUP BANNER (Mod Ayarlama)     -->
-            <!-- ========================================== -->
-            <Border x:Name="PnlProfileSetupBanner" Grid.Row="1" 
-                    Background="{DynamicResource CardHoverBg}" 
-                    BorderBrush="{DynamicResource CardActiveBorder}" 
-                    BorderThickness="1.5" CornerRadius="8" 
-                    Padding="10,8" Margin="0,0,0,10" Visibility="Collapsed">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,8,0">
-                        <TextBlock x:Name="TxtProfileSetupBannerTitle" Text="🎯 Profil Ayar Modu" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentCyan}" TextTrimming="CharacterEllipsis"/>
-                        <TextBlock x:Name="TxtProfileSetupBannerDesc" Text="Güç ve RGB ayarlarını seçip onaylayın" FontSize="9.5" Foreground="{DynamicResource TextSecondary}" Margin="0,1,0,0" TextTrimming="CharacterEllipsis"/>
-                    </StackPanel>
-
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="BtnCancelProfileSettings" Content="İptal" Style="{StaticResource ProfileBannerBtnCancel}" Click="BtnCancelProfileSettings_Click" Margin="0,0,6,0"/>
-                        <Button x:Name="BtnConfirmProfileSettings" Content="✓ Onayla" Style="{StaticResource ProfileBannerBtnConfirm}" Click="BtnConfirmProfileSettings_Click"/>
-                    </StackPanel>
-                </Grid>
-            </Border>
-
-            <!-- ========================================== -->
             <!-- 2: GÜÇ SEÇENEKLERİ BAŞLIĞI                -->
             <!-- ========================================== -->
-            <TextBlock Grid.Row="2" x:Name="TxtHeaderPowerOptions" Text="GÜÇ SEÇENEKLERİ" 
+            <TextBlock Grid.Row="2" x:Name="TxtHeaderPowerOptions" Text="PERFORMANS MODU"
                        FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,8"/>
 
             <!-- ========================================== -->
@@ -565,6 +480,8 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="6"/>
                     <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="6"/>
+                    <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
                 <Button x:Name="BtnPowerOffice" Grid.Column="0" Click="BtnPowerOffice_Click" Style="{StaticResource PowerCardButtonStyle}">
@@ -572,9 +489,9 @@
                         <Viewbox Width="17" Height="17" Margin="0,0,0,5">
                             <Path x:Name="IconPowerOffice" Data="{StaticResource IconEco}" Stroke="{DynamicResource TextMuted}" StrokeThickness="1.6"/>
                         </Viewbox>
-                        <TextBlock x:Name="TxtPowerOfficeTitle" Text="Tasarruf" FontSize="11.5" FontWeight="SemiBold" 
+                        <TextBlock x:Name="TxtPowerOfficeTitle" Text="Sessiz" FontSize="11.5" FontWeight="SemiBold" 
                                    Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" TextWrapping="NoWrap"/>
-                        <TextBlock x:Name="TxtPowerOfficeSub" Text="Sessiz" FontSize="9.5" 
+                        <TextBlock x:Name="TxtPowerOfficeSub" Text="Düşük gürültü" FontSize="9.5" 
                                    Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" Margin="0,2,0,0" TextWrapping="NoWrap"/>
                     </StackPanel>
                 </Button>
@@ -596,9 +513,22 @@
                         <Viewbox Width="17" Height="17" Margin="0,0,0,5">
                             <Path x:Name="IconPowerTurbo" Data="{StaticResource IconTurbo}" Fill="{DynamicResource TextMuted}"/>
                         </Viewbox>
-                        <TextBlock x:Name="TxtPowerTurboTitle" Text="Performans" FontSize="11.5" FontWeight="SemiBold" 
+                        <TextBlock x:Name="TxtPowerTurboTitle" Text="Turbo" FontSize="11.5" FontWeight="SemiBold" 
                                    Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" TextWrapping="NoWrap"/>
-                        <TextBlock x:Name="TxtPowerTurboSub" Text="Turbo" FontSize="9.5" 
+                        <TextBlock x:Name="TxtPowerTurboSub" Text="Turbo" FontSize="9.5"
+                                   Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" Margin="0,2,0,0" TextWrapping="NoWrap"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- Özel: mod gibi görünür; tıklanınca fan eğrisi düzenleyicisi açılır (güç modunu değiştirmez) -->
+                <Button x:Name="BtnPowerCustom" Grid.Column="6" Click="BtnPowerCustom_Click" Style="{StaticResource PowerCardButtonStyle}" ToolTip="Özel fan eğrisi">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Viewbox Width="17" Height="17" Margin="0,0,0,5">
+                            <TextBlock Text="⚙" FontSize="16" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center"/>
+                        </Viewbox>
+                        <TextBlock x:Name="TxtPowerCustomTitle" Text="Özel" FontSize="11.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" TextWrapping="NoWrap"/>
+                        <TextBlock x:Name="TxtPowerCustomSub" Text="Fan eğrisi" FontSize="9.5"
                                    Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" Margin="0,2,0,0" TextWrapping="NoWrap"/>
                     </StackPanel>
                 </Button>
@@ -810,9 +740,6 @@
                                    StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade" VerticalOffset="4" HorizontalOffset="-80">
                                 <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
                                         BorderThickness="1" CornerRadius="8" Padding="4" MinWidth="135">
-                                    <Border.Effect>
-                                        <DropShadowEffect BlurRadius="12" ShadowDepth="3" Opacity="0.35" Direction="270" Color="#000000"/>
-                                    </Border.Effect>
                                     <StackPanel>
                                         <Button Style="{StaticResource SleepOptionBtnStyle}" Tag="0" Click="SleepOption_Click">
                                             <Grid>
@@ -1029,7 +956,28 @@
             <!-- ========================================== -->
             <!-- 8: GÜNCELLEME KARTI (Yalnızca Güncelleme Varsa) -->
             <!-- ========================================== -->
-            <Border Grid.Row="8" x:Name="CardUpdateBanner" Background="{DynamicResource CardBg}" 
+            <!-- ========================================== -->
+            <!-- 8: EK ÖZELLİKLER (fan eğrisi profili)     -->
+            <!-- ========================================== -->
+            <!-- 8: EK ÖZELLİKLER butonu (açılınca sol tarafta ayrı pencere) -->
+            <Button Grid.Row="8" x:Name="BtnExtras" Click="BtnExtras_Click" Cursor="Hand"
+                    Style="{StaticResource SegmentButtonStyle}" Height="34" Margin="0,0,0,14" Padding="12,0"
+                    HorizontalContentAlignment="Stretch">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="TxtExtrasButton" Text="Ek Özellikler" FontSize="11.5" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                    <!-- Sağ ok: metin yerine çizgi (font bağımsız) -->
+                    <Path Grid.Column="1" Data="M0,0 L5,5 L0,10" Stroke="{DynamicResource TextMuted}" StrokeThickness="1.8"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          Width="6" Height="10" Stretch="Uniform" VerticalAlignment="Center" Margin="8,0,2,0"/>
+                </Grid>
+            </Button>
+
+            <Border Grid.Row="9" x:Name="CardUpdateBanner" Background="{DynamicResource CardBg}" 
                     BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" 
                     Padding="10,8" Margin="0,0,0,10" Visibility="Collapsed">
                 <Grid>
@@ -1060,7 +1008,7 @@
             <!-- ========================================== -->
             <!-- 9: FOOTER / ALT BAR                       -->
             <!-- ========================================== -->
-            <Grid Grid.Row="9" VerticalAlignment="Center" Margin="0,2,0,0">
+            <Grid Grid.Row="10" VerticalAlignment="Center" Margin="0,2,0,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
