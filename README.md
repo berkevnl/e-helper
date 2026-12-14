@@ -35,13 +35,13 @@
 
 - **Sistem tepsisinde çalışır:** Tek tıkla kompakt bir kontrol paneli açılır.
 - **Kurulum gerektirmez:** Tek bir taşınabilir exe, ayrıca .NET yüklemeye gerek yoktur.
-- **Arka plan servisi ve telemetri yoktur:** Tüm veriler yerel kalır.
+- **Arka plan servisi ve telemetri yoktur:** Ayarlar'daki **Veri Gönder** butonuna basmadıkça hiçbir veri bilgisayarınızdan çıkmaz; basarsanız da GitHub issue'yu kendiniz gönderirsiniz.
 
 [G-Helper](https://github.com/seerge/g-helper)'dan ilham alınmıştır.
 
 <p align="center">
   <a href="https://github.com/berkevnl/E-Helper/releases/latest">
-    <img src="https://img.shields.io/badge/Son_s%C3%BCr%C3%BCm%C3%BC_indir-ZIP_~64_MB-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Son sürümü indir" height="40">
+    <img src="https://img.shields.io/badge/Son_s%C3%BCr%C3%BCm%C3%BC_indir-ZIP_~63_MB-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Son sürümü indir" height="40">
   </a>
 </p>
 
@@ -51,7 +51,7 @@
 | :--- | :--- | :--- |
 | **Bellek kullanımı** | Yüzlerce MB | Tepside ~5–10 MB · panel açıkken ~30–50 MB |
 | **Arka plan servisleri** | Birden fazla sürekli servis | Yok |
-| **Telemetri / analiz** | Açık | Yok, tamamen yerel |
+| **Telemetri / analiz** | Açık | Yok; yalnızca sizin göndereceğiniz isteğe bağlı rapor |
 | **Kurulum** | Kurulum sihirbazı ve sürücüler | Tek taşınabilir exe |
 | **Panel açılış süresi** | Saniyeler | Anında |
 | **Yeniden başlatma sonrası ayarlar** | Sıfırlanabilir | Oturum açıldıktan sonra otomatik uygulanır |
@@ -60,21 +60,28 @@
 ## 📦 Kurulum
 
 1. **[Son sürüm](https://github.com/berkevnl/E-Helper/releases/latest)** sayfasından `E-Helper-vX.Y.Z-win-x64.zip` dosyasını indirin.
-2. Kalıcı bir klasöre çıkarın, örneğin `C:\Tools\E-Helper`.
-3. `E-Helper.exe` dosyasını **yönetici olarak** çalıştırın.
-4. Uygulama saatin yanındaki sistem tepsisine yerleşir. Paneli açmak için simgeye tıklayın.
-5. İsterseniz **Ayarlar** bölümünden **Başlangıçta çalıştır** seçeneğini açın.
+2. Kalıcı bir klasöre çıkarın, örneğin `C:\Tools\E-Helper`. `pawnio` klasörünü `E-Helper.exe` ile aynı yerde bırakın.
+3. **[PawnIO](https://pawnio.eu/)** sürücüsünü kurun (`PawnIOLib.dll` sağlar). EC fan kontrolü için gereklidir. Kurulu değilse E-Helper yine çalışır, ancak fan kontrolü kapalı kalır.
+4. `E-Helper.exe` dosyasını **yönetici olarak** çalıştırın.
+5. Uygulama saatin yanındaki sistem tepsisine yerleşir. Paneli açmak için simgeye tıklayın.
+6. İsterseniz **Ayarlar** bölümünden **Başlangıçta çalıştır** seçeneğini açın.
 
 Ayarlar `%LOCALAPPDATA%\E-Helper\config.json` dosyasında saklanır.
 
 > [!TIP]
-> Release sayfasında sıkıştırılmamış `E-Helper.exe` (~156 MB) dosyası da bulunur. ZIP paketi (~64 MB) aynı uygulamayı içerir ve daha hızlı iner.
+> Release sayfasında sıkıştırılmamış `E-Helper.exe` (~155 MB) dosyası da bulunur. ZIP paketi (~63 MB) aynı uygulamayı ve `pawnio` modül klasörünü içerir, daha hızlı iner. EC fan kontrolü için ZIP'i kullanın; tek başına exe `pawnio` klasörünü içermez.
 
 ## Özellikler
 
 ### Güç modları
-- **Tasarruf**, **Dengeli** ve **Performans** modları doğrudan EC'ye yazılır.
-- Her mod, karşılık gelen Windows güç planını da etkinleştirir (Güç tasarrufu / Dengeli / Yüksek performans).
+- **Sessiz**, **Dengeli** ve **Turbo** modları doğrudan EC'ye yazılır.
+- Her modun kendi fan eğrisi vardır. İki fan da CPU ve GPU'nun en sıcak olanına göre çalışır, böylece birlikte hızlanır.
+- **Özel fan modları:** **Özel** kartı bir eğri düzenleyici açar (CPU ve GPU için sıcaklıktan fan yüzdesine). Özel modlar profillerde yeniden kullanılabilir.
+- Windows güç planı performans modundan bağımsızdır; **Ek Özellikler** veya profil üzerinden ayarlanır.
+
+### Ek Özellikler
+- Windows güç planı: Tasarruf, Dengeli veya Yüksek performans. Pencere, o anda etkin olan planı gösterir.
+- Hazır profiller: uygulama profillerini ekleyin, düzenleyin veya silin.
 
 ### Canlı donanım verileri
 - İşlemci ve ekran kartı sıcaklığı, fan hızı (RPM) ve kullanım oranı.
@@ -98,7 +105,7 @@ Ayarlar `%LOCALAPPDATA%\E-Helper\config.json` dosyasında saklanır.
 - **Uyku zamanlayıcısı:** 15 sn, 30 sn, 45 sn, 60 sn veya 5 dk hareketsizlikten sonra klavye ışığını kapatır. Klavye, fare veya touchpad hareketiyle son ayarlarla geri açılır.
 
 ### Uygulama profilleri
-- Herhangi bir oyun ya da uygulamaya (`.exe`) güç modu ve aydınlatma ayarı bağlanabilir.
+- Herhangi bir oyun ya da uygulamaya (`.exe`) güç modu (veya özel fan modu), Windows güç planı ve aydınlatma ayarı bağlanabilir.
 - Uygulama çalışırken profil otomatik uygulanır; uygulama kapandığında kendi ayarlarınıza geri dönülür.
 - Uygulama, çalışan işlemler listesinden seçilebilir ya da exe dosyasına göz atılarak eklenebilir.
 
@@ -146,7 +153,8 @@ E-Helper, Quanta ACPI/WMI EC arayüzünü kullanan **Casper Excalibur** laptopla
 - **NVML:** `nvml.dll` çalışma anında yüklenir. NVIDIA sürücüsü yoksa GPU değerleri atlanır.
 - **Başlangıç:** `HighestAvailable` yetkili bir zamanlanmış görev, E-Helper'ı oturum açılışında başlatır. EC açılış sırasında durumunu sıfırlayabildiği için kayıtlı ayarlar kısa bir süre sonra yeniden uygulanır.
 - **Bellek:** Panel gizlendiğinde çalışma belleği küçültülür; tepsideki bellek kullanımı düşük kalır.
-- **Gizlilik:** Uygulamanın yaptığı tek ağ isteği, GitHub Releases API'sine yapılan güncelleme kontrolüdür.
+- **Gizlilik:** Otomatik yapılan tek ağ isteği, GitHub Releases API'sine yapılan güncelleme kontrolüdür. **Veri Gönder** yalnızca raporu `%LOCALAPPDATA%\E-Helper\diagnostics\` altına kaydeder ve tarayıcıda önceden doldurulmuş bir GitHub issue sayfası açar; kendiliğinden hiçbir şey yüklemez. Rapor kullanıcı adı, bilgisayar adı veya dosya yolu içermez.
+- **Tanılama günlüğü:** Özelliklerin başarı/hata sayıları ve önemli olaylar, 256 KB ile sınırlı yerel bir dosyada tutulur.
 
 ## Kaynak Koddan Derleme
 
@@ -169,7 +177,7 @@ Uygulama sürümü yalnızca `src/EHelper/EHelper.csproj` içinde tanımlıdır.
 
 ```
 src/EHelper/
-├── Core/          Temel tipler: güç/LED enum'ları, IHardwareProvider, AppProfile, donanım algılama
+├── Core/          Temel tipler: güç/LED enum'ları, FanCurve, IHardwareProvider, AppProfile, donanım algılama
 ├── Hardware/
 │   ├── Casper/      ACPI WMI üzerinden EC köprüsü, SMI paket yapısı, Windows güç planları
 │   ├── Common/      NVIDIA NVML entegrasyonu

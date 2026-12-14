@@ -35,13 +35,13 @@
 
 - **Lives in the system tray:** one click opens a compact control panel.
 - **Nothing to install:** a single portable exe; no separate .NET runtime is needed.
-- **No background services and no telemetry:** all data stays local.
+- **No background services and no telemetry:** nothing leaves your PC unless you press **Send data** in Settings, and even then you review and submit the GitHub issue yourself.
 
 Inspired by [G-Helper](https://github.com/seerge/g-helper).
 
 <p align="center">
   <a href="https://github.com/berkevnl/E-Helper/releases/latest">
-    <img src="https://img.shields.io/badge/Download_latest_release-ZIP_~64_MB-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download the latest release" height="40">
+    <img src="https://img.shields.io/badge/Download_latest_release-ZIP_~63_MB-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download the latest release" height="40">
   </a>
 </p>
 
@@ -51,7 +51,7 @@ Inspired by [G-Helper](https://github.com/seerge/g-helper).
 | :--- | :--- | :--- |
 | **Memory use** | Several hundred MB | ~5–10 MB in tray · ~30–50 MB with panel open |
 | **Background services** | Multiple resident services | None |
-| **Telemetry / analytics** | Enabled | None, fully local |
+| **Telemetry / analytics** | Enabled | None; optional report that you submit yourself |
 | **Installation** | Installer and drivers | Single portable executable |
 | **Panel open time** | Seconds | Instant |
 | **Settings after reboot** | May reset | Re-applied automatically after logon |
@@ -60,21 +60,28 @@ Inspired by [G-Helper](https://github.com/seerge/g-helper).
 ## 📦 Installation
 
 1. Download `E-Helper-vX.Y.Z-win-x64.zip` from the **[latest release](https://github.com/berkevnl/E-Helper/releases/latest)**.
-2. Extract it to a permanent folder, for example `C:\Tools\E-Helper`.
-3. Run `E-Helper.exe` **as administrator**.
-4. E-Helper appears in the system tray next to the clock. Click the icon to open the panel.
-5. Optionally enable **Start with Windows** in **Settings**.
+2. Extract it to a permanent folder, for example `C:\Tools\E-Helper`. Keep the `pawnio` folder next to `E-Helper.exe`.
+3. Install **[PawnIO](https://pawnio.eu/)** (provides `PawnIOLib.dll`). It is required for EC fan control. Without it E-Helper still runs, but fan control stays disabled.
+4. Run `E-Helper.exe` **as administrator**.
+5. E-Helper appears in the system tray next to the clock. Click the icon to open the panel.
+6. Optionally enable **Start with Windows** in **Settings**.
 
 Settings are stored in `%LOCALAPPDATA%\E-Helper\config.json`.
 
 > [!TIP]
-> The release also contains the uncompressed `E-Helper.exe` (~156 MB). The ZIP package (~64 MB) contains the same self-contained application and downloads faster.
+> The release also contains the uncompressed `E-Helper.exe` (~155 MB). The ZIP package (~63 MB) contains the same self-contained application plus the `pawnio` module folder, and downloads faster. Use the ZIP if you want EC fan control; the standalone exe does not include the `pawnio` folder.
 
 ## Features
 
 ### Power modes
-- **Eco**, **Balanced** and **Performance** modes are written directly to the EC.
-- Each mode also activates the matching Windows power plan (Power saver / Balanced / High performance).
+- **Silent**, **Balanced** and **Turbo** modes are written directly to the EC.
+- Each mode has a built-in fan curve. Both fans follow the hotter of the CPU and GPU, so they speed up together.
+- Custom fan modes: the **Custom** card opens a curve editor (temperature to fan percent, separately for CPU and GPU). Custom modes can be reused by profiles.
+- The Windows power plan is independent of the performance mode. Set it in **Extras** or per profile.
+
+### Extras
+- Windows power plan: Power saver, Balanced or High performance. The window shows the plan that is active right now.
+- Ready profiles: add, edit or remove application profiles.
 
 ### Live telemetry
 - CPU and GPU temperature, fan speed (RPM) and usage.
@@ -98,7 +105,7 @@ Settings are stored in `%LOCALAPPDATA%\E-Helper\config.json`.
 - **Sleep timer:** turns the backlight off after 15 s, 30 s, 45 s, 60 s or 5 min of inactivity. Keyboard, mouse or touchpad input restores it with your last settings.
 
 ### Application profiles
-- Bind a power mode and lighting setup to any game or application (`.exe`).
+- Bind a power mode (or a custom fan mode), a Windows power plan and a lighting setup to any game or application (`.exe`).
 - The profile is applied while the application is running; your own settings are restored when it closes.
 - Pick the application from the list of running processes, or browse for its executable.
 
@@ -146,7 +153,8 @@ E-Helper targets **Casper Excalibur** laptops that use the Quanta ACPI/WMI EC in
 - **NVML:** `nvml.dll` is loaded at runtime. If no NVIDIA driver is present, GPU readings are skipped.
 - **Startup:** a scheduled task with `HighestAvailable` run level starts E-Helper at logon. Saved settings are re-applied shortly afterwards, because the EC can reset its state during boot.
 - **Memory:** the working set is trimmed when the panel is hidden, keeping the tray footprint small.
-- **Privacy:** the only network request is the update check against the GitHub Releases API.
+- **Privacy:** the only automatic network request is the update check against the GitHub Releases API. **Send data** only saves a report under `%LOCALAPPDATA%\E-Helper\diagnostics\` and opens a pre-filled GitHub issue page in your browser; it never uploads anything by itself. The report contains no user name, PC name or file paths.
+- **Diagnostics log:** feature successes and failures, and key events, are kept in a local file capped at 256 KB.
 
 ## Building from source
 
@@ -169,9 +177,9 @@ The application version is defined once, in `src/EHelper/EHelper.csproj`.
 
 ```
 src/EHelper/
-├── Core/          Domain types: power/LED enums, IHardwareProvider, AppProfile, hardware detection
+├── Core/          Domain types: power/LED enums, FanCurve, IHardwareProvider, AppProfile, hardware detection
 ├── Hardware/
-│   ├── Casper/      EC bridge over ACPI WMI, SMI packet layout, Windows power plans
+│   ├── Casper/      EC bridge over ACPI WMI, SMI packet layout
 │   ├── Common/      NVIDIA NVML interop
 │   └── Simulation/  Mock provider used on unsupported machines
 ├── Services/      Telemetry polling, profile watcher, keyboard idle timer, updater,
