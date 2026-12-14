@@ -9,14 +9,112 @@ namespace EHelper.Services
 
         public static bool IsTurkish => CurrentLanguage.Equals("TR", StringComparison.OrdinalIgnoreCase);
 
-        public static string PowerOffice => IsTurkish ? "Tasarruf" : "Eco";
-        public static string PowerGaming => IsTurkish ? "Dengeli" : "Balanced";
-        public static string PowerTurbo => IsTurkish ? "Performans" : "Performance";
+        public static string PowerSilent => IsTurkish ? "Sessiz" : "Silent";
+        public static string PowerBalanced => IsTurkish ? "Dengeli" : "Balanced";
+        public static string PowerTurbo => IsTurkish ? "Turbo" : "Turbo";
 
-        public static string PowerOptionsHeader => IsTurkish ? "GÜÇ SEÇENEKLERİ" : "POWER OPTIONS";
-        public static string PowerOfficeSub => IsTurkish ? "Sessiz" : "Silent";
-        public static string PowerGamingSub => IsTurkish ? "Günlük" : "Daily";
-        public static string PowerTurboSub => IsTurkish ? "Turbo" : "Turbo";
+        public static string PowerOptionsHeader => IsTurkish ? "PERFORMANS MODU" : "PERFORMANCE MODE";
+        // Kartların genişliği dar: alt metinler kısa tutulur (TR'de taşmasın diye).
+        public static string PowerSilentSub => IsTurkish ? "Düşük ses" : "Low noise";
+        public static string PowerBalancedSub => IsTurkish ? "Günlük" : "Daily";
+        public static string PowerTurboSub => IsTurkish ? "Maks. güç" : "Max power";
+
+        public static string CustomCardTitle => IsTurkish ? "Özel" : "Custom";
+        public static string CustomCardSub => IsTurkish ? "Fan eğrisi" : "Fan curve";
+
+        public static string ExtrasButton => IsTurkish ? "Ek Özellikler" : "Extras";
+        public static string ExtrasHeader => IsTurkish ? "EK ÖZELLİKLER" : "EXTRAS";
+        public static string ExtrasFanProfileLabel => IsTurkish ? "Fan eğrisi profili" : "Fan curve profile";
+        public static string ExtrasFanControlLabel => IsTurkish ? "Fan eğrisi kontrolü" : "Fan curve control";
+        public static string ExtrasOn => IsTurkish ? "Açık" : "On";
+        public static string ExtrasOff => IsTurkish ? "Kapalı" : "Off";
+        public static string ProfileEconomy => IsTurkish ? "Tasarruf" : "Economy";
+        public static string ProfileBalanced => IsTurkish ? "Dengeli" : "Balanced";
+        public static string ProfilePerformance => IsTurkish ? "Performans" : "Performance";
+        public static string ExtrasNote => IsTurkish
+            ? "Profil seçmek fan eğrisini değiştirir. Güç modu seçilince profil yeniden moda bağlanır."
+            : "Choosing a profile changes the fan curve. Selecting a power mode returns the curve to that mode.";
+        public static string Close => IsTurkish ? "Kapat" : "Close";
+
+        public static string PlanTitle => IsTurkish ? "Windows güç planı" : "Windows power plan";
+        public static string PlanNote => IsTurkish
+            ? "Güç planı performans modundan bağımsızdır; yalnızca burada ya da bir profilde değişir."
+            : "The power plan is independent of the performance mode; it only changes here or in a profile.";
+        public static string PlanSaver => IsTurkish ? "Tasarruf" : "Power saver";
+        public static string PlanBalanced => IsTurkish ? "Dengeli" : "Balanced";
+        public static string PlanHigh => IsTurkish ? "Performans" : "High performance";
+        public static string CustomBaseLabel => IsTurkish ? "Güç limiti" : "Power limit";
+        public static string PlanKeep => IsTurkish ? "Değiştirme" : "Keep";
+        public static string ProfilePerfSection => IsTurkish ? "Performans modu" : "Performance mode";
+        public static string ProfilePlanSection => IsTurkish ? "Windows güç planı" : "Windows power plan";
+        public static string ProfileRgbSection => IsTurkish ? "RGB aydınlatma" : "RGB lighting";
+        public static string ProfileLedModeLabel => IsTurkish ? "Aydınlatma modu" : "Lighting mode";
+        public static string ProfileEditCurve => IsTurkish ? "Bu profilin fan eğrisini düzenle" : "Edit this profile's fan curve";
+        public static string ProfileBrightnessLabel => IsTurkish ? "Parlaklık" : "Brightness";
+        public static string ProfileSpeedLabel => IsTurkish ? "Hız" : "Speed";
+        public static string SumMode => IsTurkish ? "Mod" : "Mode";
+        public static string SumPlan => IsTurkish ? "Güç planı" : "Power plan";
+        public static string SumRgb => "RGB";
+        public static string SumBrightness => IsTurkish ? "parlaklık" : "brightness";
+        public static string SumSpeed => IsTurkish ? "hız" : "speed";
+        public static string CustomModeDeleteBtn => IsTurkish ? "Sil" : "Delete";
+        public static string CustomModeDeleteConfirm(string name) => IsTurkish
+            ? $"\"{name}\" silinsin mi? Bu modu kullanan profiller kayıtlı kopyasıyla çalışmaya devam eder."
+            : $"Delete \"{name}\"? Profiles using it will keep working with their saved copy.";
+        public static string CustomModesTitle => IsTurkish ? "Özel fan modları" : "Custom fan modes";
+        public static string CustomModesNone => IsTurkish ? "Henüz özel mod yok. Aşağıdan oluşturabilirsin." : "No custom modes yet. Create one below.";
+        public static string CustomModeNewBtn => IsTurkish ? "+ Yeni özel mod" : "+ New custom mode";
+        public static string CustomModeEditBtn => IsTurkish ? "Eğriyi düzenle" : "Edit curve";
+        public static string CustomModeNameHint => IsTurkish ? "Yeni modun adı" : "New mode name";
+        public static string CustomModeDefaultName(int n) => IsTurkish ? $"Özel {n}" : $"Custom {n}";
+        public static string CustomModeApply => IsTurkish ? "Bu modu uygula" : "Apply this mode";
+        public static string CustomModeRequired => IsTurkish ? "Lütfen bir özel mod seçin veya yeni bir tane oluşturun." : "Please select or create a custom mode.";
+        public static string CustomModeHint => IsTurkish ? "Uygulanan özel mod fan eğrisini otomatik çalıştırır. Silinen aktif mod yerine Dengeli kullanılır." : "Applying a custom mode runs its fan curve automatically. If the active mode is deleted, Balanced is used.";
+        public static string ProfileNewTitle => IsTurkish ? "Yeni profil" : "New profile";
+        public static string ProfileEditTitle => IsTurkish ? "Profili düzenle" : "Edit profile";
+        public static string ProfileSectionTarget => IsTurkish ? "Uygulama" : "Application";
+        public static string ProfileSectionPerf => IsTurkish ? "Performans modu" : "Performance mode";
+        public static string ProfileSectionPlan => IsTurkish ? "Windows güç planı" : "Windows power plan";
+        public static string ProfileSectionRgb => IsTurkish ? "RGB aydınlatma" : "RGB lighting";
+        public static string ProfileRgbMode => IsTurkish ? "Mod" : "Mode";
+        public static string ProfileBrightness => IsTurkish ? "Parlaklık" : "Brightness";
+        public static string ProfileSpeed => IsTurkish ? "Hız" : "Speed";
+        public static string ProfileBrowse => IsTurkish ? "Gözat" : "Browse";
+        public static string ProfileRunningApps => IsTurkish ? "Açık uygulamalardan seç" : "Pick from running apps";
+        public static string ProfileName => IsTurkish ? "Profil adı" : "Profile name";
+        public static string ProfileFanLinkedNote => IsTurkish ? "Fan eğrisi seçilen performans modundan gelir." : "The fan curve follows the selected performance mode.";
+
+        public static string PlanName(WindowsPowerPlan plan) => plan switch
+        {
+            WindowsPowerPlan.PowerSaver => PlanSaver,
+            WindowsPowerPlan.Balanced => PlanBalanced,
+            WindowsPowerPlan.HighPerformance => PlanHigh,
+            WindowsPowerPlan.Unchanged => PlanKeep,
+            _ => "—",
+        };
+
+        public static string CurveReset => IsTurkish ? "Sıfırla" : "Reset";
+        public static string CurveHint => IsTurkish
+            ? "Noktaları sürükleyin. Sıcaklık ve yüzde birlikte ayarlanır; sıralama korunur."
+            : "Drag the points. Temperature and percent can both be adjusted; order is kept.";
+        public static string CurveTabCpu => "CPU";
+        public static string CurveTabGpu => "GPU";
+        public static string FanModeLinked => IsTurkish ? "Moda bağlı" : "Mode-linked";
+        public static string FanCustomShort => IsTurkish ? "Özel eğri" : "Custom curve";
+        public static string PointReadout(int index, int temp, int percent) => IsTurkish
+            ? $"Nokta {index + 1}: {temp} °C → %{percent}"
+            : $"Point {index + 1}: {temp} °C → {percent}%";
+
+        public static string CustomEditorTitle => IsTurkish ? "Özel Fan Eğrisi" : "Custom Fan Curve";
+        public static string CustomEditorDesc => IsTurkish
+            ? "Her sıcaklık noktasında fan yüzdesi (0–100)."
+            : "Fan percentage (0–100) at each temperature point.";
+        public static string CustomEditorTemp => IsTurkish ? "Sıcaklık" : "Temperature";
+        public static string CustomEditorCpu => IsTurkish ? "CPU fanı %" : "CPU fan %";
+        public static string CustomEditorGpu => IsTurkish ? "GPU fanı %" : "GPU fan %";
+        public static string CustomEditorError(string row) => IsTurkish
+            ? $"{row} satırı 0 ile 100 arasında bir sayı olmalı."
+            : $"The {row} row must be a number from 0 to 100.";
 
         public static string SystemResourcesHeader => IsTurkish ? "SİSTEM KAYNAKLARI" : "SYSTEM RESOURCES";
         public static string CpuHeader => IsTurkish ? "İŞLEMCİ" : "CPU";
@@ -50,6 +148,10 @@ namespace EHelper.Services
         public static string SettingsTitle => IsTurkish ? "Ayarlar" : "Settings";
         public static string StartWithWindowsTitle => IsTurkish ? "Başlangıçta Çalıştır" : "Start with Windows";
         public static string StartWithWindowsDesc => IsTurkish ? "Windows açıldığında E-Helper otomatik başlatılsın" : "Launch E-Helper automatically on Windows startup";
+        public static string SendDataTitle => IsTurkish ? "Veri Gönder" : "Send data";
+        public static string SendDataDesc => IsTurkish ? "E-Helper'ın geliştirilmesine katkı sağlayın: sistem özetini ve son işlemleri GitHub'da açılan sayfada, kendiniz onaylayarak gönderin." : "Help improve E-Helper: send a system summary and recent actions via the GitHub page, which you submit yourself.";
+        public static string SendDataBtn => IsTurkish ? "Veri Gönder" : "Send data";
+        public static string SendDataSaved(string path) => IsTurkish ? $"Rapor kaydedildi: {path}" : $"Report saved: {path}";
         public static string AppColorThemeTitle => IsTurkish ? "Uygulama Renk Teması" : "Application Color Theme";
         public static string AppColorThemeDesc => IsTurkish ? "Çerçeve, vurgu ve aktif seçimlerin parlama rengi" : "Border, accent, and active selection glow color";
 
@@ -107,9 +209,9 @@ namespace EHelper.Services
 
         public static string GetPowerModeName(PowerMode mode) => mode switch
         {
-            PowerMode.Office => PowerOffice,
-            PowerMode.HighPerformance => PowerTurbo,
-            _ => PowerGaming
+            PowerMode.Silent => PowerSilent,
+            PowerMode.Turbo => PowerTurbo,
+            _ => PowerBalanced
         };
 
         public static string GetLedModeName(LedMode mode) => mode switch
