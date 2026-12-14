@@ -2,25 +2,23 @@
   <img src="docs/hero.jpg" alt="E-Helper — Casper Excalibur kontrol paneli ve ayarlar penceresi" width="100%">
 </p>
 
-<h1 align="center">E-Helper</h1>
-
 <p align="center">
-  <b>Casper Excalibur oyun laptopları için hafif ve açık kaynaklı kontrol merkezi.</b><br>
-  Güç modları, canlı donanım verileri, RGB klavye aydınlatması ve uygulama profilleri — tek bir taşınabilir exe dosyasında.
+  <b>Casper Excalibur için hafif, açık kaynak kontrol merkezi.</b>
 </p>
 
 <p align="center">
-  <a href="https://github.com/berkevnl/E-Helper/releases/latest"><img src="https://img.shields.io/github/v/release/berkevnl/E-Helper?style=flat-square&color=0078D4&label=s%C3%BCr%C3%BCm" alt="Son sürüm"></a>
-  <a href="https://github.com/berkevnl/E-Helper/releases"><img src="https://img.shields.io/github/downloads/berkevnl/E-Helper/total?style=flat-square&color=0078D4&label=indirme" alt="İndirme"></a>
-  <a href="https://dotnet.microsoft.com/download/dotnet/8.0"><img src="https://img.shields.io/badge/.NET-8.0-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET 8"></a>
-  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20x64-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Windows 10/11 x64">
-  <a href="https://hub.xerj.org/contributors/berkevnl"><img src="https://hub.xerj.org/contributors/berkevnl/badge.svg" alt="XERJ Derlem Merkezi katkıcısı"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/lisans-GPL--3.0-green?style=flat-square" alt="GPL-3.0"></a>
+  <a href="https://github.com/berkevnl/E-Helper/releases/latest"><img src="https://img.shields.io/badge/İndir-Windows_10_|_11-74E83A?style=for-the-badge&labelColor=1f2328" alt="Son sürümü indir" height="36"></a>
+  &nbsp;
+  <a href="https://www.instagram.com/ehelper.official/"><img src="https://img.shields.io/badge/Instagram-@ehelper.official-2d333b?style=for-the-badge&logo=instagram&logoColor=E4405F&labelColor=1f2328" alt="Instagram: @ehelper.official" height="36"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/berkevnl/E-Helper/releases/latest"><img src="https://img.shields.io/github/v/release/berkevnl/E-Helper?style=flat-square&labelColor=1f2328&color=3f9d2f&label=sürüm" alt="Son sürüm"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/lisans-GPL--3.0-3f9d2f?style=flat-square&labelColor=1f2328" alt="GPL-3.0"></a>
 </p>
 
 <p align="center">
   <a href="README_en.md">English</a> ·
-  <a href="https://github.com/berkevnl/E-Helper/releases/latest">İndir</a> ·
   <a href="#kurulum">Kurulum</a> ·
   <a href="#özellikler">Özellikler</a> ·
   <a href="#uyumluluk">Uyumluluk</a> ·
@@ -38,12 +36,6 @@
 - **Arka plan servisi ve telemetri yoktur:** Ayarlar'daki **Veri Gönder** butonuna basmadıkça hiçbir veri bilgisayarınızdan çıkmaz; basarsanız da GitHub issue'yu kendiniz gönderirsiniz.
 
 [G-Helper](https://github.com/seerge/g-helper)'dan ilham alınmıştır.
-
-<p align="center">
-  <a href="https://github.com/berkevnl/E-Helper/releases/latest">
-    <img src="https://img.shields.io/badge/Son_s%C3%BCr%C3%BCm%C3%BC_indir-ZIP_~63_MB-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Son sürümü indir" height="40">
-  </a>
-</p>
 
 ## Neden E-Helper?
 
@@ -204,3 +196,7 @@ Hata bildirimleri ve pull request'ler memnuniyetle karşılanır. Donanımla ilg
 Proje **[GNU GPL v3.0](LICENSE)** lisansı altında, hiçbir garanti verilmeden dağıtılır.
 
 E-Helper bağımsız bir topluluk projesidir; Casper Bilgisayar Sistemleri A.Ş. ile bağlantısı yoktur ve onun tarafından desteklenmez. *Casper*, *Excalibur*, *Windows* ve *NVIDIA* ilgili sahiplerinin ticari markalarıdır; yalnızca uyumluluğu belirtmek için kullanılmıştır.
+
+<p align="center">
+  <a href="https://hub.xerj.org/contributors/berkevnl"><img src="https://hub.xerj.org/contributors/berkevnl/badge.svg" alt="XERJ Derlem Merkezi katkıcısı"></a>
+</p>
