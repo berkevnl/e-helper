@@ -1,4 +1,4 @@
-<Window x:Class="EHelper.UI.SettingsWindow"
+﻿<Window x:Class="EHelper.UI.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Ayarlar"
@@ -253,9 +253,6 @@
             BorderThickness="1"
             CornerRadius="10"
             Margin="8">
-        <Border.Effect>
-            <DropShadowEffect BlurRadius="18" ShadowDepth="3" Direction="270" Color="#000000" Opacity="0.55"/>
-        </Border.Effect>
 
         <Grid Margin="16,14">
             <Grid.RowDefinitions>
@@ -293,6 +290,22 @@
                                            FontSize="10.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0"/>
                             </StackPanel>
                         </CheckBox>
+                    </Border>
+
+                    <!-- Veri Gönder: onay kutusu yok; rapor kullanıcı onayıyla GitHub'da gönderilir -->
+                    <Border Background="{DynamicResource CardBg}"
+                            BorderBrush="{DynamicResource CardBorder}"
+                            BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock x:Name="TxtSendDataTitle" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock x:Name="TxtSendDataDesc" FontSize="10.5" Foreground="{DynamicResource TextMuted}"
+                                       Margin="0,2,0,10" TextWrapping="Wrap"/>
+                            <Button x:Name="BtnSendData" HorizontalAlignment="Left" Height="30" Padding="14,0"
+                                    Style="{StaticResource ModernBtnStyle}" Click="BtnSendData_Click"/>
+                            <TextBlock x:Name="TxtSendDataStatus" FontSize="10" Foreground="{DynamicResource TextMuted}"
+                                       Margin="0,8,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+                        </StackPanel>
                     </Border>
 
                     <!-- Option 2: Application Accent Color Theme -->
@@ -346,33 +359,6 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- Option 3: Hazır Profiller (Application Setting Profiles) -->
-                    <Border Background="{DynamicResource CardBg}" 
-                            BorderBrush="{DynamicResource CardBorder}" 
-                            BorderThickness="1" CornerRadius="8" Padding="12,11">
-                        <StackPanel>
-                            <!-- Header Row: Title & Add Button -->
-                            <Grid Margin="0,0,0,10">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-
-                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
-                                    <TextBlock x:Name="TxtProfilesHeader" Text="Hazır Profiller" FontSize="12" FontWeight="SemiBold" 
-                                               Foreground="{DynamicResource TextPrimary}"/>
-                                    <TextBlock x:Name="TxtProfilesDesc" Text="Oyun veya uygulamalara özel otomatik ayar profilleri" 
-                                               FontSize="10.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
-                                </StackPanel>
-
-                                <Button Grid.Column="1" x:Name="BtnAddProfile" VerticalAlignment="Center" 
-                                        Content="+ Profil Ekle" Style="{StaticResource ModernBtnStyle}" Click="BtnAddProfile_Click"/>
-                            </Grid>
-
-                            <!-- Profile Items Container -->
-                            <StackPanel x:Name="PnlProfilesList"/>
-                        </StackPanel>
-                    </Border>
                 </StackPanel>
             </ScrollViewer>
         </Grid>
