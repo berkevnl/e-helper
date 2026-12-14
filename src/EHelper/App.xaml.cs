@@ -23,11 +23,13 @@ namespace EHelper
         private SystemTrayManager? _trayManager;
         private MainWindow? _mainWindow;
         private ProfileWatcherService? _profileWatcher;
+        private FanCurveController? _fanCurve;
         private int _telemetryCounter;
 
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
+
 
             // Global Exception Handling with file logging
             AppDomain.CurrentDomain.UnhandledException += (s, args) =>
@@ -90,6 +92,47 @@ namespace EHelper
                 catch { }
             }
 
+            // Tanılama modu (--fan-test): yalnızca tek örnek olarak çalışır, arayüz açılmaz.
+            // Başka bir E-Helper açıksa hiçbir fan komutu göndermeden çıkar.
+            var diagArg = e.Args.FirstOrDefault(a => a is "--fan-test" or "--mode-test");
+            if (diagArg != null)
+            {
+                if (!isNewInstance)
+                {
+                    FanLog.Write($"{diagArg} refused: another E-Helper instance is running");
+                    Shutdown();
+                    return;
+                }
+
+                try
+                {
+                    var (provider, _) = HardwareDetector.DetectAndCreate();
+                    try
+                    {
+                        if (diagArg == "--fan-test")
+                        {
+                            FanStepTest.Run(provider);
+                        }
+                        else
+                        {
+                            ModeTest.Run(provider, new ConfigManager().CurrentSettings.PowerMode);
+                        }
+                    }
+                    finally
+                    {
+                        provider.Dispose();
+                    }
+                }
+                finally
+                {
+                    try { _mutex?.ReleaseMutex(); } catch { }
+                    _mutex?.Dispose();
+                }
+
+                Shutdown();
+                return;
+            }
+
             if (!isNewInstance)
             {
                 try
@@ -128,8 +171,12 @@ namespace EHelper
                 // 3. Initialize Hardware Telemetry Service (do not start yet)
                 _monitor = new HardwareMonitorService(_bridge, config.CurrentSettings.PollingIntervalSeconds);
 
+                // 3b. Fan curve controller: applies the active power mode's curve on every telemetry update
+                _fanCurve = new FanCurveController(_bridge, config.CurrentSettings.PowerMode, true);
+                _monitor.TelemetryUpdated += _fanCurve.OnTelemetry;
+
                 // 4. Initialize Main Flyout Window (stays hidden until tray icon clicked or shown)
-                _mainWindow = new MainWindow(_bridge, config, _monitor);
+                _mainWindow = new MainWindow(_bridge, config, _monitor, _fanCurve);
 
                 // 5. Initialize Profile Watcher Service for auto application detection
                 _profileWatcher = new ProfileWatcherService(config);
@@ -230,6 +277,7 @@ namespace EHelper
                 _profileWatcher?.Dispose();
                 _monitor?.Stop();
                 _monitor?.Dispose();
+                _fanCurve?.Stop();
                 _trayManager?.Dispose();
                 _bridge?.Dispose();
                 _mutex?.ReleaseMutex();
