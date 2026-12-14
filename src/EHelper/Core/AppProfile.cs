@@ -9,9 +9,13 @@ namespace EHelper.Core
         public string Name { get; set; } = string.Empty;
         public string ProcessName { get; set; } = string.Empty; // e.g. "VALORANT-Win64-Shipping.exe"
         public string? AppPath { get; set; }
+        public string? CustomModeId { get; set; } // FanProfile.Custom iken seçilen özel mod (Settings.CustomFanModes)
 
         // Captured Hardware & Lighting Settings
-        public PowerMode PowerMode { get; set; } = PowerMode.Gaming;
+        public PowerMode PowerMode { get; set; } = PowerMode.Balanced;
+        public WindowsPowerPlan PowerPlan { get; set; } = WindowsPowerPlan.Unchanged;
+        public FanProfile FanProfile { get; set; } = FanProfile.FollowMode;
+        public FanCurveData? CustomFanCurve { get; set; }
         public LedMode LedMode { get; set; } = LedMode.Static;
         public byte LedBrightness { get; set; } = 2;
         public int CycleSpeed { get; set; } = 0;

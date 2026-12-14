@@ -6,6 +6,12 @@ namespace EHelper.Core
     public interface ILightingProfile
     {
         PowerMode PowerMode { get; set; }
+        /// <summary>Windows güç planı; performans modundan bağımsız.</summary>
+        WindowsPowerPlan PowerPlan { get; set; }
+        /// <summary>Fan eğrisi seçimi: moda bağlı ya da özel.</summary>
+        FanProfile FanProfile { get; set; }
+        /// <summary>Özel fan eğrisi (<see cref="FanProfile.Custom"/> iken kullanılır).</summary>
+        FanCurveData? CustomFanCurve { get; set; }
         LedMode LedMode { get; set; }
         byte LedBrightness { get; set; }
         int CycleSpeed { get; set; }
@@ -29,13 +35,17 @@ namespace EHelper.Core
     {
         /// <summary>
         /// Copies LED mode, brightness, single color and 3-zone colors.
-        /// Power mode and cycle speed are copied only when <paramref name="includePowerAndSpeed"/> is true.
+        /// Performance mode, Windows power plan, fan curve choice and cycle speed are copied only when
+        /// <paramref name="includePowerAndSpeed"/> is true.
         /// </summary>
         public static void CopyLightingTo(this ILightingProfile src, ILightingProfile dst, bool includePowerAndSpeed = true)
         {
             if (includePowerAndSpeed)
             {
                 dst.PowerMode = src.PowerMode;
+                dst.PowerPlan = src.PowerPlan;
+                dst.FanProfile = src.FanProfile;
+                dst.CustomFanCurve = src.CustomFanCurve?.Clone();
                 dst.CycleSpeed = src.CycleSpeed;
             }
 
