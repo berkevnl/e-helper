@@ -140,3 +140,14 @@ dotnet list E-Helper.Linux.slnx package --vulnerable --include-transitive
 ```
 
 Gerçek sonuçlar ve canlı donanım testi sınırları [VALIDATION.md](docs/VALIDATION.md) dosyasındadır.
+
+## İnceleme güvenliği ve kanıt
+
+Kurulum, CI ve PKGBUILD derleme/kontrol aşamalarında `AVALONIA_TELEMETRY_OPTOUT=1` ile Avalonia derleme telemetrisi kapatılır; .NET CLI telemetrisi de kapalıdır.
+Elle derleme öncesinde de `export AVALONIA_TELEMETRY_OPTOUT=1 DOTNET_CLI_TELEMETRY_OPTOUT=1` kullanın. Paket eklemek/sürüm değiştirmek için lock dosyaları bilinçli olarak güncellenir; normal kurulum ve CI `--locked-mode` kullanır. NuGet kaynağı yalnızca açıkça eşlenmiş nuget.org'dur.
+
+Root aşaması validator ve tam payload hash'lerini sudo öncesinde alır, dosyaları root-özel snapshot'a dondurur. Sonrasında sürücü, Makefile, DKMS, udev ve root yardımcıları repo klasöründen tekrar okunmaz; kaldırma/erişim yardımcıları kurulu root-owned kopyadan çalışır. Aynı 1.0.1 sürümünde DMI daraltması varsa eski DKMS cache'i yeniden derlenir; bu disk derlemesidir, zorla modül yükleme değildir. `--reload-driver` etkin/kurulu srcversion farklılığını da denetler. Paket sürücüsünün DMI listesi de aynı üç tam model/BIOS girdisiyle sınırlıdır.
+
+Yerel Arch arşivini gerçek Git checkout'unda `bash linux/packaging/arch/source-archive.sh` ile üretin. Yalnızca seçilen Git ağacı `git archive` ile alınır; takip edilmeyen `.env`, `.ssh` veya yerel kayıtlar eklenmez. Arşivin gerçek SHA-256'sı yanındaki `.sha256` dosyasına yazılır ve PKGBUILD bunu doğrular; eksik/bozuk checksum ile derleme başlamaz. Yayınlanmış release URL/hash sabitlemesi maintainer tarafından release hazırlanırken yapılır.
+
+[Güncel tek doğrulama tablosu](docs/VALIDATION.md) ve [gerçek cihaz kanıtı komutları](docs/EVIDENCE.md) mevcut testlerle eksik fiziksel kayıtları ayrı gösterir. Soğuk açılış yapılmadıysa yapılmadı olarak kalır.

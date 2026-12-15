@@ -22,6 +22,8 @@ FIXED = {
     'usr/share/doc/e-helper-linux/README.md', 'usr/share/doc/e-helper-linux/PROTOCOL.md',
     'usr/share/doc/e-helper-linux/DRIVER-LICENSE.md',
 }
+SETUP_FILES = {'install_files.py', 'refresh-access.sh', 'uninstall.sh', 'install-excalibur.sh', 'activate-excalibur.sh'}
+FIXED.update('usr/lib/e-helper/setup/' + name for name in SETUP_FILES)
 DRIVER_FILES = {'excalibur.c', 'Makefile', 'dkms.conf', 'LICENSE'}
 # Earlier permission refreshes upgraded this helper without updating the original
 # install manifest. Recognize only these exact reviewed versions at this one path;
@@ -107,10 +109,64 @@ def inventory(stage):
                 raise ValueError(f'Unsafe payload mode: {relative}')
             files[relative] = path
     required = {'usr/lib/e-helper/gui/e-helper.dll', 'usr/lib/e-helper/cli/e-helper-cli.dll',
-                'usr/bin/e-helper', 'usr/bin/e-helper-cli'}
+                'usr/bin/e-helper', 'usr/bin/e-helper-cli', 'usr/lib/e-helper/grant-driver-access',
+                'usr/lib/udev/rules.d/90-e-helper.rules', 'usr/lib/sysusers.d/e-helper.conf'}
+    required.update('usr/lib/e-helper/setup/' + name for name in SETUP_FILES)
+    required.update(f'usr/src/excalibur-wmi-{VERSION}/' + name for name in DRIVER_FILES)
     if not required <= files.keys():
         raise ValueError('Incomplete installation payload')
     return files
+
+
+def payload_digest(stage):
+    """Path, mode and contents are all covered, including every root helper."""
+    result = hashlib.sha256()
+    for name, path in sorted(inventory(stage).items()):
+        mode = stat.S_IMODE(path.stat().st_mode)
+        result.update(f'{name}\0{mode:o}\0{digest(path)}\n'.encode())
+    return result.hexdigest()
+
+
+def snapshot(stage, destination, expected):
+    """Freeze through directory FDs; a swapped symlink/hardlink is never followed."""
+    if not re.fullmatch('[0-9a-f]{64}', expected):
+        raise ValueError('Invalid expected payload digest')
+    if destination.exists():
+        raise ValueError('Snapshot destination must be new')
+    destination.mkdir(mode=0o700)
+
+    def copy_directory(source_fd, target):
+        for name in os.listdir(source_fd):
+            metadata = os.stat(name, dir_fd=source_fd, follow_symlinks=False)
+            output = target / name
+            if stat.S_ISDIR(metadata.st_mode):
+                child_fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=source_fd)
+                try:
+                    output.mkdir(mode=0o700)
+                    copy_directory(child_fd, output)
+                finally:
+                    os.close(child_fd)
+            elif stat.S_ISREG(metadata.st_mode):
+                file_fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=source_fd)
+                with os.fdopen(file_fd, 'rb') as source_file:
+                    current = os.fstat(source_file.fileno())
+                    if not stat.S_ISREG(current.st_mode) or current.st_nlink != 1:
+                        raise ValueError('Non-regular or hardlinked snapshot source')
+                    if stat.S_IMODE(current.st_mode) & 0o6022:
+                        raise ValueError('Unsafe snapshot source mode')
+                    with output.open('xb') as target_file:
+                        shutil.copyfileobj(source_file, target_file)
+                    output.chmod(stat.S_IMODE(current.st_mode))
+            else:
+                raise ValueError('Symlink or special file in snapshot source')
+
+    source_fd = os.open(stage, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        copy_directory(source_fd, destination)
+    finally:
+        os.close(source_fd)
+    if payload_digest(destination) != expected:
+        raise ValueError('Payload changed after staging; snapshot verification failed')
 
 
 def install(stage, root, check=False):
@@ -136,7 +192,14 @@ def install(stage, root, check=False):
         return
     for name, source in files.items():
         target = safe_path(root, name)
-        target.parent.mkdir(parents=True, exist_ok=True, mode=0o755)
+        # New public installation directories must remain readable even when
+        # the administrator's umask is 077. Existing directories are preserved.
+        parent = root
+        for part in PurePosixPath(name).parts[:-1]:
+            parent = parent / part
+            if not parent.exists():
+                parent.mkdir(mode=0o755)
+                parent.chmod(0o755)
         fd, temporary = tempfile.mkstemp(prefix='.e-helper-', dir=target.parent)
         try:
             with os.fdopen(fd, 'wb') as output, source.open('rb') as input_file:
@@ -187,14 +250,25 @@ def uninstall(root, check=False, remove_driver=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['check', 'install', 'uninstall', 'check-uninstall'])
+    parser.add_argument('action', choices=['check', 'install', 'uninstall', 'check-uninstall', 'digest', 'snapshot'])
     parser.add_argument('--stage', type=Path)
+    parser.add_argument('--expected-digest')
     parser.add_argument('--root', type=Path, default=Path('/'), help='Isolated test DESTDIR; no hardware actions')
     parser.add_argument('--remove-driver', action='store_true')
     args = parser.parse_args()
     root = args.root.absolute()
     if root.resolve() != root:
         parser.error('DESTDIR must be canonical and may not contain symlink/traversal components')
+    if args.action == 'digest':
+        if not args.stage:
+            parser.error('--stage is required')
+        print(payload_digest(args.stage.absolute()))
+        return
+    if args.action == 'snapshot':
+        if not args.stage or not args.expected_digest or root == Path('/'):
+            parser.error('snapshot requires --stage, --expected-digest and a private --root')
+        snapshot(args.stage.absolute(), root, args.expected_digest)
+        return
     if root == Path('/') and os.geteuid() != 0:
         parser.error('System deployment requires root; use the ordinary-user installer')
     if args.action in ('check', 'install'):

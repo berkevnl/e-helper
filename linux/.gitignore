@@ -5,6 +5,7 @@ out/
 packaging/arch/src/
 packaging/arch/pkg/
 packaging/arch/*.tar.gz
+packaging/arch/*.tar.gz.sha256
 packaging/arch/*.pkg.tar.*
 
 # Local validation captures and machine-specific telemetry

@@ -30,6 +30,7 @@ MODULE_DESCRIPTION("Excalibur Laptop WMI driver");
 MODULE_LICENSE("GPL v2");
 /* Downstream maintenance revision; original license declarations retained. */
 MODULE_VERSION("1.0.1");
+MODULE_INFO(ehelper_policy, "exact-dmi-3");
 
 #define EXCALIBUR_WMI_GUID		"644C5791-B7B0-4123-A90B-E93876E0DAAD"
 
@@ -219,10 +220,6 @@ struct excalibur_quirk {
 };
 
 /* Quirk instances — referenced by both DMI and WMI id tables */
-static const struct excalibur_quirk excalibur_quirk_old_gen = {
-	.has_raw_fanspeed = false,
-};
-
 static const struct excalibur_quirk excalibur_quirk_new_gen = {
 	.has_raw_fanspeed = true,
 };
@@ -237,44 +234,9 @@ static int dmi_matched(const struct dmi_system_id *dmi)
 	return 1;
 }
 
+/* Downstream policy matches the userspace installer; other upstream models
+ * remain unverified here and must not receive writable kernel interfaces. */
 static const struct dmi_system_id excalibur_dmi_list[] = {
-	{
-		.callback    = dmi_matched,
-		.ident       = "EXCALIBUR G650",
-		.matches     = {
-			DMI_EXACT_MATCH(DMI_SYS_VENDOR,   "CASPER BILGISAYAR SISTEMLERI"),
-			DMI_EXACT_MATCH(DMI_PRODUCT_NAME, "EXCALIBUR G650"),
-		},
-		.driver_data = (void *)&excalibur_quirk_old_gen,
-	},
-	{
-		.callback    = dmi_matched,
-		.ident       = "EXCALIBUR G750",
-		.matches     = {
-			DMI_EXACT_MATCH(DMI_SYS_VENDOR,   "CASPER BILGISAYAR SISTEMLERI"),
-			DMI_EXACT_MATCH(DMI_PRODUCT_NAME, "EXCALIBUR G750"),
-		},
-		.driver_data = (void *)&excalibur_quirk_old_gen,
-	},
-	{
-		.callback    = dmi_matched,
-		.ident       = "EXCALIBUR G670",
-		.matches     = {
-			DMI_EXACT_MATCH(DMI_SYS_VENDOR,   "CASPER BILGISAYAR SISTEMLERI"),
-			DMI_EXACT_MATCH(DMI_PRODUCT_NAME, "EXCALIBUR G670"),
-		},
-		.driver_data = (void *)&excalibur_quirk_old_gen,
-	},
-	{
-		.callback    = dmi_matched,
-		.ident       = "EXCALIBUR G900",
-		.matches     = {
-			DMI_EXACT_MATCH(DMI_SYS_VENDOR,   "CASPER BILGISAYAR SISTEMLERI"),
-			DMI_EXACT_MATCH(DMI_PRODUCT_NAME, "EXCALIBUR G900"),
-			DMI_EXACT_MATCH(DMI_BIOS_VERSION, "CP131"),
-		},
-		.driver_data = (void *)&excalibur_quirk_old_gen,
-	},
 	{
 		.callback    = dmi_matched,
 		.ident       = "EXCALIBUR G870",
@@ -303,16 +265,6 @@ static const struct dmi_system_id excalibur_dmi_list[] = {
 			DMI_EXACT_MATCH(DMI_SYS_VENDOR, "CASPER BILGISAYAR SISTEMLERI"),
 			DMI_EXACT_MATCH(DMI_PRODUCT_NAME, "EXCALIBUR G770"),
 			DMI_EXACT_MATCH(DMI_BIOS_VERSION, "CP231"),
-		},
-		.driver_data = (void *)&excalibur_quirk_new_gen,
-	},
-	{
-		.callback    = dmi_matched,
-		.ident       = "EXCALIBUR G911",
-		.matches     = {
-			DMI_EXACT_MATCH(DMI_SYS_VENDOR,   "CASPER BILGISAYAR SISTEMLERI"),
-			DMI_EXACT_MATCH(DMI_PRODUCT_NAME, "EXCALIBUR G911"),
-			DMI_EXACT_MATCH(DMI_BIOS_VERSION, "CP132"),
 		},
 		.driver_data = (void *)&excalibur_quirk_new_gen,
 	},

@@ -26,6 +26,12 @@ class InstallationTests(unittest.TestCase):
         for name in ['usr/bin/e-helper', 'usr/bin/e-helper-cli',
                      'usr/lib/e-helper/gui/e-helper.dll', 'usr/lib/e-helper/cli/e-helper-cli.dll']:
             self.put(self.stage, name, 'first')
+        for name in module.SETUP_FILES:
+            self.put(self.stage, 'usr/lib/e-helper/setup/' + name, 'root helper fixture')
+        for name in module.DRIVER_FILES:
+            self.put(self.stage, f'usr/src/excalibur-wmi-{module.VERSION}/' + name, 'driver fixture')
+        for name in ['usr/lib/e-helper/grant-driver-access', 'usr/lib/udev/rules.d/90-e-helper.rules', 'usr/lib/sysusers.d/e-helper.conf']:
+            self.put(self.stage, name, 'policy fixture')
 
     def put(self, root, name, value):
         path = root / name
@@ -235,8 +241,114 @@ class InstallationTests(unittest.TestCase):
         self.assertEqual((destination / 'usr/lib/e-helper/gui/e-helper.dll').read_text(), 'fresh build')
         self.assertEqual((destination / 'usr/lib/e-helper/cli/e-helper-cli.dll').read_text(), 'fresh build')
 
+    def test_snapshot_is_independent_of_later_repo_or_stage_changes(self):
+        frozen = self.base / 'frozen'
+        module.snapshot(self.stage, frozen, module.payload_digest(self.stage))
+        self.put(self.stage, 'usr/lib/e-helper/setup/install-excalibur.sh', 'changed after freeze')
+        self.assertEqual((frozen / 'usr/lib/e-helper/setup/install-excalibur.sh').read_text(), 'root helper fixture')
+        module.inventory(frozen)
+
+    def test_snapshot_rejects_payload_changed_after_hashing(self):
+        expected = module.payload_digest(self.stage)
+        self.put(self.stage, f'usr/src/excalibur-wmi-{module.VERSION}/excalibur.c', 'replaced source')
+        with self.assertRaises(ValueError):
+            module.snapshot(self.stage, self.base / 'frozen', expected)
+
+    def test_snapshot_rejects_symlinks_hardlinks_and_special_files(self):
+        source = self.stage / 'usr/lib/e-helper/setup/install-excalibur.sh'
+        expected = module.payload_digest(self.stage)
+        source.unlink(); source.symlink_to('/etc/passwd')
+        with self.assertRaises((ValueError, OSError)):
+            module.snapshot(self.stage, self.base / 'frozen-link', expected)
+        source.unlink(); source.write_text('root helper fixture'); source.chmod(0o644)
+        os.link(source, self.base / 'alias')
+        with self.assertRaises((ValueError, OSError)):
+            module.snapshot(self.stage, self.base / 'frozen-hardlink', expected)
+        (self.base / 'alias').unlink()
+        os.mkfifo(self.stage / 'fifo')
+        with self.assertRaises((ValueError, OSError)):
+            module.snapshot(self.stage, self.base / 'frozen-fifo', expected)
+
+    def test_root_helpers_and_driver_are_required(self):
+        missing = self.stage / 'usr/lib/e-helper/setup/refresh-access.sh'
+        missing.unlink()
+        with self.assertRaises(ValueError):
+            module.inventory(self.stage)
+
+    def test_private_admin_umask_does_not_make_gui_root_only(self):
+        previous = os.umask(0o077)
+        try:
+            module.install(self.stage, self.root)
+        finally:
+            os.umask(previous)
+        self.assertEqual((self.root / 'usr/lib/e-helper/gui').stat().st_mode & 0o777, 0o755)
+        self.assertEqual((self.root / 'usr/lib/e-helper/gui/e-helper.dll').stat().st_mode & 0o777, 0o644)
+
+    def test_build_privacy_and_dependency_gates(self):
+        import xml.etree.ElementTree as ET
+        props = ET.parse(BASE / 'Directory.Build.props').getroot()
+        self.assertEqual(props.find('.//RestorePackagesWithLockFile').text, 'true')
+        mapping = ET.parse(BASE / 'NuGet.Config').find('packageSourceMapping/packageSource')
+        self.assertEqual(mapping.get('key'), 'nuget.org')
+        self.assertEqual(mapping.find('package').get('pattern'), '*')
+        self.assertIn('export AVALONIA_TELEMETRY_OPTOUT=1', (BASE / 'install.sh').read_text())
+        pkg = (BASE / 'packaging/arch/PKGBUILD').read_text()
+        self.assertEqual(pkg.count('export AVALONIA_TELEMETRY_OPTOUT=1'), 2)
+        ci = (BASE.parent / '.github/workflows/linux.yml').read_text()
+        self.assertIn('timeout-minutes: 20', ci)
+        self.assertIn('AVALONIA_TELEMETRY_OPTOUT: "1"', ci)
+        self.assertIn('--locked-mode', ci)
+        for directory in ['src/EHelper.Avalonia', 'src/EHelper.Cli', 'src/EHelper.Linux', 'src/EHelper.Shared', 'tests/EHelper.Tests']:
+            self.assertTrue((BASE / directory / 'packages.lock.json').is_file())
+
+    def test_archive_exports_only_git_tree_with_actual_checksum(self):
+        import shutil, tarfile
+        repository = self.base / 'git-source'
+        scripts = repository / 'linux/packaging/arch'
+        scripts.mkdir(parents=True)
+        shutil.copy2(BASE / 'packaging/arch/source-archive.sh', scripts / 'source-archive.sh')
+        (repository / 'tracked.txt').write_text('public source')
+        (repository / '.env').write_text('NOT_REAL_SECRET=must-not-export')
+        (repository / '.ssh').mkdir()
+        (repository / '.ssh/id_fixture').write_text('not a real key; must-not-export')
+        subprocess.run(['git', 'init', '-q', str(repository)], check=True)
+        subprocess.run(['git', '-C', str(repository), 'add', 'tracked.txt'], check=True)
+        tree = subprocess.check_output(['git', '-C', str(repository), 'write-tree'], text=True).strip()
+        subprocess.run(['bash', str(scripts / 'source-archive.sh'), tree], check=True, capture_output=True)
+        archive = scripts / 'e-helper-linux-0.1.0.tar.gz'
+        with tarfile.open(archive) as source:
+            names = [member.name for member in source.getmembers() if member.isfile()]
+        self.assertEqual(names, ['e-helper-linux-0.1.0/tracked.txt'])
+        expected = archive.with_suffix(archive.suffix + '.sha256').read_text().strip()
+        self.assertEqual(expected, hashlib.sha256(archive.read_bytes()).hexdigest())
+        result = subprocess.run(['bash', '-c', 'startdir=$1; source "$2"; printf "%s" "${sha256sums[0]}"',
+                                 'checksum-test', str(scripts), str(BASE / 'packaging/arch/PKGBUILD')],
+                                check=True, capture_output=True, text=True)
+        self.assertEqual(result.stdout, expected)
+        self.assertNotIn("sha256sums=('SKIP')", (BASE / 'packaging/arch/PKGBUILD').read_text())
+
+    def test_same_version_changed_kernel_source_requires_activation(self):
+        script = str(BASE / 'drivers/activate-excalibur.sh')
+        for reload, expected in [('0', 'pending'), ('1', 'reload')]:
+            result = subprocess.run(['bash', '-c', 'source "$1"; activation_action 1 1.0.1 1.0.1 "$2" 0',
+                                     'activation-test', script, reload], capture_output=True, text=True, check=True)
+            self.assertEqual(result.stdout.strip(), expected)
+
+    def test_root_install_uses_only_the_frozen_payload(self):
+        root_script = (BASE / 'scripts/install-system.sh').read_text()
+        self.assertIn('--expected-digest "$payload_hash"', root_script)
+        self.assertIn('bash "$setup/install-excalibur.sh" --install --payload "$payload"', root_script)
+        self.assertNotIn('bash "$base/drivers/install-excalibur.sh"', root_script)
+        driver = (BASE / 'drivers/install-excalibur.sh').read_text()
+        self.assertNotIn('$project/packaging/', driver)
+        self.assertNotIn('install -Dm644 -o root -g root "$source_dir/', driver)
+        refresh = (BASE / 'scripts/system/refresh-access.sh').read_text()
+        self.assertNotIn('$base/packaging/', refresh)
+        wrapper = (BASE / 'uninstall.sh').read_text()
+        self.assertIn('/usr/lib/e-helper/setup/uninstall.sh', wrapper)
+
     def test_scripts_have_valid_syntax(self):
-        for script in [BASE / 'install.sh', BASE / 'uninstall.sh', *BASE.glob('scripts/*.sh'), *BASE.glob('drivers/*.sh'), BASE / 'packaging/arch/PKGBUILD', BASE / 'packaging/arch/e-helper-linux.install']:
+        for script in [BASE / 'install.sh', BASE / 'uninstall.sh', *BASE.glob('scripts/*.sh'), *BASE.glob('scripts/system/*.sh'), *BASE.glob('drivers/*.sh'), BASE / 'packaging/arch/PKGBUILD', BASE / 'packaging/arch/e-helper-linux.install']:
             subprocess.run(['bash', '-n', str(script)], check=True)
         subprocess.run(['sh', '-n', str(BASE / 'packaging/udev/grant-driver-access')], check=True)
 

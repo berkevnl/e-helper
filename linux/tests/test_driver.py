@@ -34,3 +34,8 @@ assert 'return -ENODEV;' in source
 assert 'brightness_set =' not in source
 assert 'brightness_set_blocking =' in source
 print('PASS: CP231 exact DMI entry, unknown-model refusal and sleepable LED callbacks')
+
+dmi = source[source.index('static const struct dmi_system_id excalibur_dmi_list'):source.index(' * WMI low-level helpers')]
+assert dmi.count('DMI_EXACT_MATCH(DMI_PRODUCT_NAME') == 3
+assert all(model not in dmi for model in ['G650', 'G750', 'G670', 'G900', 'G911'])
+print('PASS: packaged and direct-install driver share the same three model/BIOS entries')

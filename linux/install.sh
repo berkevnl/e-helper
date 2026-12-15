@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Ordinary-user build/test; only system deployment requests sudo.
 set -euo pipefail
+export AVALONIA_TELEMETRY_OPTOUT=1
+export DOTNET_CLI_TELEMETRY_OPTOUT=1
 base=$(cd -- "$(dirname -- "$0")" && pwd)
 cd "$base"
 mode=--install
@@ -43,7 +45,7 @@ export DOTNET_CLI_HOME="$base/.build-cache/dotnet"
 export NUGET_PACKAGES="$base/.build-cache/nuget"
 python3 tests/test_installation.py
 python3 tests/test_driver.py
-dotnet restore E-Helper.Linux.slnx --force
+dotnet restore E-Helper.Linux.slnx --locked-mode --force
 dotnet build E-Helper.Linux.slnx --no-restore -c Release -m:1 -nr:false -p:UseSharedCompilation=false
 dotnet run --project tests/EHelper.Tests -c Release --no-build
 # Fresh outputs avoid truncating an executable/assembly currently mapped by an
@@ -70,4 +72,6 @@ if [[ "$mode" = --build-only ]]; then
 fi
 options=()
 [[ "$reload" = false ]] || options+=(--reload-driver)
-sudo bash scripts/install-system.sh "$stage" "${options[@]}"
+engine_hash=$(sha256sum scripts/install_files.py); engine_hash=${engine_hash%% *}
+payload_hash=$(python3 scripts/install_files.py digest --stage "$stage")
+sudo bash scripts/install-system.sh "$stage" "$engine_hash" "$payload_hash" "${options[@]}"

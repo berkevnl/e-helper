@@ -25,3 +25,14 @@ for doc in README.md PROTOCOL.md DRIVER-LICENSE.md; do install -Dm644 "$base/doc
 for file in excalibur.c Makefile dkms.conf LICENSE; do
     install -Dm644 "$base/drivers/excalibur/$file" "$target/usr/src/excalibur-wmi-1.0.1/$file"
 done
+
+# Root executes these only after the complete payload has been frozen/verified.
+for file in install_files.py; do
+    install -Dm644 "$base/scripts/$file" "$target/usr/lib/e-helper/setup/$file"
+done
+for file in refresh-access.sh uninstall.sh; do
+    install -Dm755 "$base/scripts/system/$file" "$target/usr/lib/e-helper/setup/$file"
+done
+for file in install-excalibur.sh activate-excalibur.sh; do
+    install -Dm755 "$base/drivers/$file" "$target/usr/lib/e-helper/setup/$file"
+done

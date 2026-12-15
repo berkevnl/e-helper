@@ -11,10 +11,16 @@ name=excalibur-wmi
 version=1.0.1
 mode=${1:---install}
 options=()
-if (($# > 1)); then
-    [[ "$#" = 2 && "$mode" = --install && "$2" = --reload-driver ]] || { echo 'Usage: install-excalibur.sh [--check|--build|--install [--reload-driver]]' >&2; exit 2; }
-    options+=(--reload-driver)
-fi
+payload=''
+if (($#)); then shift; fi
+while (($#)); do
+    case "$1" in
+        --reload-driver) options+=(--reload-driver); shift ;;
+        --payload) [[ "$#" -ge 2 ]] || exit 2; payload=$2; shift 2 ;;
+        *) echo 'Unexpected driver installation option.' >&2; exit 2 ;;
+    esac
+done
+[[ "$mode" = --install || ( -z "$payload" && ${#options[@]} = 0 ) ]] || exit 2
 fail() { printf '%s\n' "$*" >&2; exit 1; }
 check_policy() {
     [[ "$release" != *cachyos-eac* ]] || fail "EAC kernels do not accept this locally built module. Boot your normal Linux entry; no boot/security setting was changed."
@@ -53,8 +59,12 @@ case "$mode" in
     *) fail "Usage: $0 [--check|--build|--install]" ;;
 esac
 [[ $(id -u) == 0 ]] || fail "Run in your normal terminal: sudo bash $base/install-excalibur.sh"
+[[ -n "$payload" && "$payload" = /* && ! -L "$payload" && $(readlink -f "$payload") = "$payload" ]] || fail "Install only through linux/install.sh with a verified payload"
+[[ $(stat -c '%u:%a' "$payload") = 0:700 ]] || fail "Payload must be root-owned and private"
+source_dir="$payload/usr/src/$name-$version"
+setup="$payload/usr/lib/e-helper/setup"
 check_policy
-bash "$project/scripts/refresh-access.sh" --check
+bash "$setup/refresh-access.sh" --check
 for command in dkms modprobe depmod install systemd-sysusers udevadm cmp; do
     command -v "$command" >/dev/null || fail "Required command missing: $command"
 done
@@ -65,7 +75,7 @@ for file in excalibur.c Makefile dkms.conf LICENSE; do
         fail "Existing driver source differs; preserved without overwrite: $destination/$file"
     fi
 done
-policy_sources=("$project/packaging/udev/grant-driver-access" "$project/packaging/udev/90-e-helper.rules" "$project/packaging/sysusers/e-helper.conf")
+policy_sources=("$payload/usr/lib/e-helper/grant-driver-access" "$payload/usr/lib/udev/rules.d/90-e-helper.rules" "$payload/usr/lib/sysusers.d/e-helper.conf")
 policy_targets=(/usr/lib/e-helper/grant-driver-access /usr/lib/udev/rules.d/90-e-helper.rules /usr/lib/sysusers.d/e-helper.conf)
 for i in "${!policy_targets[@]}"; do
     [[ -f "${policy_sources[$i]}" ]] || fail "Missing policy source: ${policy_sources[$i]}"
@@ -76,23 +86,32 @@ for i in "${!policy_targets[@]}"; do
     fi
 done
 for file in excalibur.c Makefile dkms.conf LICENSE; do
-    install -Dm644 -o root -g root "$source_dir/$file" "$destination/$file"
+    cmp -s "$source_dir/$file" "$destination/$file" || fail "Verified driver payload was not deployed: $file"
 done
 status=$(dkms status -m "$name" -v "$version" -k "$release" 2>/dev/null || true)
 [[ -d "/var/lib/dkms/$name/$version" ]] || dkms add -m "$name" -v "$version"
-if [[ "$status" != *': installed'* && "$status" != *': built'* ]]; then dkms build -m "$name" -v "$version" -k "$release"; fi
-if [[ "$status" != *': installed'* ]]; then dkms install -m "$name" -v "$version" -k "$release"; fi
+# A pre-merge policy revision can retain version 1.0.1. Do not reuse an old
+# DKMS binary that still exposes the broader upstream DMI list. --force here
+# rebuilds/replaces on-disk DKMS artifacts; it NEVER force-loads a kernel module.
+policy=$(modinfo -k "$release" -F ehelper_policy excalibur 2>/dev/null || true)
+if [[ "$policy" != exact-dmi-3 && ( "$status" = *': installed'* || "$status" = *': built'* ) ]]; then
+    dkms build -m "$name" -v "$version" -k "$release" --force
+    dkms install -m "$name" -v "$version" -k "$release" --force
+else
+    if [[ "$status" != *': installed'* && "$status" != *': built'* ]]; then dkms build -m "$name" -v "$version" -k "$release"; fi
+    if [[ "$status" != *': installed'* ]]; then dkms install -m "$name" -v "$version" -k "$release"; fi
+fi
+[[ $(modinfo -k "$release" -F ehelper_policy excalibur) = exact-dmi-3 ]] || fail "Installed module lacks the restricted model policy"
 [[ $(modinfo -k "$release" -F version excalibur) = "$version" ]] || fail "Installed module version does not match $version"
 [[ $(modinfo -k "$release" -F vermagic excalibur) == "$release "* ]] || fail "Installed module does not match running kernel"
 for i in "${!policy_targets[@]}"; do
-    permission=644; [[ "$i" != 0 ]] || permission=755
-    install -Dm"$permission" -o root -g root "${policy_sources[$i]}" "${policy_targets[$i]}"
+    cmp -s "${policy_sources[$i]}" "${policy_targets[$i]}" || fail "Verified policy payload was not deployed"
 done
 systemd-sysusers /usr/lib/sysusers.d/e-helper.conf
-bash "$project/scripts/refresh-access.sh"
+bash "$setup/refresh-access.sh"
 udevadm control --reload-rules
 # Explicit reload requires the opt-in flag; a matching active version is kept.
-bash "$base/activate-excalibur.sh" "${options[@]}"
+bash "$setup/activate-excalibur.sh" "${options[@]}"
 udevadm settle --timeout=15
 udevadm trigger --action=add --subsystem-match=leds --sysname-match='excalibur::kbd_backlight-*'
 udevadm trigger --action=add --subsystem-match=hwmon --attr-match=name=excalibur_wmi

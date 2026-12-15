@@ -37,7 +37,7 @@ From the repository root, run as your regular user:
 bash linux/install.sh
 ```
 
-The script builds the application and the separate Excalibur WMI kernel module, then installs DKMS support, scoped hardware permissions, the icon and desktop entry. It requests sudo only for system changes; the GUI never runs as root. Hardware access is granted in the existing session. Activating an updated kernel module may require a reboot. Linux does not yet provide every Windows feature.
+The script builds the application and the separate Excalibur WMI kernel module, then installs DKMS support, scoped hardware permissions, the icon and desktop entry. It requests sudo only for system changes; the GUI never runs as root. Hardware access is granted in the existing session. Activating an updated kernel module may require a reboot. Linux does not yet provide every Windows feature. Build telemetry is disabled in the Linux installer, CI and packaging; dependencies are pinned with lock files.
 
 See the **[Linux installation and usage guide](linux/README.md)** for support, limitations, driver attribution and licensing notes. The general description and installation instructions below refer to the original Windows version.
 
