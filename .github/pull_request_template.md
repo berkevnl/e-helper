@@ -123,8 +123,6 @@ Sürüm numarasını, tag'i ve release'i yalnızca maintainer belirler; PR'da `E
 Aşağıda yalnızca bu PR'ın yeni bir sürüm çıkarmayı gerektirip gerektirmediğini belirtin. Karar maintainer'ındır.
 -->
 
-- [ ] Sürüm numarası, tag ve release bu PR'da değişmedi
-
 Bu PR için (birini işaretleyin):
 
 - [ ] Yeni sürüm gerekmiyor (dokümantasyon, CI, iç düzenleme ya da bir sonraki sürümle birlikte çıkabilir)
