@@ -250,3 +250,18 @@ mock-WMI checks, module compilation and fresh GUI/CLI publication. The new stage
 payload passed the isolated deployment checker. A clean-source makepkg build of
 0.1.0-6 passed the same test suites and produced the package without installation.
 No actual privileged activation/removal was executed to test the new opt-in flag.
+
+## Owner-confirmed physical tests — 2026-12-15
+
+After being explicitly asked whether RGB colors, keyboard brightness, lighting
+effects, performance-plan changes and removal all worked, the G770/CP231 owner
+confirmed that they did. These checks are now recorded as **owner-confirmed
+passes**, rather than pending. Installation, active 1.0.1 hot loading and actual
+fan RPM readings were already independently supported by terminal output and
+read-only checks recorded above.
+
+The earlier pending statements describe the state before this confirmation; this
+section supersedes them for the listed physical/control/removal tests. Activation
+was performed by unloading/reloading the module without a reboot. A cold-boot/
+reboot-time loading test is still not claimed. This evidence applies to this
+G770/CP231 device and does not establish compatibility with other hardware.
