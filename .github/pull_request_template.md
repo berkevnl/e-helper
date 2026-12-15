@@ -1,7 +1,7 @@
 <!--
 Bu şablonu eksiksiz doldurun. Uygulanmayan maddeyi silmeyin, "Uygulanamaz" yazın.
 Ayrıntılar: CONTRIBUTING.md. AI aracı kullandıysanız AGENTS.md'yi okuttuğunuzdan emin olun.
-Yalnızca belge PR'larında Özet, Alan, Değişiklikler ve Belgeler bölümlerini doldurmanız yeterli; diğerlerine "Uygulanamaz" yazın.
+Yalnızca belge PR'larında Özet, Alan, Değişiklikler, Belgeler ve Sürüm bölümlerini doldurmanız yeterli; diğerlerine "Uygulanamaz" yazın.
 (Windows) ve (Linux) etiketli maddeleri yalnızca değişikliğinizin dokunduğu platform için doldurun; diğer platforma "Uygulanamaz" yazın.
 -->
 
@@ -118,7 +118,19 @@ Değişikliğe ait gerçek çıktılar. Çıktıyı kod bloğu içinde yapışt�
 
 ## Sürüm
 
-- [ ] Sürüm numarası, tag ve release değişmedi (bunlar maintainer'a aittir)
+<!--
+Sürüm numarasını, tag'i ve release'i yalnızca maintainer belirler; PR'da `EHelper.csproj` içindeki sürümü değiştirmeyin.
+Aşağıda yalnızca bu PR'ın yeni bir sürüm çıkarmayı gerektirip gerektirmediğini belirtin. Karar maintainer'ındır.
+-->
+
+- [ ] Sürüm numarası, tag ve release bu PR'da değişmedi
+
+Bu PR için (birini işaretleyin):
+
+- [ ] Yeni sürüm gerekmiyor (dokümantasyon, CI, iç düzenleme ya da bir sonraki sürümle birlikte çıkabilir)
+- [ ] Yeni sürüm gerekiyor. Önerilen tür: yama (hata düzeltme) / küçük (yeni özellik) / büyük (uyumsuz değişiklik)
+
+<!-- Yeni sürüm gerekiyorsa gerekçe (kullanıcıya ne değişiyor, neden beklememeli): -->
 
 ---
 
