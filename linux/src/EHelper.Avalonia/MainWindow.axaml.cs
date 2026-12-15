@@ -20,7 +20,7 @@ public sealed partial class MainWindow : Window
     private readonly DispatcherTimer timer;
     private HardwareSnapshot? snapshot;
     private LinuxSettings settings = new();
-    private bool busy, closed, initialized, modeSync, modeInitialized;
+    private bool busy, closed, initialized, modeSync, modeInitialized, applyingPreferences;
     private string? lastMessage;
     private readonly List<ComboBoxItem> extraModes = [];
     public MainWindow() : this(Program.Backend ?? throw new InvalidOperationException("Hardware backend not initialized")) { }
@@ -56,29 +56,38 @@ public sealed partial class MainWindow : Window
     private string T(string tr, string en) => LocalizationManager.IsTurkish ? tr : en;
     private void SetPreferences(LinuxSettings next, bool save = true)
     {
-        settings = next;
-        LocalizationManager.CurrentLanguage = next.Language;
-        var res = Application.Current!.Resources;
-        var accent = ThemeHelper.ApplyBasePalette(res, next.IsDark, next.AccentColor);
-        ThemeHelper.Set(res, "ProgressTrack", next.IsDark ? Color.Parse("#252834") : Color.Parse("#E2E8F0"));
-        ThemeHelper.Set(res, "AccentCyan", next.IsDark ? Color.Parse("#22D3EE") : Color.Parse("#0284C7"));
-        ThemeHelper.Set(res, "AccentGreen", next.IsDark ? Color.Parse("#4ADE80") : Color.Parse("#16A34A"));
-        ThemeHelper.Set(res, "SegmentBg", Color.Parse(next.IsDark ? "#1E202A" : "#F8FAFC"));
-        ThemeHelper.Set(res, "SegmentBorder", Color.Parse(next.IsDark ? "#2E3242" : "#CBD5E1"));
-        ThemeHelper.Set(res, "SegmentActiveBg", ThemeHelper.WithAlpha(accent, next.IsDark ? (byte)60 : (byte)40));
-        ThemeHelper.Set(res, "SegmentActiveBorder", accent);
-        IconThemePath.Data = (Geometry)res[next.IsDark ? "IconSun" : "IconMoon"]!;
-        IconThemePath.Stroke = next.IsDark ? (IBrush)res["TextMuted"]! : Brushes.Transparent;
-        IconThemePath.Fill = next.IsDark ? Brushes.Transparent : (IBrush)res["TextMuted"]!;
-        ApplyLocalization();
-        ToolTip.SetTip(BtnClose, LocalizationManager.Close);
-        UpdatePowerCards();
-        if (save)
+        if (applyingPreferences) return;
+        applyingPreferences = true;
+        try
         {
-            try { XdgSettings.Save(settings); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { SetMessage("Ayarlar kaydedilemedi: " + e.Message); }
+            settings = next;
+            LocalizationManager.CurrentLanguage = next.Language;
+            var app = Application.Current!;
+            app.RequestedThemeVariant = next.IsDark ? Avalonia.Styling.ThemeVariant.Dark : Avalonia.Styling.ThemeVariant.Light;
+            var res = app.Resources;
+            var accent = ThemeHelper.ApplyBasePalette(res, next.IsDark, next.AccentColor);
+            ThemeHelper.Set(res, "ProgressTrack", next.IsDark ? Color.Parse("#252834") : Color.Parse("#E2E8F0"));
+            ThemeHelper.Set(res, "AccentCyan", next.IsDark ? Color.Parse("#22D3EE") : Color.Parse("#0284C7"));
+            ThemeHelper.Set(res, "AccentGreen", next.IsDark ? Color.Parse("#4ADE80") : Color.Parse("#16A34A"));
+            ThemeHelper.Set(res, "SegmentBg", Color.Parse(next.IsDark ? "#1E202A" : "#F8FAFC"));
+            ThemeHelper.Set(res, "SegmentBorder", Color.Parse(next.IsDark ? "#2E3242" : "#CBD5E1"));
+            ThemeHelper.Set(res, "SegmentActiveBg", ThemeHelper.WithAlpha(accent, next.IsDark ? (byte)60 : (byte)40));
+            ThemeHelper.Set(res, "SegmentActiveBorder", accent);
+            IconThemePath.Data = (Geometry)res[next.IsDark ? "IconSun" : "IconMoon"]!;
+            IconThemePath.Stroke = next.IsDark ? (IBrush)res["TextMuted"]! : Brushes.Transparent;
+            IconThemePath.Fill = next.IsDark ? Brushes.Transparent : (IBrush)res["TextMuted"]!;
+            ApplyLocalization();
+            ToolTip.SetTip(BtnClose, LocalizationManager.Close);
+            UpdatePowerCards();
+            if (save)
+            {
+                try { XdgSettings.Save(settings); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { SetMessage("Ayarlar kaydedilemedi: " + e.Message); }
+            }
         }
+        finally { applyingPreferences = false; }
     }
+
     private void ApplyLocalization()
     {
         TxtHeaderPowerOptions.Text = LocalizationManager.PowerOptionsHeader;
@@ -133,7 +142,9 @@ public sealed partial class MainWindow : Window
     {
         var cpu = s.Sensors.FirstOrDefault(v => v.Unit == "°C" && v.Name.Contains("Package id", StringComparison.OrdinalIgnoreCase))
             ?? s.Sensors.FirstOrDefault(v => v.Unit == "°C" && v.Name.Contains("CPU package", StringComparison.OrdinalIgnoreCase));
-        var gpu = s.Sensors.FirstOrDefault(v => v.Unit == "°C" && v.Source.StartsWith("NVML", StringComparison.Ordinal));
+        var gpuIdentity = s.Sensors.FirstOrDefault(v => v.Source.StartsWith("NVML", StringComparison.Ordinal))?.Name;
+        var gpu = s.Sensors.FirstOrDefault(v => v.Name == gpuIdentity && v.Unit == "°C" && v.Source.StartsWith("NVML", StringComparison.Ordinal));
+        var gpuUsage = s.Sensors.FirstOrDefault(v => v.Name == gpuIdentity && v.Unit == "%" && v.Value is >= 0 and <= 100 && v.Source.StartsWith("NVML nvmlDeviceGetUtilizationRates / GPU ", StringComparison.Ordinal));
         var cpuFan = s.Sensors.FirstOrDefault(v => v.Unit == "RPM" && v.Name.Contains("cpu", StringComparison.OrdinalIgnoreCase));
         var gpuFan = s.Sensors.FirstOrDefault(v => v.Unit == "RPM" && v.Name.Contains("gpu", StringComparison.OrdinalIgnoreCase));
         TxtCpuTemp.Text = cpu?.Value.ToString("0") ?? "—"; TxtGpuTemp.Text = gpu?.Value.ToString("0") ?? "—";
@@ -144,7 +155,8 @@ public sealed partial class MainWindow : Window
         ToolTip.SetTip(TxtCpuRpm, cpuFan?.Source ?? T("Fan sensörü kullanılamıyor", "Fan sensor unavailable"));
         ToolTip.SetTip(TxtGpuRpm, gpuFan?.Source ?? T("Fan sensörü kullanılamıyor", "Fan sensor unavailable"));
         TxtCpuUsagePercent.Text = r.CpuUsage is { } usage ? $"{usage:0}%" : "—%";
-        TxtGpuUsagePercent.Text = "—%"; // No usage reading is estimated from temperature.
+        TxtGpuUsagePercent.Text = gpuUsage is null ? "—%" : $"{gpuUsage.Value:0}%";
+        ToolTip.SetTip(TxtGpuUsagePercent, gpuUsage?.Source ?? T("GPU kullanım sensörü kullanılamıyor", "GPU utilization unavailable"));
         TxtCpuModel.Text = ShortCpu(r.CpuName); TxtGpuModel.Text = ShortGpu(r.GpuName);
         ToolTip.SetTip(TxtCpuModel, r.CpuName ?? T("Model bilinmiyor", "Model unknown"));
         ToolTip.SetTip(TxtGpuModel, r.GpuName ?? T("Model bilinmiyor", "Model unknown"));
@@ -291,7 +303,7 @@ public sealed partial class MainWindow : Window
     {
         if (!initialized) return;
         UpdateLightingLayout();
-        if (modeSync) return;
+        if (modeSync || applyingPreferences) return;
         var mode = DriverMode((CmbLedMode.SelectedItem as ComboBoxItem)?.Tag as string);
         var devices = WritableKeyboards("Lighting mode: ");
         await Apply(() =>

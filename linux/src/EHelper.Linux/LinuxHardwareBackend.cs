@@ -71,7 +71,7 @@ public sealed class LinuxHardwareBackend(ISysfs? sysfs = null, bool useNvml = tr
                 if (Parse.Number(fs.Read(dir + "/temp")) is { } t && t is >= -40000 and <= 150000)
                     sensors.Add(new(fs.Read(dir + "/type") ?? Path.GetFileName(dir), t / 1000, "°C", dir + "/temp"));
             }
-            if (nvml?.ReadTemperatures() is { } gpu) sensors.AddRange(gpu);
+            if (nvml?.ReadSensors() is { } gpu) sensors.AddRange(gpu);
             if (nvml?.LastError is { } error) diagnostics.Add(error);
             var batteries = fs.Directories(Power).Where(p => fs.Read(p + "/type") == "Battery")
                 .Select(p => new Battery(Path.GetFileName(p), ValidCapacity(fs.Read(p + "/capacity")),
@@ -96,6 +96,7 @@ public sealed class LinuxHardwareBackend(ISysfs? sysfs = null, bool useNvml = tr
             var caps = new List<Capability>
             {
                 new("Temperature monitoring", sensors.Any(s => s.Unit == "°C"), false, "hwmon, thermal zones, optional NVIDIA NVML; see per-sensor source"),
+                new("GPU utilization", sensors.Any(s => s.Unit == "%" && s.Source.StartsWith("NVML", StringComparison.Ordinal)), false, "Native NVML utilization sampling; unavailable is never reported as zero"),
                 new("Fan monitoring", sensors.Any(s => s.Unit == "RPM"), false, "Kernel hwmon fan inputs; no estimated RPM"),
                 new("Manual fans / curves", false, false, "No verified Linux fan-control ABI. Excalibur pwm1 selects a power plan; it is NOT fan PWM."),
                 new("Performance profile", profiles.Length > 0, profiles.Length > 0 && fs.CanWrite(profilePath), driverProfile != null ? "Excalibur driver power plans: high-power=1, gaming=2, text=3, low-power=4; pwm1 is not fan speed" : "Standard ACPI platform_profile; firmware-provided choices only"),

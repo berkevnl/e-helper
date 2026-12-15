@@ -23,6 +23,15 @@ FIXED = {
     'usr/share/doc/e-helper-linux/DRIVER-LICENSE.md',
 }
 DRIVER_FILES = {'excalibur.c', 'Makefile', 'dkms.conf', 'LICENSE'}
+# Earlier permission refreshes upgraded this helper without updating the original
+# install manifest. Recognize only these exact reviewed versions at this one path;
+# a differing/user-modified helper must still stop the entire installation.
+LEGACY_HASHES = {
+    'usr/lib/e-helper/grant-driver-access': {
+        'b38914f35f1cbe9cc3947b204037469606df462c114925ceec65b47cc802cd03',
+        'f38f68015b484e9b204755ed89d75652f13835dfdccf77f95180a99305d41b87',
+    },
+}
 
 
 def allowed(name):
@@ -109,8 +118,11 @@ def install(stage, root, check=False):
     # Validate all destinations and old manifest entries before any mutation.
     for name, source in files.items():
         target = safe_path(root, name)
-        if target.exists() and digest(target) not in (digest(source), old.get(name)):
-            raise ValueError(f'Existing modified/unmanaged file preserved: {target}')
+        if target.exists():
+            current = digest(target)
+            accepted = {digest(source), old.get(name)} | LEGACY_HASHES.get(name, set())
+            if current not in accepted:
+                raise ValueError(f'Existing modified/unmanaged file preserved: {target}')
     stale = []
     for name, expected in old.items():
         target = safe_path(root, name)

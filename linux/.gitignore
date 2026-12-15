@@ -1,4 +1,4 @@
-.build-cache/
+.build-cache
 out/
 **/bin/
 **/obj/

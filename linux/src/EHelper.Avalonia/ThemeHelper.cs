@@ -55,7 +55,16 @@ namespace EHelper.Desktop
             }
         }
 
-        public static void Set(IResourceDictionary res, string key, MediaColor color) => res[key] = new SolidColorBrush(color);
+        public static void Set(IResourceDictionary res, string key, MediaColor color)
+        {
+            // Keep live brush identities stable instead of invalidating every
+            // DynamicResource lookup/style on every palette entry change.
+            if (res.TryGetValue(key, out var current) && current is SolidColorBrush brush)
+            {
+                if (brush.Color != color) brush.Color = color;
+            }
+            else res[key] = new SolidColorBrush(color);
+        }
 
         public static MediaColor Rgb(byte r, byte g, byte b) => MediaColor.FromRgb(r, g, b);
 

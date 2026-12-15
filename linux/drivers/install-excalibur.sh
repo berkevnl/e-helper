@@ -10,6 +10,11 @@ headers="/lib/modules/$release/build"
 name=excalibur-wmi
 version=1.0.1
 mode=${1:---install}
+options=()
+if (($# > 1)); then
+    [[ "$#" = 2 && "$mode" = --install && "$2" = --reload-driver ]] || { echo 'Usage: install-excalibur.sh [--check|--build|--install [--reload-driver]]' >&2; exit 2; }
+    options+=(--reload-driver)
+fi
 fail() { printf '%s\n' "$*" >&2; exit 1; }
 check_policy() {
     [[ "$release" != *cachyos-eac* ]] || fail "EAC kernels do not accept this locally built module. Boot your normal Linux entry; no boot/security setting was changed."
@@ -41,7 +46,6 @@ case "$mode" in
         exit 0 ;;
     --build)
         check_policy
-        make -C "$headers" M="$source_dir" clean
         make -C "$headers" M="$source_dir" modules
         [[ $(modinfo -F vermagic "$source_dir/excalibur.ko") == "$release "* ]] || fail "Built module does not match running kernel"
         exit 0 ;;
@@ -78,6 +82,7 @@ status=$(dkms status -m "$name" -v "$version" -k "$release" 2>/dev/null || true)
 [[ -d "/var/lib/dkms/$name/$version" ]] || dkms add -m "$name" -v "$version"
 if [[ "$status" != *': installed'* && "$status" != *': built'* ]]; then dkms build -m "$name" -v "$version" -k "$release"; fi
 if [[ "$status" != *': installed'* ]]; then dkms install -m "$name" -v "$version" -k "$release"; fi
+[[ $(modinfo -k "$release" -F version excalibur) = "$version" ]] || fail "Installed module version does not match $version"
 [[ $(modinfo -k "$release" -F vermagic excalibur) == "$release "* ]] || fail "Installed module does not match running kernel"
 for i in "${!policy_targets[@]}"; do
     permission=644; [[ "$i" != 0 ]] || permission=755
@@ -86,15 +91,8 @@ done
 systemd-sysusers /usr/lib/sysusers.d/e-helper.conf
 bash "$project/scripts/refresh-access.sh"
 udevadm control --reload-rules
-# Explicitly requested module load. No force flags or firmware writes.
-if [[ -d /sys/module/excalibur ]]; then
-    running=$(cat /sys/module/excalibur/version 2>/dev/null || true)
-    if [[ "$running" != "$version" ]]; then
-        printf '%s\n' "The previous module is still running. Reboot to activate $version; no live unload/reload was attempted."
-    fi
-else
-    modprobe excalibur
-fi
+# Explicit reload requires the opt-in flag; a matching active version is kept.
+bash "$base/activate-excalibur.sh" "${options[@]}"
 udevadm settle --timeout=15
 udevadm trigger --action=add --subsystem-match=leds --sysname-match='excalibur::kbd_backlight-*'
 udevadm trigger --action=add --subsystem-match=hwmon --attr-match=name=excalibur_wmi
@@ -109,6 +107,6 @@ for device in /sys/class/hwmon/hwmon*; do
     fi
 done
 [[ "$found" == true ]] || fail "Module loaded but hwmon interface is absent"
-printf '\n%s\n' 'Excalibur installed and loaded. No RGB, power profile or fan target was applied.'
+printf '\n%s\n' 'Excalibur installation complete. No RGB, power profile or fan target was applied.'
 printf '%s\n' 'Hardware access is active in your current session. Launch:'
-printf '%q\n' "$project/out/gui/e-helper"
+printf '%s\n' 'e-helper'

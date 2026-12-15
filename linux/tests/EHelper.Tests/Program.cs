@@ -7,6 +7,7 @@ using Avalonia;
 using Avalonia.Headless;
 using EHelper.Desktop;
 
+if (args.Contains("--native-theme-smoke")) return NativeThemeSmoke.Run(args);
 var count = 0;
 void Check(bool condition, string name) { if (!condition) throw new Exception("FAIL: " + name); Console.WriteLine("PASS: " + name); count++; }
 var fs = new FakeSysfs();
@@ -149,6 +150,35 @@ finally
     Directory.Delete(testConfig, recursive: true);
 }
 
+Check(System.Runtime.InteropServices.Marshal.SizeOf<NvmlUtilization>() == 8, "NVML utilization structure matches two uint32 ABI fields");
+var nvmlApi = new FakeNvmlApi();
+using (var nvml = new Nvml(nvmlApi))
+{
+    Check(nvml.ReadSensors().Single(m => m.Unit == "%").Value == 73, "NVML GPU utilization is sampled from the native utilization field");
+    nvmlApi.Gpu = 0;
+    Check(nvml.ReadSensors().Single(m => m.Unit == "%").Value == 0, "Successful idle GPU reading remains a real zero");
+    nvmlApi.UtilizationStatus = 3;
+    Check(!nvml.ReadSensors().Any(m => m.Unit == "%") && nvml.LastError!.Contains("utilization"), "Unsupported GPU utilization never reuses previous values or fabricates zero");
+    nvmlApi.UtilizationStatus = 0; nvmlApi.Gpu = 101;
+    Check(!nvml.ReadSensors().Any(m => m.Unit == "%") && nvml.ReadSensors().Any(m => m.Unit == "°C"), "Out-of-range utilization rejected without losing temperature");
+    nvmlApi.Gpu = 42; nvmlApi.TemperatureStatus = 3;
+    Check(nvml.ReadSensors().Single(m => m.Unit == "%").Value == 42 && !nvml.ReadSensors().Any(m => m.Unit == "°C"), "Utilization remains available when temperature is unsupported");
+    nvmlApi.CountStatus = 9;
+    Check(nvml.ReadSensors().Count == 0, "Lost GPU enumeration clears both previous readings");
+}
+Check(nvmlApi.InitCalls == 1 && nvmlApi.ShutdownCalls == 1, "NVML initializes once and releases its reference");
+var missingUtilApi = new FakeNvmlApi { MissingUtilization = true };
+using (var nvml = new Nvml(missingUtilApi))
+    Check(nvml.ReadSensors().Any(m => m.Unit == "°C") && !nvml.ReadSensors().Any(m => m.Unit == "%"), "Missing utilization entry point does not disable temperature monitoring");
+using (var nvml = new Nvml(new FakeNvmlApi { MissingTemperature = true }))
+    Check(nvml.ReadSensors().Any(m => m.Unit == "%") && !nvml.ReadSensors().Any(m => m.Unit == "°C"), "Missing temperature entry point does not disable utilization monitoring");
+using (var nvml = new Nvml(new FakeNvmlApi { InitStatus = 9 }))
+    Check(nvml.ReadSensors().Count == 0 && nvml.LastError!.Contains("initialization"), "Unavailable NVIDIA driver produces no GPU reading");
+var onceApi = new FakeNvmlApi(); var onceNvml = new Nvml(onceApi); onceNvml.ReadSensors(); onceNvml.Dispose(); onceNvml.Dispose();
+bool nvmlDisposed = false;
+try { onceNvml.ReadSensors(); } catch (ObjectDisposedException) { nvmlDisposed = true; }
+Check(nvmlDisposed && onceApi.ShutdownCalls == 1, "Disposed NVML reader neither restarts nor shuts down twice");
+
 Check(ExcaliburSmiHelper.PackLedData(LedMode.Static, 2, 0x22, 0xD3, 0xEE) == 0x1222D3EE, "Preserved upstream RGB packet format");
 Check(FanCurve.Evaluate(FanCurve.Balanced.Cpu, 60) == 50, "Preserved shared curve logic");
 using var mock = new MockHardwareBackend();
@@ -205,6 +235,30 @@ using (var frame = window.CaptureRenderedFrame())
     if (frame != null && args.FirstOrDefault(a => a.StartsWith("--capture=")) is { } arg)
     { Directory.CreateDirectory(arg[10..]); frame.Save(System.IO.Path.Combine(arg[10..], "main-mock.png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default); }
 }
+var themeConfig = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
+var themeDirectory = Path.Combine(Path.GetTempPath(), "e-helper-theme-" + Guid.NewGuid().ToString("N"));
+try
+{
+    Environment.SetEnvironmentVariable("XDG_CONFIG_HOME", themeDirectory);
+    for (var i = 0; i < 6; i++)
+    {
+        var beforeVariant = Application.Current!.RequestedThemeVariant;
+        var beforeBrush = Application.Current.Resources["CardBg"];
+        Console.WriteLine("Theme regression toggle " + i);
+        window.FindControl<Button>("BtnThemeToggle")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Check(window.IsVisible && Application.Current!.RequestedThemeVariant != beforeVariant,
+            "Theme switch updates framework variant and keeps UI responsive: " + i);
+        Check(ReferenceEquals(beforeBrush, Application.Current.Resources["CardBg"]), "Theme keeps shared brush identities stable: " + i);
+        using var themeFrame = window.CaptureRenderedFrame();
+        Check(themeFrame != null, "Theme switch continues rendering: " + i);
+    }
+}
+finally
+{
+    Environment.SetEnvironmentVariable("XDG_CONFIG_HOME", themeConfig);
+    if (Directory.Exists(themeDirectory)) Directory.Delete(themeDirectory, recursive: true);
+}
 window.Close();
 using (var delayed = new DelayedBackend())
 {
@@ -218,6 +272,29 @@ using (var delayed = new DelayedBackend())
     var closingTimer = (Avalonia.Threading.DispatcherTimer)timerField.GetValue(closing)!;
     Check(delayed.Finished.IsSet && !closingTimer.IsEnabled, "Closing during telemetry cannot restart the polling timer");
 }
+using (var gpuBackend = new GpuSnapshotBackend())
+{
+    var gpuWindow = new MainWindow(gpuBackend); gpuWindow.Show();
+    var gpuUntil = DateTime.UtcNow.AddSeconds(2);
+    while (gpuWindow.FindControl<TextBlock>("TxtGpuUsagePercent")!.Text != "73%" && DateTime.UtcNow < gpuUntil)
+    { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); Thread.Sleep(5); }
+    Check(gpuWindow.FindControl<TextBlock>("TxtGpuUsagePercent")!.Text == "73%", "NVML utilization reaches the original dGPU usage label");
+    void RefreshGpu()
+    {
+        var task = (Task)typeof(MainWindow).GetMethod("Refresh", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(gpuWindow, null)!;
+        var deadline = DateTime.UtcNow.AddSeconds(2);
+        while (!task.IsCompleted && DateTime.UtcNow < deadline)
+        { Avalonia.Threading.Dispatcher.UIThread.RunJobs(); Thread.Sleep(5); }
+        Check(task.IsCompletedSuccessfully, "GPU regression refresh completes");
+    }
+    gpuBackend.Value = 0; RefreshGpu();
+    Check(gpuWindow.FindControl<TextBlock>("TxtGpuUsagePercent")!.Text == "0%", "UI displays true zero GPU utilization");
+    gpuBackend.Value = null; RefreshGpu();
+    Check(gpuWindow.FindControl<TextBlock>("TxtGpuUsagePercent")!.Text == "—%", "Unavailable GPU usage clears previous percentage in the UI");
+    gpuBackend.Value = 55; gpuBackend.OtherGpu = true; RefreshGpu();
+    Check(gpuWindow.FindControl<TextBlock>("TxtGpuUsagePercent")!.Text == "—%", "GPU card never combines utilization and temperature from different GPUs");
+    gpuWindow.Close();
+}
 var driverWindowWrites = fs.Writes.Count;
 var driverWindow = new MainWindow(backend); driverWindow.Show();
 var driverUntil = DateTime.UtcNow.AddSeconds(5);
@@ -227,6 +304,24 @@ Avalonia.Threading.Dispatcher.UIThread.RunJobs();
 Check(fs.Writes.Count == driverWindowWrites, "GUI does not replay modes or profiles when driver appears");
 Check(driverWindow.FindControl<Button>("BtnOpenColorPicker")!.IsEnabled && driverWindow.FindControl<Button>("BtnBright100")!.IsEnabled && driverWindow.FindControl<ComboBox>("CmbLedMode")!.IsEnabled, "CP231 driver enables original RGB, brightness and animation controls");
 Check(driverWindow.FindControl<Button>("BtnPowerGaming")!.IsEnabled && driverWindow.FindControl<TextBlock>("TxtPowerGamingTitle")!.Text is "Oyun" or "Gaming", "Original performance card uses explicit driver Gaming semantics");
+var driverThemeWrites = fs.Writes.Count;
+var driverThemeConfig = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
+var driverThemeDirectory = Path.Combine(Path.GetTempPath(), "e-helper-driver-theme-" + Guid.NewGuid().ToString("N"));
+try
+{
+    Environment.SetEnvironmentVariable("XDG_CONFIG_HOME", driverThemeDirectory);
+    for (var i = 0; i < 4; i++)
+    {
+        driverWindow.FindControl<Button>("BtnThemeToggle")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+    }
+    Check(fs.Writes.Count == driverThemeWrites, "Theme switching with RGB/profile controls enabled never writes hardware");
+}
+finally
+{
+    Environment.SetEnvironmentVariable("XDG_CONFIG_HOME", driverThemeConfig);
+    if (Directory.Exists(driverThemeDirectory)) Directory.Delete(driverThemeDirectory, recursive: true);
+}
 driverWindow.Close();
 var settingsWindow = new SettingsWindow(new(), _ => { }, mock); settingsWindow.Show();
 Avalonia.Threading.Dispatcher.UIThread.RunJobs();
@@ -262,6 +357,7 @@ if (args.FirstOrDefault(a => a.StartsWith("--capture=")) is { } capture)
     liveWindow.Close();
 }
 Console.WriteLine($"{count} checks passed");
+return 0;
 
 sealed class FakeSysfs : ISysfs
 {
@@ -318,4 +414,39 @@ sealed class DelayedBackend : IHardwareBackend
     public OperationResult SetKeyboardBrightness(string device, int brightness) => new(false, "Mock");
     public OperationResult SetChargeEnd(string battery, int percent) => new(false, "Mock");
     public void Dispose() { Release.Set(); Started.Dispose(); Release.Dispose(); Finished.Dispose(); }
+}
+
+sealed class FakeNvmlApi : INvmlApi
+{
+    public int InitStatus, CountStatus, TemperatureStatus, UtilizationStatus, InitCalls, ShutdownCalls;
+    public uint Gpu = 73;
+    public bool MissingUtilization, MissingTemperature;
+    public int Initialize() { InitCalls++; return InitStatus; }
+    public int DeviceCount(out uint count) { count = 1; return CountStatus; }
+    public int DeviceHandle(uint index, out IntPtr handle) { handle = new IntPtr(1); return 0; }
+    public int Temperature(IntPtr handle, out uint temperature)
+    { if (MissingTemperature) throw new EntryPointNotFoundException(); temperature = 45; return TemperatureStatus; }
+    public int Utilization(IntPtr handle, out NvmlUtilization utilization)
+    { if (MissingUtilization) throw new EntryPointNotFoundException(); utilization = new() { Gpu = Gpu, Memory = 10 }; return UtilizationStatus; }
+    public int Shutdown() { ShutdownCalls++; return 0; }
+}
+sealed class GpuSnapshotBackend : IHardwareBackend
+{
+    public double? Value = 73;
+    public bool OtherGpu;
+    public HardwareSnapshot Read()
+    {
+        var measurements = new List<Measurement> { new("NVIDIA GPU 0", 45, "°C", "NVML nvmlDeviceGetTemperature / GPU 0") };
+        if (Value is { } utilization)
+        {
+            var index = OtherGpu ? "1" : "0";
+            measurements.Add(new("NVIDIA GPU " + index, utilization, "%", "NVML nvmlDeviceGetUtilizationRates / GPU " + index));
+        }
+        return new MockHardwareBackend().Read() with { Sensors = measurements };
+    }
+    public OperationResult SetProfile(string profile) => new(false, "MOCK");
+    public OperationResult SetKeyboardColor(string device, string rgb) => new(false, "MOCK");
+    public OperationResult SetKeyboardBrightness(string device, int brightness) => new(false, "MOCK");
+    public OperationResult SetChargeEnd(string battery, int percent) => new(false, "MOCK");
+    public void Dispose() { }
 }

@@ -158,6 +158,83 @@ class InstallationTests(unittest.TestCase):
             self.assertNotIn('verify-ui-layout.py', (repository / name).read_text(), name)
         self.assertTrue((BASE / 'scripts/verify-ui-layout.py').is_file())
 
+    def test_exact_legacy_helpers_upgrade_with_stale_or_missing_manifest(self):
+        helper = 'usr/lib/e-helper/grant-driver-access'
+        for fixture in (BASE / 'tests/fixtures').glob('grant-driver-access.*'):
+            content = fixture.read_text()
+            self.assertIn(hashlib.sha256(content.encode()).hexdigest(), module.LEGACY_HASHES[helper])
+            for manifest in (False, True):
+                with self.subTest(fixture=fixture.name, manifest=manifest):
+                    self.put(self.stage, helper, 'new helper')
+                    self.put(self.root, helper, content)
+                    manifest_path = self.root / module.MANIFEST
+                    if manifest:
+                        self.put(self.root, module.MANIFEST, '0' * 64 + '  ' + helper + '\n')
+                    elif manifest_path.exists():
+                        manifest_path.unlink()
+                    module.install(self.stage, self.root)
+                    self.assertEqual((self.root / helper).read_text(), 'new helper')
+                    self.assertEqual(module.read_manifest(self.root)[helper], hashlib.sha256(b'new helper').hexdigest())
+
+    def test_modified_legacy_helper_is_still_preserved(self):
+        helper = 'usr/lib/e-helper/grant-driver-access'
+        original = (BASE / 'tests/fixtures/grant-driver-access.uid-v1').read_text()
+        modified = original + '# local administrator change\n'
+        self.put(self.stage, helper, 'new helper')
+        self.put(self.root, helper, modified)
+        self.put(self.root, module.MANIFEST, '0' * 64 + '  ' + helper + '\n')
+        with self.assertRaises(ValueError):
+            module.install(self.stage, self.root)
+        self.assertEqual((self.root / helper).read_text(), modified)
+        self.assertFalse((self.root / 'usr/bin/e-helper').exists())
+
+    def test_legacy_exception_never_applies_to_other_paths(self):
+        content = (BASE / 'tests/fixtures/grant-driver-access.uid-v1').read_text()
+        self.put(self.root, 'usr/bin/e-helper', content)
+        with self.assertRaises(ValueError):
+            module.install(self.stage, self.root)
+
+    def test_module_activation_is_opt_in_and_idempotent(self):
+        script = str(BASE / 'drivers/activate-excalibur.sh')
+        for loaded, running, reload, expected in [
+            ('0', '', '0', 'load'), ('0', '', '1', 'load'),
+            ('1', '1.0.1', '0', 'keep'), ('1', '1.0.1', '1', 'keep'),
+            ('1', '', '0', 'pending'), ('1', '1.0.0', '0', 'pending'),
+            ('1', '', '1', 'reload'), ('1', '1.0.0', '1', 'reload'),
+        ]:
+            with self.subTest(loaded=loaded, running=running, reload=reload):
+                result = subprocess.run(['bash', '-c', 'source "$1"; activation_action "$2" "$3" "$4" "$5"',
+                                         'activation-test', script, loaded, running, '1.0.1', reload],
+                                        check=True, capture_output=True, text=True)
+                self.assertEqual(result.stdout.strip(), expected)
+
+    def test_invalid_activation_flags_are_rejected_without_commands(self):
+        script = str(BASE / 'drivers/activate-excalibur.sh')
+        result = subprocess.run(['bash', '-c', 'source "$1"; activation_action 1 old 1.0.1 force',
+                                 'activation-test', script], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, '')
+
+    def test_reload_requires_install_mode_and_help_is_side_effect_free(self):
+        for arguments in [['--check', '--reload-driver'], ['--build-only', '--reload-driver'], ['--check', '--build-only']]:
+            result = subprocess.run(['bash', str(BASE / 'install.sh'), *arguments], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2)
+        result = subprocess.run(['bash', str(BASE / 'install.sh'), '--help'], capture_output=True, text=True, check=True)
+        self.assertIn('--reload-driver', result.stdout)
+
+    def test_deprecated_dkms_clean_directive_removed(self):
+        self.assertNotRegex((BASE / 'drivers/excalibur/dkms.conf').read_text(), r'(?m)^CLEAN=')
+
+    def test_staging_uses_explicit_fresh_publish_directory(self):
+        published = self.base / 'published'
+        for directory, name in [('gui', 'e-helper.dll'), ('cli', 'e-helper-cli.dll')]:
+            self.put(published, directory + '/' + name, 'fresh build')
+        destination = self.base / 'staged'
+        subprocess.run(['bash', str(BASE / 'scripts/stage-install.sh'), str(destination), str(published)], check=True)
+        module.inventory(destination)
+        self.assertEqual((destination / 'usr/lib/e-helper/gui/e-helper.dll').read_text(), 'fresh build')
+        self.assertEqual((destination / 'usr/lib/e-helper/cli/e-helper-cli.dll').read_text(), 'fresh build')
+
     def test_scripts_have_valid_syntax(self):
         for script in [BASE / 'install.sh', BASE / 'uninstall.sh', *BASE.glob('scripts/*.sh'), *BASE.glob('drivers/*.sh'), BASE / 'packaging/arch/PKGBUILD', BASE / 'packaging/arch/e-helper-linux.install']:
             subprocess.run(['bash', '-n', str(script)], check=True)

@@ -1,17 +1,29 @@
 #!/usr/bin/env bash
-# Single entry point: ordinary-user build/test, then narrowly scoped installation.
+# Ordinary-user build/test; only system deployment requests sudo.
 set -euo pipefail
 base=$(cd -- "$(dirname -- "$0")" && pwd)
 cd "$base"
-mode=${1:---install}
-case "$mode" in --install|--build-only|--check) ;; *) echo "Usage: $0 [--install|--build-only|--check]" >&2; exit 1;; esac
+mode=--install
+mode_seen=false
+reload=false
+for argument in "$@"; do
+    case "$argument" in
+        --install|--build-only|--check)
+            [[ "$mode_seen" = false ]] || { echo 'Choose only one installation mode.' >&2; exit 2; }
+            mode=$argument; mode_seen=true ;;
+        --reload-driver) reload=true ;;
+        --help|-h) printf 'Usage: %s [--install|--build-only|--check] [--reload-driver]\n' "$0"; exit 0 ;;
+        *) echo "Unknown option: $argument" >&2; exit 2 ;;
+    esac
+done
+[[ "$reload" = false || "$mode" = --install ]] || { echo '--reload-driver is only valid for installation.' >&2; exit 2; }
 [[ $(id -u) != 0 ]] || { echo "Run as your regular user: bash $base/install.sh" >&2; exit 1; }
 if [[ "$mode" = --check ]]; then
     bash drivers/install-excalibur.sh --check
     for command in dotnet make gcc dkms python3; do command -v "$command" || exit 1; done
     exit 0
 fi
-# Install only missing prerequisites on Arch; never perform an unsolicited upgrade.
+# Install only missing Arch prerequisites, never an unsolicited full upgrade.
 packages=(dotnet-sdk dotnet-runtime base-devel dkms python fontconfig freetype2 libx11 libice libsm wayland libxkbcommon libglvnd)
 missing=()
 if command -v pacman >/dev/null; then
@@ -34,13 +46,28 @@ python3 tests/test_driver.py
 dotnet restore E-Helper.Linux.slnx --force
 dotnet build E-Helper.Linux.slnx --no-restore -c Release -m:1 -nr:false -p:UseSharedCompilation=false
 dotnet run --project tests/EHelper.Tests -c Release --no-build
+# Fresh outputs avoid truncating an executable/assembly currently mapped by an
+# older running development window. Failed builds never deploy stale out/gui.
+mkdir -p out
+publish=$(mktemp -d "$base/out/build.XXXXXX")
+stage=''
+cleanup() {
+    [[ -z "$stage" ]] || rm -rf -- "$stage"
+    if [[ "$mode" != --build-only ]]; then rm -rf -- "$publish"; fi
+}
+trap cleanup EXIT
 for app in Avalonia Cli; do
     output=gui; [[ "$app" != Cli ]] || output=cli
-    dotnet publish "src/EHelper.$app" -c Release --no-restore --self-contained false -m:1 -nr:false -p:UseSharedCompilation=false -o "out/$output"
+    dotnet publish "src/EHelper.$app" -c Release --no-restore --self-contained false -m:1 -nr:false -p:UseSharedCompilation=false -o "$publish/$output"
 done
 bash drivers/install-excalibur.sh --build
 stage=$(mktemp -d "$base/out/install-stage.XXXXXX")
-trap 'rm -rf -- "$stage"' EXIT
-bash scripts/stage-install.sh "$stage"
-if [[ "$mode" = --build-only ]]; then echo 'Application, CLI, tests, kernel module and installation layout built successfully.'; exit 0; fi
-sudo bash scripts/install-system.sh "$stage"
+bash scripts/stage-install.sh "$stage" "$publish"
+python3 scripts/install_files.py check --stage "$stage" --root "$publish/.install-check"
+if [[ "$mode" = --build-only ]]; then
+    printf 'Application, CLI, tests, kernel module and installation layout built successfully.\nGUI: %s/gui/e-helper\nCLI: %s/cli/e-helper-cli\n' "$publish" "$publish"
+    exit 0
+fi
+options=()
+[[ "$reload" = false ]] || options+=(--reload-driver)
+sudo bash scripts/install-system.sh "$stage" "${options[@]}"

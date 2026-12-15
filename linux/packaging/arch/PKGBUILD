@@ -1,7 +1,7 @@
 # Local source release: first run packaging/arch/source-archive.sh.
 pkgname=e-helper-linux
 pkgver=0.1.0
-pkgrel=5
+pkgrel=6
 pkgdesc='Native Avalonia control center and telemetry for laptop kernel interfaces'
 arch=('x86_64')
 # Native NuGet libraries are already stripped; .NET assemblies use managed metadata.
@@ -13,7 +13,7 @@ depends=('dotnet-runtime' 'fontconfig' 'freetype2' 'libx11' 'libice' 'libsm' 'wa
 makedepends=('dotnet-sdk' 'python' 'gcc')
 install=e-helper-linux.install
 depends+=('dkms')
-optdepends=('nvidia-utils: native NVML GPU temperatures' 'xorg-xwayland: optional --x11 backend')
+optdepends=('nvidia-utils: native NVML GPU temperature and utilization' 'xorg-xwayland: optional --x11 backend')
 source=("e-helper-linux-$pkgver.tar.gz")
 # Unpublished local development source: review archive before building.
 sha256sums=('SKIP')

@@ -32,6 +32,8 @@ bash linux/install.sh --check
 bash linux/install.sh --build-only
 ```
 
+`--build-only` çıktıları `linux/out/build.XXXXXX/` altında tutulur; betik gerçek GUI ve CLI yollarını sonunda yazar. Kurulum taze derlemeleri kullanır, açık bir geliştirme penceresinin `out/gui` dosyalarını yayın sırasında ezmez.
+
 Önceki kurulumu olanlar, yeniden derlemeden mevcut oturumdaki izinleri yenileyebilir:
 
 ```bash
@@ -50,7 +52,13 @@ Kaldırıcı önce bütün yönetilen dosyaları doğrular; değiştirilmiş dos
 
 DKMS bileşenini de kaldırmak için `bash linux/uninstall.sh --remove-driver` kullanılabilir. Modül hâlâ yüklüyse bu işlem durur; sürücü kendiliğinden kaldırılmaz veya zorla unload edilmez. Eski 1.0.0 kurulumunun ayrı kaynak/registration kayıtlarına dokunulmaz. Paket yöneticisiyle kurulan sürüm `sudo pacman -R e-helper-linux` ile kaldırılmalıdır. Paket kaldırma hook'u dar donanım izinlerini geri alır; kullanıcı ayarlarını ve yerel UID yapılandırmasını saklar.
 
-1.0.1 yeni bir DKMS sürümüdür; 1.0.0 kaynaklarının üzerine yazılmaz. Eski sürücü bellekte yüklüyse yükleyici bunu bildirir ve otomatik unload/reload yapmaz. **Yeni kernel kilitleme düzeltmelerini etkinleştirmek için yeniden başlatmak gerekir.** Bu, uygulama erişim izni için logout gereksinimiyle ilgili değildir. Yeni binary bu incelemede canlı donanıma yüklenmemiştir.
+1.0.1 yeni bir DKMS sürümüdür; 1.0.0 kaynaklarının üzerine yazılmaz. Varsayılan kurulum çalışan modülü kaldırmaz. Eski bir sürüm bellekteyse yeni sürümün yalnızca diske kurulduğunu açıkça bildirir. Reboot atmadan etkinleştirmek için E-Helper'ı kapatıp şu açık isteği kullanabilirsiniz:
+
+```bash
+bash linux/install.sh --reload-driver
+```
+
+Bu seçenek yalnızca etkin sürüm farklıysa normal `modprobe -r` / `modprobe` sırasını kullanır; kaldırma başarısızsa durur, zorla kaldırma yapmaz. Aynı 1.0.1 zaten çalışıyorsa modüle dokunulmaz. İlk kurulumda modül normal yüklenir. Hiçbir seçenek otomatik reboot yapmaz. G770/CP231 üzerinde 1.0.1 kurulumu, kullanıcı tarafından reboot olmadan yeniden yükleme, sürüm ve gerçek fan okumaları doğrulandı; soğuk açılış, fiziksel RGB/efekt ve kaldırma sonuçları ayrıca doğrulanmalıdır.
 
 ## Donanım desteği
 
@@ -58,6 +66,7 @@ DKMS bileşenini de kaldırmak için `bash linux/uninstall.sh --remove-driver` k
 | --- | --- |
 | CPU sıcaklıkları | Mevcut hwmon ve thermal arayüzlerinden okunur. |
 | GPU sıcaklığı | NVIDIA'nın yerel NVML kitaplığı bulunduğunda okunur. |
+| dGPU kullanımı | NVML `nvmlDeviceGetUtilizationRates` GPU yüzdesi; gerçek boşta kullanım `%0`, okunamayan sensör `—%` gösterilir. |
 | Fan devirleri | Excalibur sürücüsünün hwmon arayüzünden gerçek RPM değerleri okunur. |
 | Klavye RGB, parlaklık ve efekt | Sürücünün LED arayüzü üzerinden; cihazın sunduğu bölgeler ve modlarla sınırlıdır. |
 | Performans profilleri | Varsa standart `platform_profile`; yoksa doğrulanmış Excalibur güç planı arayüzü kullanılır. |

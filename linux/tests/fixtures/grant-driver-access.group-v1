@@ -1,0 +1,22 @@
+#!/bin/sh
+# Invoked by udev after an administrator installs the optional access policy.
+# Grants only e-helper group access to the existing reviewed sysfs attributes.
+set -eu
+[ "$(id -u)" = 0 ] || exit 1
+[ "$#" = 1 ] || exit 1
+path=$1
+case "$path" in
+  /sys/devices/*/leds/excalibur::kbd_backlight-left|/sys/devices/*/leds/excalibur::kbd_backlight-middle|/sys/devices/*/leds/excalibur::kbd_backlight-right|/sys/devices/*/leds/excalibur::kbd_backlight-corners)
+    attributes='color mode brightness'
+    ;;
+  /sys/devices/*/hwmon/hwmon[0-9]*)
+    [ "$(cat "$path/name")" = excalibur_wmi ] || exit 1
+    attributes='pwm1' # Excalibur POWER PLAN selector, never fan PWM.
+    ;;
+  *) exit 1 ;;
+esac
+for attribute in $attributes; do
+  [ -f "$path/$attribute" ] || continue
+  chgrp e-helper "$path/$attribute"
+  chmod g+w "$path/$attribute"
+done

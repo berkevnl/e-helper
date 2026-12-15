@@ -8,11 +8,11 @@ They do not represent a completed GitHub Actions run.
 ## Completed checks
 
 - Release .NET 10 / Avalonia 12.2.1 solution build: 0 warnings, 0 errors.
-- **70 .NET checks** passed. Existing hardware/mock/UI checks remain; regressions
+- **108 .NET checks** passed. Existing hardware/mock/UI checks remain; regressions
   cover patched brightness without stale mode replay, serialized HAL operations,
   queued-brightness acknowledgment semantics, disposal, invalid/null configuration preservation, simulated-root GUI refusal,
   and closing during an asynchronous telemetry read without restarting its timer.
-- **18 Python installation tests** passed in unprivileged temporary roots. They
+- **26 Python installation tests** passed in unprivileged temporary roots. They
   cover install/update/uninstall, unmanaged/modified file preservation, symlinks,
   hardlinks, special files, setuid modes, manifest injection, traversal, stale
   library cleanup, and legacy DKMS source preservation.
@@ -31,7 +31,7 @@ They do not represent a completed GitHub Actions run.
   No module was loaded, unloaded or replaced during this review.
 - GUI and CLI publish successfully; staged deployment passes the restricted
   payload/target checker. Desktop entry, udev rules and shell syntax validate.
-- Arch `makepkg` completes for `e-helper-linux 0.1.0-5`, including its test phase.
+- Arch `makepkg` completes for `e-helper-linux 0.1.0-6`, including its test phase.
   Package contains root-owned launchers/access helper, DKMS 1.0.1 sources,
   removal hook, desktop entry, icon, original notices and license clarification.
   The package was not installed during this review. Managed assembly build-path
@@ -126,7 +126,127 @@ privileged hardware operations; publication is a separate, user-approved step.
 - Added the experimental Linux section and installer command to README_en.md.
 - Opened upstream [license clarification issue #20](https://github.com/thekayrasari/excalibur/issues/20).
   Original declarations remain preserved; an issue is not a licensing resolution.
-- Driver 1.0.1 real-device installation, reboot, RGB/color/brightness/effects,
-  performance plans, RPM and removal validation remains PENDING. The loaded
-  module on the target has no 1.0.1 version marker. No new success was inferred
-  from previous owner testing or mocked transactions.
+- At this checkpoint the loaded module had no 1.0.1 marker and device testing
+  was pending. Subsequent installation/hot-reload results are recorded below;
+  a cold-boot test, physical RGB/brightness/effects, plan changes and removal
+  are not inferred from mocked tests or previous owner testing.
+
+## Observed legacy upgrade failure
+
+The owner attempted installation: app tests/publication and module compilation
+passed, but deployment stopped before DKMS with `Existing modified/unmanaged file
+preserved: /usr/lib/e-helper/grant-driver-access`. The manifest recorded the
+original group-only helper (`b38914...`); a previous standalone permission refresh
+had replaced it with the reviewed UID helper (`f38f68...`) without updating that
+manifest. Driver 1.0.1 was therefore not installed by that attempt.
+
+The deployer now accepts only those two exact reviewed historical hashes at the
+single helper path, retaining all owner/mode/symlink checks. Unknown modifications
+and identical legacy content at any other path still stop deployment. Three new
+regression tests (including stale/missing manifest cases) pass; installer test
+count is 21. The first attempt had not installed the new module; the subsequent successful
+retry and hot reload are recorded below.
+
+## Owner-executed 1.0.1 installation and hot reload
+
+The owner retried the corrected installer from a normal terminal. Shared build,
+70 .NET tests, GUI/CLI publication and module compilation completed. DKMS built
+and installed excalibur-wmi/1.0.1 for 7.3.8-arch1-1, replacing the on-disk 1.0.0
+module; scoped hardware permissions were refreshed. DKMS emitted a deprecated
+CLEAN warning, not an installation failure. The owner then explicitly unloaded
+and reloaded the module without rebooting; the final command printed 1.0.1.
+
+Read-only follow-up independently confirmed:
+
+- `/sys/module/excalibur/version` and installed `modinfo` version: **1.0.1**.
+- Real G770 / CP231 detection (`isMock=false`).
+- excalibur_wmi / cpu_fan = 3593 RPM; excalibur_wmi / gpu_fan = 3796 RPM. These are individual readings, not fixed targets.
+- Current plan high-power; high-power/gaming/text/low-power choices detected.
+- All four keyboard LED zones and eight advertised animation modes detected.
+
+This verifies installation, hot loading, device detection and RPM reading.
+It does NOT verify physical RGB/color, brightness, effect rendering, performance
+plan changes, uninstallation, or reboot-time loading. Those tests remain pending
+owner execution/visual confirmation. No hardware writes were issued by the
+read-only follow-up, and cold-boot success is not claimed from a hot reload.
+
+## Light-theme freeze report and follow-up
+
+The owner reported a frozen GUI after pressing the sun/moon theme button.
+The original behavior did not reproduce in six headless or six native Wayland
+mock-backed toggles, so the report is not claimed to have a proven root cause.
+Inspection did establish that the application variant remained forced to Dark
+while only custom palette values changed, and every palette update replaced
+shared resource brushes and invalidated their resource lookups.
+
+The implementation now sets the actual Avalonia Light/Dark variant, preserves
+mutable brush identities, and suppresses lighting-selection side effects during
+preference updates. There are 89 passing .NET checks, including repeated theme
+switches, actual variant changes, stable brush references, rendered frames and
+zero hardware writes while mock RGB/profile controls are enabled. Release build
+and GUI publication complete with zero warnings/errors. An explicit optional
+`--native-theme-smoke` test-runner mode (not a production GUI option) opened a
+Wayland window, enabled all simulated controls, switched Light/Dark six times
+and exited successfully with zero simulated hardware requests. Temporary config
+roots were used; user preferences and hardware were not changed by the tests.
+
+The updated GUI is published under linux/out/gui for owner confirmation. The
+owner-reported freeze still requires confirmation with their normal session and
+real telemetry; successful mock/native regression runs do not prove that every
+live-session cause has been eliminated. No new privileged install or module
+operation was performed for the theme fix.
+
+## dGPU utilization follow-up
+
+The original GPU usage label was hard-coded to unavailable. Added the documented
+NVML `nvmlDeviceGetUtilizationRates` query and its two-uint32 utilization ABI.
+Temperature and utilization fail independently, missing optional entry points do
+not disable the other metric, and each sample starts empty so failed reads cannot
+reuse stale values. Zero is displayed only for a successful zero reading. The GPU
+card uses temperature/utilization from the same NVML device and includes a source
+tooltip. `--no-nvml` continues to disable both native GPU queries.
+
+Release solution build and GUI/CLI publication passed with zero warnings/errors.
+**108 .NET checks passed**, including the native struct ABI, valid/idle/invalid/
+unsupported/lost GPU samples, missing entry points, lifecycle, UI percentage
+updates, unavailable-value clearing and multi-GPU identity matching.
+
+A read-only, network/filesystem-unrestricted CLI run on the actual RTX 3050 Laptop
+reported `isMock=false`, 49 degrees C and 5% GPU utilization from NVML. These are
+single live readings, not simulated or fixed display values. The ordinary sandbox
+could not communicate with the NVIDIA device; that sandbox failure was not
+reported as a real idle GPU or as a missing host driver. No GPU settings, kernel
+module or firmware were changed. Updated runnable GUI: linux/out/gui/e-helper.
+NVML API reference: https://docs.nvidia.com/deploy/nvml-api/latest/api/group__nvmlDeviceQueries.html
+
+## Setup consolidation
+
+Consolidated the observed helper-hash migration, theme changes and native GPU
+utilization work. Setup accepts the two exact historical helper versions at their
+single managed path and still rejects arbitrary administrator modifications.
+Removed the deprecated CLEAN directive from the maintained 1.0.1 DKMS config;
+older retained DKMS source trees are not silently edited. Installed module version
+is checked explicitly, not just vermagic.
+
+Added explicit `--reload-driver` opt-in. Default installation never unloads a live
+module; a matching active version is kept even when the flag is present. An older
+active module is clearly described as pending activation, rather than falsely
+claiming the newly installed version is loaded. Normal removal failure stops the
+reload without force flags. No setup option reboots the machine automatically.
+
+Publication now uses fresh out/build.* directories and an explicit staging source,
+so setup never deploys stale out/gui content or truncates that running development
+build while publishing. Build-only mode retains and prints the new output paths.
+
+26 isolated installation tests cover legacy upgrade protection, activation choices,
+argument validation, modern DKMS configuration and fresh-source staging. These
+activation tests source only the pure decision function; they do not run modprobe,
+sudo, package installation or hardware changes. Root execution of the newly added
+setup paths has not been claimed from these isolated tests.
+
+Final setup validation: the complete `bash linux/install.sh --build-only` path
+completed successfully with 108 .NET checks, 26 installer checks and 4 executable
+mock-WMI checks, module compilation and fresh GUI/CLI publication. The new staged
+payload passed the isolated deployment checker. A clean-source makepkg build of
+0.1.0-6 passed the same test suites and produced the package without installation.
+No actual privileged activation/removal was executed to test the new opt-in flag.
