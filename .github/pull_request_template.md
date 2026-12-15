@@ -97,9 +97,6 @@ Değişikliğe ait gerçek çıktılar. Çıktıyı kod bloğu içinde yapışt�
 (Linux) Okuma değerleri, `ls -l` ile izinler, `dmesg` satırları.
 -->
 
-#### ▸ Çalışırken kayıt
-<!-- Zaman damgalı kısa ekran kaydı ya da fotoğraf (ışık, güç planı, fan devri değişimi). Bağlantı ya da dosya ekleyin. -->
-
 #### ▸ Geri alma / kaldırma
 <!-- Kaldırmanın ya da eski hâle dönüşün çalıştığını gösteren çıktı. -->
 
