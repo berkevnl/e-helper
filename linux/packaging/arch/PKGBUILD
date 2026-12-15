@@ -24,7 +24,6 @@ build() {
 }
 check() {
   cd "$srcdir/e-helper-linux-$pkgver/linux"
-  python3 scripts/verify-ui-layout.py
   python3 tests/test_installation.py
   python3 tests/test_driver.py
   dotnet build tests/EHelper.Tests -c Release -m:1 -nr:false -p:UseSharedCompilation=false

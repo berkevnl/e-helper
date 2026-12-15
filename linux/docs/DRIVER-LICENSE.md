@@ -40,5 +40,4 @@ sessizce seçim yapmaz. Paket bu belgeyi ve özgün sürücü LICENSE dosyasın�
 
 Bu sorular geliştiricinin açık beyanı veya upstream düzeltmesiyle çözülmelidir.
 Burada bir açıklama alındığı, yeniden lisanslama yapıldığı veya dağıtımın hukuki
-olarak onaylandığı iddia edilmez. Geliştiriciye bu çalışma kapsamında mesaj
-veya issue gönderilmemiştir; yayın öncesi bu belirsizlik değerlendirilmelidir.
+olarak onaylandığı iddia edilmez. Özgün geliştiriciden açıklama istemek için [issue #20](https://github.com/thekayrasari/excalibur/issues/20) açılmıştır. Yanıt beklenmektedir; yayın öncesi bu belirsizlik değerlendirilmelidir.

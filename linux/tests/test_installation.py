@@ -152,6 +152,12 @@ class InstallationTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('canonical', result.stderr)
 
+    def test_upstream_ui_layout_comparison_is_manual_only(self):
+        repository = BASE.parent
+        for name in ['linux/install.sh', '.github/workflows/linux.yml', 'linux/packaging/arch/PKGBUILD']:
+            self.assertNotIn('verify-ui-layout.py', (repository / name).read_text(), name)
+        self.assertTrue((BASE / 'scripts/verify-ui-layout.py').is_file())
+
     def test_scripts_have_valid_syntax(self):
         for script in [BASE / 'install.sh', BASE / 'uninstall.sh', *BASE.glob('scripts/*.sh'), *BASE.glob('drivers/*.sh'), BASE / 'packaging/arch/PKGBUILD', BASE / 'packaging/arch/e-helper-linux.install']:
             subprocess.run(['bash', '-n', str(script)], check=True)

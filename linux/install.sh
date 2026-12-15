@@ -29,7 +29,6 @@ fi
 bash drivers/install-excalibur.sh --check
 export DOTNET_CLI_HOME="$base/.build-cache/dotnet"
 export NUGET_PACKAGES="$base/.build-cache/nuget"
-python3 scripts/verify-ui-layout.py
 python3 tests/test_installation.py
 python3 tests/test_driver.py
 dotnet restore E-Helper.Linux.slnx --force

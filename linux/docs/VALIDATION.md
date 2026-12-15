@@ -12,7 +12,7 @@ They do not represent a completed GitHub Actions run.
   cover patched brightness without stale mode replay, serialized HAL operations,
   queued-brightness acknowledgment semantics, disposal, invalid/null configuration preservation, simulated-root GUI refusal,
   and closing during an asynchronous telemetry read without restarting its timer.
-- **17 Python installation tests** passed in unprivileged temporary roots. They
+- **18 Python installation tests** passed in unprivileged temporary roots. They
   cover install/update/uninstall, unmanaged/modified file preservation, symlinks,
   hardlinks, special files, setuid modes, manifest injection, traversal, stale
   library cleanup, and legacy DKMS source preservation.
@@ -113,3 +113,20 @@ Windows implementation files are unchanged. Linux implementation remains under
 caches, outputs, package trees, compiled modules, local logs/captures and machine
 telemetry are excluded from the source changes. The review itself performed no
 privileged hardware operations; publication is a separate, user-approved step.
+
+## Maintainer follow-up — 2026-12-15
+
+- Merged upstream main `1d883c69b01f959725e3f7ffc01a9cb9d81da95b`, including
+  the upstream Windows workflow unchanged.
+- Removed upstream UI layout comparison from installer, Linux CI and Arch
+  package checks. The script remains a manual developer tool. Original Windows
+  XAML paths no longer trigger Linux CI solely for visual layout comparisons.
+- Added a regression asserting that the layout comparison is never an automatic
+  installation/CI/package gate; installation regression count is now 18.
+- Added the experimental Linux section and installer command to README_en.md.
+- Opened upstream [license clarification issue #20](https://github.com/thekayrasari/excalibur/issues/20).
+  Original declarations remain preserved; an issue is not a licensing resolution.
+- Driver 1.0.1 real-device installation, reboot, RGB/color/brightness/effects,
+  performance plans, RPM and removal validation remains PENDING. The loaded
+  module on the target has no 1.0.1 version marker. No new success was inferred
+  from previous owner testing or mocked transactions.

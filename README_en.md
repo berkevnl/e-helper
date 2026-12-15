@@ -27,6 +27,20 @@
 
 ---
 
+## Experimental Linux support
+
+An **experimental native Linux port** is available under `linux/`, using .NET and Avalonia. The development target is the Casper Excalibur G770 / CP231 on Arch-based Linux with Hyprland/Wayland; compatibility with other models is not guaranteed.
+
+From the repository root, run as your regular user:
+
+```bash
+bash linux/install.sh
+```
+
+The script builds the application and the separate Excalibur WMI kernel module, then installs DKMS support, scoped hardware permissions, the icon and desktop entry. It requests sudo only for system changes; the GUI never runs as root. Hardware access is granted in the existing session. Activating an updated kernel module may require a reboot. Linux does not yet provide every Windows feature.
+
+See the **[Linux installation and usage guide](linux/README.md)** for support, limitations, driver attribution and licensing notes. The general description and installation instructions below refer to the original Windows version.
+
 ## Overview
 
 **E-Helper** is a small, fast and privacy-respecting alternative to the vendor *Excalibur Control Center*. It talks directly to the laptop's Embedded Controller (EC) through ACPI WMI and reads NVIDIA GPU data through NVML.
