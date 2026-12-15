@@ -820,47 +820,133 @@ namespace EHelper
             var token = cts.Token;
             _animCts = cts;
 
-            _animTask = System.Threading.Tasks.Task.Run(async () =>
+            _animTask = System.Threading.Tasks.Task.Run(() => RunAnimationAsync(token), token);
+        }
+
+        // ---------------------------------------------------------------------------------------------------
+        // Spectrum / Rainbow animation
+        //
+        // Hardware facts (measured on a G770) that shape this loop:
+        //  * One LED write (WMI -> ACPI -> EC) takes ~55-80 ms whatever its content, so the EC accepts only
+        //    ~12 writes per second. Smoothness therefore comes from keeping the colour change per write small.
+        //  * The laptop keyboard is served by the same EC. Writing back-to-back starves it and typing lags,
+        //    so the loop rests after every write, and rests longer while the user is typing or using the mouse.
+        //  * Colours follow the wall clock, not a per-frame step, so the speed does not change when a write
+        //    happens to take longer.
+        // ---------------------------------------------------------------------------------------------------
+
+        private double _animHue; // kept across restarts: changing speed or brightness does not snap back to red
+
+        private const int AnimRestIdleMs = 15;
+        private const int AnimRestActiveMs = 150;
+        private const uint AnimActiveInputMs = 400;      // keyboard/mouse input this recent = user is active
+        private const double AnimMaxDtSeconds = 0.3;     // after a stall, do not jump a whole colour sector
+        private const double RainbowZoneSpacing = 50.0;  // hue difference between neighbouring zones
+        private const double RainbowMinLuma = 0.35;      // lift dark rainbow colours (blue, red, purple) to this
+
+        // Degrees of hue per second. Spectrum: one write per frame (~12 frames/s), so Fast moves ~4 degrees per
+        // write. Rainbow: three writes per frame (~4.5 frames/s), so its speeds are kept at ~10 degrees per frame.
+        private static double SpectrumDegreesPerSecond(int speed) => speed switch { 1 => 25.0, 2 => 45.0, _ => 10.0 };
+        private static double RainbowDegreesPerSecond(int speed) => speed switch { 1 => 30.0, 2 => 45.0, _ => 10.0 };
+
+        /// <summary>
+        /// Full-saturation hue; colours darker than <see cref="RainbowMinLuma"/> are mixed with white so the
+        /// blue part of the wave does not look like a zone switching off.
+        /// </summary>
+        private static (byte R, byte G, byte B) RainbowColor(double hue)
+        {
+            var (r, g, b) = ThemeHelper.HsvToRgb(((hue % 360.0) + 360.0) % 360.0, 1.0, 1.0);
+            double luma = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255.0;
+            if (luma >= RainbowMinLuma) return (r, g, b);
+
+            double w = (RainbowMinLuma - luma) / (1.0 - luma);
+            byte Lift(byte v) => (byte)Math.Round(v + w * (255 - v));
+            return (Lift(r), Lift(g), Lift(b));
+        }
+
+        private async System.Threading.Tasks.Task RunAnimationAsync(CancellationToken token)
+        {
+            var clock = Stopwatch.StartNew();
+            double lastSeconds = 0;
+            bool firstFrame = true;
+
+            // Advances the shared hue by the time since the previous call and returns it
+            double NextHue(double degreesPerSecond)
             {
-                double phase = 0;
-                while (!token.IsCancellationRequested && _state.LedBrightness > 0)
+                double now = clock.Elapsed.TotalSeconds;
+                double dt = Math.Min(now - lastSeconds, AnimMaxDtSeconds);
+                lastSeconds = now;
+                _animHue = (_animHue + degreesPerSecond * dt) % 360.0;
+                return _animHue;
+            }
+
+            System.Threading.Tasks.Task Rest() => System.Threading.Tasks.Task.Delay(
+                KeyboardIdleWatcherService.GetIdleTimeMs() < AnimActiveInputMs ? AnimRestActiveMs : AnimRestIdleMs, token);
+
+            void WriteZone(LedZone zone, byte brightness, (byte R, byte G, byte B) c)
+                => _bridge.SetLed(zone, LedMode.Static, brightness, c.R, c.G, c.B);
+
+            while (!token.IsCancellationRequested && _state.LedBrightness > 0)
+            {
+                try
                 {
-                    try
+                    byte brightness = _state.LedBrightness;
+
+                    if (_state.LedMode == LedMode.Cycle)
                     {
-                        if (_state.LedMode == LedMode.Cycle)
+                        var c = ThemeHelper.HsvToRgb(NextHue(SpectrumDegreesPerSecond(_state.CycleSpeed)), 1.0, 1.0);
+                        if (firstFrame)
                         {
-                            var c = ThemeHelper.HsvToRgb(phase, 1.0, 1.0);
-                            _bridge.SetKeyboardTripleZone(_state.LedBrightness, c, c, c);
-                        }
-                        else if (_state.LedMode == LedMode.Rainbow)
-                        {
-                            var left = ThemeHelper.HsvToRgb((phase + 100.0) % 360.0, 1.0, 1.0);
-                            var center = ThemeHelper.HsvToRgb((phase + 50.0) % 360.0, 1.0, 1.0);
-                            var right = ThemeHelper.HsvToRgb(phase, 1.0, 1.0);
-                            _bridge.SetKeyboardTripleZone(_state.LedBrightness, left, center, right);
+                            // Start all three zones from the same colour
+                            _bridge.SetKeyboardTripleZone(brightness, c, c, c);
+                            firstFrame = false;
                         }
                         else
                         {
-                            break;
+                            // One write for the whole keyboard: every zone changes at the same instant
+                            WriteZone(LedZone.AllKeyboard, brightness, c);
+                        }
+                        await Rest();
+                    }
+                    else if (_state.LedMode == LedMode.Rainbow)
+                    {
+                        // Wave from left to right: the left zone leads the hue. EC zone 5 is the physical left,
+                        // 4 the centre, 3 the right (same mapping as SetKeyboardTripleZone).
+                        double speed = RainbowDegreesPerSecond(_state.CycleSpeed);
+                        if (firstFrame)
+                        {
+                            double h = NextHue(speed);
+                            _bridge.SetKeyboardTripleZone(brightness,
+                                RainbowColor(h + 2 * RainbowZoneSpacing), RainbowColor(h + RainbowZoneSpacing), RainbowColor(h));
+                            firstFrame = false;
+                            await Rest();
+                            continue;
                         }
 
-                        double step = _state.CycleSpeed switch
-                        {
-                            1 => 6.0,
-                            2 => 16.0,
-                            _ => 2.0
-                        };
-                        phase = (phase + step) % 360.0;
-
-                        await System.Threading.Tasks.Task.Delay(14, token);
+                        // Each zone gets the colour of the moment it is written, so the three writes never lag
+                        // behind each other, with a rest after every write
+                        WriteZone(LedZone.KeyboardRight, brightness, RainbowColor(NextHue(speed) + 2 * RainbowZoneSpacing));
+                        await Rest();
+                        WriteZone(LedZone.KeyboardCenter, brightness, RainbowColor(NextHue(speed) + RainbowZoneSpacing));
+                        await Rest();
+                        WriteZone(LedZone.KeyboardLeft, brightness, RainbowColor(NextHue(speed)));
+                        await Rest();
                     }
-                    catch (OperationCanceledException)
+                    else
                     {
                         break;
                     }
-                    catch { }
                 }
-            }, token);
+                catch (OperationCanceledException)
+                {
+                    break;
+                }
+                catch
+                {
+                    try { await System.Threading.Tasks.Task.Delay(100, token); }
+                    catch (OperationCanceledException) { break; }
+                }
+            }
         }
 
         private void StopActiveAnimation()
@@ -874,8 +960,9 @@ namespace EHelper
             try
             {
                 cts.Cancel();
-                // Let an in-flight frame finish so it cannot overwrite the next static color / lights-off command
-                task?.Wait(250);
+                // Let an in-flight write finish so it cannot overwrite the next static color / lights-off command.
+                // A single write can take up to ~170 ms.
+                task?.Wait(600);
             }
             catch { }
             finally
