@@ -2,6 +2,7 @@
 Bu şablonu eksiksiz doldurun. Uygulanmayan maddeyi silmeyin, "Uygulanamaz" yazın.
 Ayrıntılar: CONTRIBUTING.md. AI aracı kullandıysanız AGENTS.md'yi okuttuğunuzdan emin olun.
 Yalnızca belge PR'larında Özet, Alan, Değişiklikler ve Belgeler bölümlerini doldurmanız yeterli; diğerlerine "Uygulanamaz" yazın.
+(Windows) ve (Linux) etiketli maddeleri yalnızca değişikliğinizin dokunduğu platform için doldurun; diğer platforma "Uygulanamaz" yazın.
 -->
 
 ## Özet
@@ -34,10 +35,10 @@ Yalnızca belge PR'larında Özet, Alan, Değişiklikler ve Belgeler bölümleri
 
 ## Gizlilik ve bağımlılık
 
-- [ ] Telemetri, ağ çağrısı ya da otomatik veri gönderimi eklemedim.
-- [ ] Yeni NuGet paketi eklemedim. (Eklediysem: gerekçe, boyut, lisans, ağ erişimi, güvenlik denetimi sonucu aşağıda.)
-- [ ] Derleme sırasında veri gönderen bağımlılıklar için opt-out ayarlı (örn. `AVALONIA_TELEMETRY_OPTOUT=1`).
-- [ ] `NuGetAudit` kapalı değil, uyarı bastırılmadı.
+- [ ] Telemetri, ağ çağrısı ya da otomatik veri gönderimi eklemedim. Mevcut ağ davranışını (örn. güncelleyici) değiştirmedim.
+- [ ] Yeni bağımlılık (NuGet paketi vb.) eklemedim. (Eklediysem: gerekçe, boyut, lisans, ağ erişimi, güvenlik denetimi sonucu aşağıda.)
+- [ ] Bağımlılıkların derleme sırasında veri göndermediğini kontrol ettim; gönderenler için opt-out ayarlı. (Linux/Avalonia: `AVALONIA_TELEMETRY_OPTOUT=1`)
+- [ ] (Linux) `NuGetAudit` kapalı değil, uyarı bastırılmadı.
 
 <!-- Bağımlılık detayı: -->
 
@@ -47,10 +48,12 @@ Yalnızca belge PR'larında Özet, Alan, Değişiklikler ve Belgeler bölümleri
 
 - [ ] Yeni WMI/EC komutu, değer aralığı ya da ham erişim eklemedim.
 - [ ] Yazılan değerler sınırlandırılıp doğrulanıyor; mümkünse yazma sonrası geri okunuyor.
-- [ ] Root ile çalışan kod, udev, DKMS ya da izin kapsamı değişmedi. (Değiştiyse: hangi dosya, hangi kullanıcı, nasıl geri alınıyor — aşağıda.)
-- [ ] Root'un çalıştırdığı/derlediği dosyalar doğrulanmış kopyadan kuruluyor.
+- [ ] Yükseltilmiş yetkiyle çalışan kodun kapsamı değişmedi. (Değiştiyse: hangi dosya, hangi kullanıcı, nasıl geri alınıyor — aşağıda.)
+  - (Windows) yönetici yetkisi / UAC, `app.manifest`, Task Scheduler görevi, kayıt defteri
+  - (Linux) root betikleri, udev kuralı, DKMS, sysfs izinleri
+- [ ] (Linux) Root'un çalıştırdığı/derlediği dosyalar doğrulanmış kopyadan kuruluyor.
 
-<!-- İzin / root etkisi: -->
+<!-- Yetki / izin etkisi: -->
 
 ---
 
@@ -58,8 +61,8 @@ Yalnızca belge PR'larında Özet, Alan, Değişiklikler ve Belgeler bölümleri
 
 <!-- Çalıştırdıklarınızı ve sonuçlarını olduğu gibi yazın. -->
 
-- [ ] Windows: `dotnet build E-Helper.slnx -c Release` geçti
-- [ ] Linux: derleme, `tests/EHelper.Tests`, `test_installation.py`, `test_driver.py` geçti
+- [ ] (Windows) `dotnet build E-Helper.slnx -c Release` geçti
+- [ ] (Linux) derleme, `tests/EHelper.Tests`, `test_installation.py`, `test_driver.py` geçti
 - [ ] Simülasyonla (`MockHardwareProvider` / `--mock`) denendi
 - [ ] CI yeşil (workflow değiştiyse tam farkı okundu)
 
@@ -81,10 +84,18 @@ Kullanıcı adı, seri no, MAC adresi gibi bilgileri gizleyin.
 <!-- Üretici, model, BIOS sürümü, işletim sistemi/kernel. Örn. `cat /sys/class/dmi/id/{sys_vendor,product_name,bios_version}` ve `uname -r` çıktısı. -->
 
 #### ▸ Çalıştırılan sürüm
-<!-- Hangi commit/derleme test edildi? Linux'ta modül sürümü ve `sha256sum "$(modinfo -n excalibur)"` çıktısı. -->
+<!--
+Hangi commit/derleme test edildi?
+(Windows) E-Helper sürümü ve derlenen exe'nin `sha256` değeri (`Get-FileHash`).
+(Linux) Modül sürümü ve `sha256sum "$(modinfo -n excalibur)"` çıktısı.
+-->
 
 #### ▸ Komut çıktıları
-<!-- Değişikliğe ait gerçek çıktılar: okuma değerleri, `ls -l` ile izinler, `dmesg` satırları. Çıktıyı kod bloğu içinde yapıştırın, özetlemeyin. -->
+<!--
+Değişikliğe ait gerçek çıktılar. Çıktıyı kod bloğu içinde yapıştırın, özetlemeyin.
+(Windows) Uygulamanın günlük (log) çıktısı, okunan EC/WMI değerleri, arayüz görüntüsü.
+(Linux) Okuma değerleri, `ls -l` ile izinler, `dmesg` satırları.
+-->
 
 #### ▸ Çalışırken kayıt
 <!-- Zaman damgalı kısa ekran kaydı ya da fotoğraf (ışık, güç planı, fan devri değişimi). Bağlantı ya da dosya ekleyin. -->
@@ -96,7 +107,7 @@ Kullanıcı adı, seri no, MAC adresi gibi bilgileri gizleyin.
 <!-- Siz mi, başka biri mi? Başkasıysa o kişi bu PR'a kısa bir yorum yazarak doğrulayacak. -->
 
 #### ▸ Yapılmayan testler
-<!-- Cihaz üzerinde yapılmayan her şeyi yazın: soğuk açılış, farklı model, farklı dağıtım vb. -->
+<!-- Cihaz üzerinde yapılmayan her şeyi yazın: soğuk açılış, farklı model, farklı Windows sürümü ya da Linux dağıtımı vb. -->
 
 ---
 
