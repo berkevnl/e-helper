@@ -43,6 +43,8 @@ See the **[Linux installation and usage guide](linux/README.md)** for support, l
 
 Linux installation/removal preflight rejects symlink and hardlink targets and preserves modified files.
 
+Where supported, GPU usage is the mean of NVIDIA samples between refreshes, retaining short bursts and displaying values below 1%.
+
 ## Overview
 
 **E-Helper** is a small, fast and privacy-respecting alternative to the vendor *Excalibur Control Center*. It talks directly to the laptop's Embedded Controller (EC) through ACPI WMI and reads NVIDIA GPU data through NVML.

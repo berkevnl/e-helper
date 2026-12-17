@@ -144,7 +144,7 @@ public sealed partial class MainWindow : Window
             ?? s.Sensors.FirstOrDefault(v => v.Unit == "°C" && v.Name.Contains("CPU package", StringComparison.OrdinalIgnoreCase));
         var gpuIdentity = s.Sensors.FirstOrDefault(v => v.Source.StartsWith("NVML", StringComparison.Ordinal))?.Name;
         var gpu = s.Sensors.FirstOrDefault(v => v.Name == gpuIdentity && v.Unit == "°C" && v.Source.StartsWith("NVML", StringComparison.Ordinal));
-        var gpuUsage = s.Sensors.FirstOrDefault(v => v.Name == gpuIdentity && v.Unit == "%" && v.Value is >= 0 and <= 100 && v.Source.StartsWith("NVML nvmlDeviceGetUtilizationRates / GPU ", StringComparison.Ordinal));
+        var gpuUsage = s.Sensors.FirstOrDefault(v => v.Name == gpuIdentity && v.Unit == "%" && v.Value is >= 0 and <= 100 && (v.Source.StartsWith("NVML nvmlDeviceGetUtilizationRates / GPU ", StringComparison.Ordinal) || v.Source.StartsWith("NVML nvmlDeviceGetSamples / GPU ", StringComparison.Ordinal)));
         var cpuFan = s.Sensors.FirstOrDefault(v => v.Unit == "RPM" && v.Name.Contains("cpu", StringComparison.OrdinalIgnoreCase));
         var gpuFan = s.Sensors.FirstOrDefault(v => v.Unit == "RPM" && v.Name.Contains("gpu", StringComparison.OrdinalIgnoreCase));
         TxtCpuTemp.Text = cpu?.Value.ToString("0") ?? "—"; TxtGpuTemp.Text = gpu?.Value.ToString("0") ?? "—";
@@ -155,8 +155,13 @@ public sealed partial class MainWindow : Window
         ToolTip.SetTip(TxtCpuRpm, cpuFan?.Source ?? T("Fan sensörü kullanılamıyor", "Fan sensor unavailable"));
         ToolTip.SetTip(TxtGpuRpm, gpuFan?.Source ?? T("Fan sensörü kullanılamıyor", "Fan sensor unavailable"));
         TxtCpuUsagePercent.Text = r.CpuUsage is { } usage ? $"{usage:0}%" : "—%";
-        TxtGpuUsagePercent.Text = gpuUsage is null ? "—%" : $"{gpuUsage.Value:0}%";
-        ToolTip.SetTip(TxtGpuUsagePercent, gpuUsage?.Source ?? T("GPU kullanım sensörü kullanılamıyor", "GPU utilization unavailable"));
+        TxtGpuUsagePercent.Text = gpuUsage is null ? "—%"
+            : gpuUsage.Value is > 0 and < 0.1 ? "<0.1%"
+            : gpuUsage.Value is > 0 and < 1 ? $"{gpuUsage.Value:0.0}%" : $"{gpuUsage.Value:0}%";
+        ToolTip.SetTip(TxtGpuUsagePercent, gpuUsage is null ? T("GPU kullanım sensörü kullanılamıyor", "GPU utilization unavailable")
+            : gpuUsage.Source.Contains("nvmlDeviceGetSamples", StringComparison.Ordinal)
+                ? T("Son yenilemeden bu yana NVIDIA örneklerinin ortalaması", "Mean of NVIDIA samples since the previous refresh") + "\n" + gpuUsage.Source
+                : gpuUsage.Source);
         TxtCpuModel.Text = ShortCpu(r.CpuName); TxtGpuModel.Text = ShortGpu(r.GpuName);
         ToolTip.SetTip(TxtCpuModel, r.CpuName ?? T("Model bilinmiyor", "Model unknown"));
         ToolTip.SetTip(TxtGpuModel, r.GpuName ?? T("Model bilinmiyor", "Model unknown"));

@@ -166,6 +166,23 @@ using (var nvml = new Nvml(nvmlApi))
     nvmlApi.CountStatus = 9;
     Check(nvml.ReadSensors().Count == 0, "Lost GPU enumeration clears both previous readings");
 }
+Check(System.Runtime.InteropServices.Marshal.SizeOf<NvmlSample>() == 16, "NVML sample ABI includes uint64 timestamp and 8-byte union");
+var sampleTime = (ulong)DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() * 1000;
+NvmlSample Sample(ulong stamp, uint value) => new() { Timestamp = stamp, Value = new() { UnsignedInt = value } };
+var sampleApi = new FakeNvmlApi { Gpu = 0, SampleValues = [Sample(sampleTime - 1_000_000, 0), Sample(sampleTime - 800_000, 6), Sample(sampleTime - 600_000, 0)] };
+using (var reader = new Nvml(sampleApi, new FixedTimeProvider(DateTimeOffset.FromUnixTimeMilliseconds((long)(sampleTime / 1000)))))
+{
+    var usage = reader.ReadSensors().Single(v => v.Unit == "%");
+    Check(usage.Value == 2 && usage.Source.Contains("nvmlDeviceGetSamples"), "Buffered NVIDIA samples retain bursts missed by instantaneous zero");
+    Check(reader.ReadSensors().Single(v => v.Unit == "%").Value == 0, "Consumed buffered samples never replay stale nonzero GPU load");
+    Check(sampleApi.LastSince == sampleTime - 600_000, "GPU sample cursor advances to newest consumed timestamp");
+    sampleApi.SampleValues = [Sample(sampleTime - 100_000, 101), Sample(sampleTime + 60_000_000, 90)];
+    Check(reader.ReadSensors().Single(v => v.Unit == "%").Source.Contains("nvmlDeviceGetUtilizationRates"), "Invalid or future samples use a valid instantaneous fallback");
+    sampleApi.SampleValues = []; sampleApi.UtilizationStatus = 3;
+    Check(!reader.ReadSensors().Any(v => v.Unit == "%"), "Missing history and failed instant fallback clear previous GPU utilization");
+}
+using (var reader = new Nvml(new FakeNvmlApi { MissingSamples = true }))
+    Check(reader.ReadSensors().Single(v => v.Unit == "%").Value == 73, "Missing sample entry point preserves native instantaneous utilization");
 Check(nvmlApi.InitCalls == 1 && nvmlApi.ShutdownCalls == 1, "NVML initializes once and releases its reference");
 var missingUtilApi = new FakeNvmlApi { MissingUtilization = true };
 using (var nvml = new Nvml(missingUtilApi))
@@ -289,6 +306,12 @@ using (var gpuBackend = new GpuSnapshotBackend())
     }
     gpuBackend.Value = 0; RefreshGpu();
     Check(gpuWindow.FindControl<TextBlock>("TxtGpuUsagePercent")!.Text == "0%", "UI displays true zero GPU utilization");
+    gpuBackend.Buffered = true; gpuBackend.Value = 0.3; RefreshGpu();
+    Check(gpuWindow.FindControl<TextBlock>("TxtGpuUsagePercent")!.Text!.Contains("3%"), "Buffered sub-percent GPU activity is not rounded to zero");
+    gpuBackend.Value = 0.01; RefreshGpu();
+    Check(gpuWindow.FindControl<TextBlock>("TxtGpuUsagePercent")!.Text == "<0.1%", "Tiny positive GPU sample averages remain visibly nonzero");
+    gpuBackend.Value = 0; RefreshGpu();
+    Check(gpuWindow.FindControl<TextBlock>("TxtGpuUsagePercent")!.Text == "0%", "Buffered genuine idle remains zero");
     gpuBackend.Value = null; RefreshGpu();
     Check(gpuWindow.FindControl<TextBlock>("TxtGpuUsagePercent")!.Text == "—%", "Unavailable GPU usage clears previous percentage in the UI");
     gpuBackend.Value = 55; gpuBackend.OtherGpu = true; RefreshGpu();
@@ -420,7 +443,15 @@ sealed class FakeNvmlApi : INvmlApi
 {
     public int InitStatus, CountStatus, TemperatureStatus, UtilizationStatus, InitCalls, ShutdownCalls;
     public uint Gpu = 73;
-    public bool MissingUtilization, MissingTemperature;
+    public bool MissingUtilization, MissingTemperature, MissingSamples;
+    public NvmlSample[]? SampleValues;
+    public ulong LastSince;
+    public int Samples(IntPtr handle, ulong since, out NvmlSample[] samples)
+    {
+        if (MissingSamples) throw new EntryPointNotFoundException();
+        LastSince = since; samples = SampleValues ?? [];
+        return SampleValues is null ? 3 : 0;
+    }
     public int Initialize() { InitCalls++; return InitStatus; }
     public int DeviceCount(out uint count) { count = 1; return CountStatus; }
     public int DeviceHandle(uint index, out IntPtr handle) { handle = new IntPtr(1); return 0; }
@@ -433,14 +464,14 @@ sealed class FakeNvmlApi : INvmlApi
 sealed class GpuSnapshotBackend : IHardwareBackend
 {
     public double? Value = 73;
-    public bool OtherGpu;
+    public bool OtherGpu, Buffered;
     public HardwareSnapshot Read()
     {
         var measurements = new List<Measurement> { new("NVIDIA GPU 0", 45, "°C", "NVML nvmlDeviceGetTemperature / GPU 0") };
         if (Value is { } utilization)
         {
             var index = OtherGpu ? "1" : "0";
-            measurements.Add(new("NVIDIA GPU " + index, utilization, "%", "NVML nvmlDeviceGetUtilizationRates / GPU " + index));
+            measurements.Add(new("NVIDIA GPU " + index, utilization, "%", (Buffered ? "NVML nvmlDeviceGetSamples / GPU " : "NVML nvmlDeviceGetUtilizationRates / GPU ") + index));
         }
         return new MockHardwareBackend().Read() with { Sensors = measurements };
     }
@@ -450,3 +481,6 @@ sealed class GpuSnapshotBackend : IHardwareBackend
     public OperationResult SetChargeEnd(string battery, int percent) => new(false, "MOCK");
     public void Dispose() { }
 }
+
+sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
+{ public override DateTimeOffset GetUtcNow() => now; }

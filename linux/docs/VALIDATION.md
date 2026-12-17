@@ -10,7 +10,7 @@ i5-12450H, RTX 3050 Laptop ve Arch tabanlı Linux / Hyprland'dir.
 | Kontrol | Sonuç | Kanıt / sınır |
 | --- | --- | --- |
 | .NET Release derlemesi | Geçti | .NET 10 / Avalonia 12.2.1; 0 uyarı, 0 hata. |
-| .NET testleri | Geçti | 108 kontrol: HAL, mock donanım, UI, tema, NVML, hata ve kaynak kapatma durumları. |
+| .NET testleri | Geçti | 121 kontrol: HAL, mock donanım, UI, tema, NVML, hata ve kaynak kapatma durumları. |
 | Kurulum testleri | Geçti | 37 izole test: dosya koruma, snapshot hash/FD kopyası, symlink/hardlink, kaynak değişimi, izinler, telemetri/lock yapılandırması ve Git arşivi. |
 | Kernel transaction testleri | Geçti | Gerçek fonksiyon gövdeleri pthread/mock WMI ile derlendi; 4 eşzamanlılık/hata kontrolü. Donanım testi değildir. |
 | Kernel modülü | Geçti | 1.0.1, mevcut kernel başlıklarıyla W=1 derlemesi; yalnızca üç tam DMI girdisi. Sürüm numarası değiştirilmedi. |
@@ -94,3 +94,24 @@ Ayrıca gerçek 74 dosyalık publish payload'ı ile root olmayan geçici DESTDIR
 snapshot doğrulama, kurulum, üzerine güncelleme, sürücüyü koruyarak kaldırma,
 yeniden kurulum ve tüm yönetilen dosyaları kaldırma geçti. DKMS ya da gerçek
 sysfs izinleri değiştirilmedi. Tam --build-only ve temiz makepkg derlemesi geçti.
+
+## 17 Aralık GPU kullanım düzeltmesi
+
+Gerçek karşılaştırmada eski üç saniyelik anlık .NET okumaları dört kez %0
+verirken aradaki nvidia-smi okumalarında %4–6 görüldü. RTX 3050'de belgelenmiş
+salt okunur nvmlDeviceGetSamples arayüzü destekleniyor. Yeni backend aynı
+sorgulama aralığında sürücü tamponundaki yeni GPU örneklerinin ortalamasını
+alır; ayrı thread, servis veya daha sık sysfs taraması eklenmedi.
+
+Gerçek .NET watch çıktısında sırasıyla %1,6, %2,1875, %2,3125 ve %1,8667
+örnek ortalamaları okundu. Bunlar nvidia-smi'nin anlık yüzdesiyle aynı ölçüm
+aralığı değildir. Tooltip bu farkı belirtir. %1 altındaki pozitif kullanım
+sıfıra yuvarlanmaz. Tampon yoksa gerçek anlık API'ye dönülür; bütün okumalar
+başarısızsa eski değer veya uydurma sıfır kullanılmaz.
+
+.NET derlemesi 0 uyarı/0 hata ve 121 kontrol geçti. Yeni regresyonlar kısa
+hareket, tüketilmiş örneği tekrar göstermeme, ABI boyutu, eksik API,
+geçersiz/gelecek zamanlı örnekler, başarısız fallback ve küçük pozitif değerleri
+kapsıyor. 37 kurulum ve 4 transaction testi de geçti. Bu GPU değişikliğiyle
+Arch paketi yeniden derlenmedi; önceki temiz paket koşusu kurulum düzeltmesini
+kapsıyordu. Sistem kurulumuna/root dosyalarına yazılmadı.

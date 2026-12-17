@@ -43,6 +43,8 @@ Desteklenen özellikler, sınırlamalar, sürücünün kaynağı ve lisans bilgi
 
 Linux kurulum/kaldırma ön kontrolleri, hedef dosyalardaki symlink ve hardlink bağlantılarını reddeder; değiştirilmiş dosyaları korur.
 
+GPU kullanımı, destekleniyorsa yenilemeler arasındaki NVIDIA örneklerinin ortalamasıdır; kısa hareketler ve %1 altındaki değerler kaybolmaz.
+
 ## Genel Bakış
 
 **E-Helper**, üreticinin *Excalibur Control Center* yazılımına hafif bir alternatiftir. Laptopun gömülü denetleyicisiyle (EC) ACPI WMI üzerinden, NVIDIA ekran kartıyla ise NVML üzerinden haberleşir.

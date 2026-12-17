@@ -5,6 +5,11 @@ namespace EHelper.Linux;
 // NVML nvmlUtilization_t: two unsigned 32-bit percentages, not VRAM allocation.
 [StructLayout(LayoutKind.Sequential)]
 internal struct NvmlUtilization { public uint Gpu; public uint Memory; }
+// nvmlValue_t is an 8-byte union; utilization samples use unsigned int.
+[StructLayout(LayoutKind.Explicit, Size = 8)]
+internal struct NvmlSampleValue { [FieldOffset(0)] public uint UnsignedInt; }
+[StructLayout(LayoutKind.Sequential)]
+internal struct NvmlSample { public ulong Timestamp; public NvmlSampleValue Value; }
 internal interface INvmlApi
 {
     int Initialize();
@@ -12,6 +17,7 @@ internal interface INvmlApi
     int DeviceHandle(uint index, out IntPtr handle);
     int Temperature(IntPtr handle, out uint temperature);
     int Utilization(IntPtr handle, out NvmlUtilization utilization);
+    int Samples(IntPtr handle, ulong since, out NvmlSample[] samples);
     int Shutdown();
 }
 internal sealed class NativeNvmlApi : INvmlApi
@@ -22,6 +28,24 @@ internal sealed class NativeNvmlApi : INvmlApi
     [DllImport("libnvidia-ml.so.1", EntryPoint = "nvmlDeviceGetTemperature")] private static extern int GetTemperature(IntPtr handle, uint sensor, out uint value);
     [DllImport("libnvidia-ml.so.1", EntryPoint = "nvmlDeviceGetUtilizationRates")] private static extern int GetUtilization(IntPtr handle, out NvmlUtilization value);
     [DllImport("libnvidia-ml.so.1", EntryPoint = "nvmlShutdown")] private static extern int Stop();
+    [DllImport("libnvidia-ml.so.1", EntryPoint = "nvmlDeviceGetSamples")]
+    private static extern int GetSamples(IntPtr handle, uint type, ulong since, out uint valueType,
+        ref uint count, [Out] NvmlSample[]? samples);
+    public int Samples(IntPtr handle, ulong since, out NvmlSample[] samples)
+    {
+        samples = [];
+        uint count = 0;
+        var status = GetSamples(handle, 1, since, out var type, ref count, null);
+        // Bound native allocations; a size race is handled by instant fallback.
+        if (status != 0) return status;
+        if (count == 0 || count > 4096 || type != 1) return 2;
+        var buffer = new NvmlSample[count];
+        status = GetSamples(handle, 1, since, out type, ref count, buffer);
+        if (status != 0) return status;
+        if (type != 1 || count > buffer.Length) return 2;
+        samples = buffer[..(int)count];
+        return 0;
+    }
     public int Initialize() => Init();
     public int DeviceCount(out uint count) => Count(out count);
     public int DeviceHandle(uint index, out IntPtr handle) => Handle(index, out handle);
@@ -31,10 +55,30 @@ internal sealed class NativeNvmlApi : INvmlApi
 }
 
 // NVIDIA's installed native library only. No inferred utilization or fan RPM.
-internal sealed class Nvml(INvmlApi? api = null) : IDisposable
+internal sealed class Nvml(INvmlApi? api = null, TimeProvider? time = null) : IDisposable
 {
     private readonly INvmlApi api = api ?? new NativeNvmlApi();
-    private bool initialized, missing, disposed, temperatureMissing, utilizationMissing;
+    private readonly TimeProvider clock = time ?? TimeProvider.System;
+    private readonly Dictionary<uint, ulong> lastSample = [];
+    private bool initialized, missing, disposed, temperatureMissing, utilizationMissing, samplesMissing;
+    private double? SampleUsage(uint index, IntPtr handle)
+    {
+        if (samplesMissing) return null;
+        var now = (ulong)Math.Max(0, clock.GetUtcNow().ToUnixTimeMilliseconds()) * 1000;
+        var since = lastSample.GetValueOrDefault(index, now > 3_000_000 ? now - 3_000_000 : 0);
+        // Do not replay arbitrarily old readings after a suspended desktop.
+        since = Math.Max(since, now > 60_000_000 ? now - 60_000_000 : 0);
+        try
+        {
+            if (api.Samples(handle, since, out var samples) != 0) return null;
+            var fresh = samples.Where(s => s.Timestamp > since && s.Timestamp <= now && s.Value.UnsignedInt <= 100)
+                .DistinctBy(s => s.Timestamp).ToArray();
+            if (fresh.Length == 0) return null;
+            lastSample[index] = fresh.Max(s => s.Timestamp);
+            return fresh.Average(s => (double)s.Value.UnsignedInt);
+        }
+        catch (EntryPointNotFoundException) { samplesMissing = true; return null; }
+    }
     public string? LastError { get; private set; }
     public IReadOnlyList<Measurement> ReadSensors()
     {
@@ -66,7 +110,12 @@ internal sealed class Nvml(INvmlApi? api = null) : IDisposable
                     }
                     catch (EntryPointNotFoundException) { temperatureMissing = true; }
                 }
-                if (!utilizationMissing)
+                // The driver's buffered samples cover short bursts between UI ticks,
+                // without an extra polling thread or waking the GPU more often.
+                var average = SampleUsage(i, handle);
+                if (average is { } usage)
+                    result.Add(new("NVIDIA GPU " + i, usage, "%", "NVML nvmlDeviceGetSamples / GPU " + i + " (sample mean since previous refresh)"));
+                else if (!utilizationMissing)
                 {
                     try
                     {

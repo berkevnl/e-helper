@@ -153,3 +153,11 @@ Yerel Arch arşivini gerçek Git checkout'unda `bash linux/packaging/arch/source
 [Güncel tek doğrulama tablosu](docs/VALIDATION.md) ve [gerçek cihaz kanıtı komutları](docs/EVIDENCE.md) mevcut testlerle eksik fiziksel kayıtları ayrı gösterir. Soğuk açılış yapılmadıysa yapılmadı olarak kalır.
 
 Kurulum ve kaldırma, hedef dosyalardaki hardlink bağlantılarını da reddeder; bu durumda dosyalar korunur ve işlem açıklayıcı hatayla durur.
+
+GPU kullanımının sürekli %0 görünmesi: yalnızca her üç saniyedeki anlık NVML
+okuması kısa GPU hareketlerini kaçırabiliyordu. Desteklenen NVIDIA sürücülerinde
+`nvmlDeviceGetSamples` tamponundaki yeni örneklerin ortalaması gösterilir.
+Ek servis/thread veya daha sık donanım taraması eklenmez. Tooltip ölçümün
+ortalama olduğunu belirtir; %1 altı hareket sıfıra yuvarlanmaz. Tampon API'si
+kullanılamazsa `nvmlDeviceGetUtilizationRates` anlık okumasına dönülür. İki okuma
+da başarısızsa çizgi gösterilir, eski değer veya tahmini yüzde kullanılmaz.
