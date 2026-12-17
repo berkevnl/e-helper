@@ -299,14 +299,26 @@ namespace EHelper.Hardware.Casper
         public void ResetFansToAuto()
         {
             if (_ecFan is null) return;
-            try
+            ResetFanToAuto(_ecFan, EcFanDriver.CpuFanTarget);
+            ResetFanToAuto(_ecFan, EcFanDriver.GpuFanTarget);
+        }
+
+        // EC meşgulken yazma atlanabilir; bu yazma kaçarsa fan son manuel değerde kalır, o yüzden tekrar denenir.
+        private static void ResetFanToAuto(EcFanDriver ec, byte register)
+        {
+            const int Attempts = 3;
+            for (int attempt = 1; attempt <= Attempts; attempt++)
             {
-                _ecFan.WriteFanTarget(EcFanDriver.CpuFanTarget, EcFanDriver.AutoValue);
-                _ecFan.WriteFanTarget(EcFanDriver.GpuFanTarget, EcFanDriver.AutoValue);
-            }
-            catch (Exception ex) when (ex is InvalidOperationException or TimeoutException)
-            {
-                FanLog.Write($"EC fan reset failed: {ex.Message}");
+                try
+                {
+                    ec.WriteFanTarget(register, EcFanDriver.AutoValue);
+                    return;
+                }
+                catch (Exception ex) when (ex is InvalidOperationException or TimeoutException)
+                {
+                    FanLog.Write($"EC fan reset 0x{register:X2} failed (attempt {attempt}/{Attempts}): {ex.Message}");
+                    System.Threading.Thread.Sleep(100);
+                }
             }
         }
 

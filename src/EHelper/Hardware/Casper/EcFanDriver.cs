@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -37,6 +38,10 @@ namespace EHelper.Hardware.Casper
 
         private static readonly TimeSpan StatusTimeout = TimeSpan.FromMilliseconds(100);
         private static readonly TimeSpan MutexWait = TimeSpan.FromSeconds(2);
+        // İşleme başlamadan önce EC bu kadar süre kesintisiz boş görünmeli (Windows'un işleminin ortasına girmemek için).
+        private static readonly TimeSpan IdleQuiet = TimeSpan.FromMilliseconds(3);
+        // EC bu sürede boşalmazsa işlem yapılmaz. Bu sürenin tamamında okunmayan bir bayt sahipsiz sayılır.
+        private static readonly TimeSpan IdleTimeout = TimeSpan.FromSeconds(1);
 
         // PawnIOLib.dll dışa aktarımları
         [DllImport(PawnIoLibPath)] private static extern int pawnio_open(out IntPtr handle);
@@ -103,12 +108,19 @@ namespace EHelper.Hardware.Casper
             lock (_gate)
             {
                 using var ecLock = AcquireEcMutex();
-                DrainStaleOutput();
-                WaitStatus(StatusIbf, expectSet: false);
+                WaitForEcIdle();
                 WritePort(CommandPort, CmdRead);
                 WaitStatus(StatusIbf, expectSet: false);
                 WritePort(DataPort, address);
-                WaitStatus(StatusObf, expectSet: true);
+                try
+                {
+                    WaitStatus(StatusObf, expectSet: true);
+                }
+                catch (TimeoutException)
+                {
+                    DiscardLateReply();
+                    throw;
+                }
                 return ReadPort(DataPort);
             }
         }
@@ -126,8 +138,7 @@ namespace EHelper.Hardware.Casper
             lock (_gate)
             {
                 using var ecLock = AcquireEcMutex();
-                DrainStaleOutput();
-                WaitStatus(StatusIbf, expectSet: false);
+                WaitForEcIdle();
                 WritePort(CommandPort, CmdWrite);
                 WaitStatus(StatusIbf, expectSet: false);
                 WritePort(DataPort, register);
@@ -183,11 +194,56 @@ namespace EHelper.Hardware.Casper
             }
         }
 
-        /// <summary>Çıkış tamponunda kalmış, kimsenin istemediği bir bayt varsa okuyup atar.</summary>
-        private void DrainStaleOutput()
+        /// <summary>
+        /// EC boşalana kadar bekler. Çıkış tamponundaki bayt büyük olasılıkla Windows'un beklediği bir cevaptır
+        /// (Windows'un EC sürücüsü "Access_EC" mutex'ini almaz), bu yüzden okunmaz; sahibinin alması beklenir.
+        /// Yalnızca süre boyunca hiç kimse almadıysa sahipsiz sayılıp atılır ve bu deneme yine iptal edilir.
+        /// </summary>
+        private void WaitForEcIdle()
         {
-            for (int i = 0; i < 4 && (ReadPort(CommandPort) & StatusObf) != 0; i++)
-                ReadPort(DataPort);
+            var clock = Stopwatch.StartNew();
+            TimeSpan? idleSince = null;
+            bool outputFullThroughout = true;
+            while (true)
+            {
+                TimeSpan now = clock.Elapsed;
+                byte status = ReadPort(CommandPort);
+                if ((status & StatusObf) == 0) outputFullThroughout = false;
+
+                if ((status & (StatusObf | StatusIbf)) == 0)
+                {
+                    idleSince ??= now;
+                    if (now - idleSince.Value >= IdleQuiet) return;
+                }
+                else
+                {
+                    idleSince = null;
+                    if (now >= IdleTimeout)
+                    {
+                        if (outputFullThroughout) ReadPort(DataPort);
+                        throw new TimeoutException($"EC meşgul (durum 0x{status:X2}), işlem atlandı.");
+                    }
+                }
+
+                if (now >= IdleTimeout + StatusTimeout)
+                    throw new TimeoutException("EC yeterince uzun süre boş kalmadı, işlem atlandı.");
+                Thread.SpinWait(200);
+            }
+        }
+
+        /// <summary>Kendi okuma isteğimizin cevabı geç gelirse alır; yoksa bayt tamponda kalıp sonraki işlemleri bekletir.</summary>
+        private void DiscardLateReply()
+        {
+            var clock = Stopwatch.StartNew();
+            while (clock.Elapsed < IdleTimeout)
+            {
+                if ((ReadPort(CommandPort) & StatusObf) != 0)
+                {
+                    ReadPort(DataPort);
+                    return;
+                }
+                Thread.Sleep(1);
+            }
         }
 
         private void WaitStatus(byte flag, bool expectSet)
