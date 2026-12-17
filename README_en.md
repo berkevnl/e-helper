@@ -41,6 +41,8 @@ The script builds the application and the separate Excalibur WMI kernel module, 
 
 See the **[Linux installation and usage guide](linux/README.md)** for support, limitations, driver attribution and licensing notes. The general description and installation instructions below refer to the original Windows version.
 
+Linux installation/removal preflight rejects symlink and hardlink targets and preserves modified files.
+
 ## Overview
 
 **E-Helper** is a small, fast and privacy-respecting alternative to the vendor *Excalibur Control Center*. It talks directly to the laptop's Embedded Controller (EC) through ACPI WMI and reads NVIDIA GPU data through NVML.

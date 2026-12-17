@@ -50,6 +50,30 @@ class InstallationTests(unittest.TestCase):
         self.assertEqual(extra.read_text(), 'personal')
         self.assertFalse((self.root / 'usr/bin/e-helper').exists())
 
+    def test_hardlinked_destination_stops_install_before_mutation(self):
+        module.install(self.stage, self.root)
+        target = self.root / 'usr/bin/e-helper'
+        alias = self.base / 'outside-file'
+        os.link(target, alias)
+        before = (self.root / module.MANIFEST).read_bytes()
+        self.put(self.stage, 'usr/bin/e-helper-cli', 'updated')
+        with self.assertRaisesRegex(ValueError, 'Hardlinked target'):
+            module.install(self.stage, self.root)
+        self.assertEqual(alias.read_text(), 'first')
+        self.assertEqual((self.root / 'usr/bin/e-helper-cli').read_text(), 'first')
+        self.assertEqual((self.root / module.MANIFEST).read_bytes(), before)
+
+    def test_hardlinked_manifest_stops_uninstall_before_mutation(self):
+        module.install(self.stage, self.root)
+        manifest = self.root / module.MANIFEST
+        alias = self.base / 'outside-manifest'
+        os.link(manifest, alias)
+        before = alias.read_bytes()
+        with self.assertRaisesRegex(ValueError, 'Hardlinked target'):
+            module.uninstall(self.root)
+        self.assertEqual(alias.read_bytes(), before)
+        self.assertTrue((self.root / 'usr/bin/e-helper').exists())
+
     def test_preflight_is_read_only(self):
         module.install(self.stage, self.root, check=True)
         self.assertEqual(list(self.root.iterdir()), [])

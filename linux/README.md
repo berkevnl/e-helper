@@ -151,3 +151,5 @@ Root aşaması validator ve tam payload hash'lerini sudo öncesinde alır, dosya
 Yerel Arch arşivini gerçek Git checkout'unda `bash linux/packaging/arch/source-archive.sh` ile üretin. Yalnızca seçilen Git ağacı `git archive` ile alınır; takip edilmeyen `.env`, `.ssh` veya yerel kayıtlar eklenmez. Arşivin gerçek SHA-256'sı yanındaki `.sha256` dosyasına yazılır ve PKGBUILD bunu doğrular; eksik/bozuk checksum ile derleme başlamaz. Yayınlanmış release URL/hash sabitlemesi maintainer tarafından release hazırlanırken yapılır.
 
 [Güncel tek doğrulama tablosu](docs/VALIDATION.md) ve [gerçek cihaz kanıtı komutları](docs/EVIDENCE.md) mevcut testlerle eksik fiziksel kayıtları ayrı gösterir. Soğuk açılış yapılmadıysa yapılmadı olarak kalır.
+
+Kurulum ve kaldırma, hedef dosyalardaki hardlink bağlantılarını da reddeder; bu durumda dosyalar korunur ve işlem açıklayıcı hatayla durur.

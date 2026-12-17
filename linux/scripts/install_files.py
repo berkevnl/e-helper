@@ -66,8 +66,12 @@ def safe_path(root, name):
         metadata = target.stat()
         if metadata.st_uid != 0 or metadata.st_mode & 0o022:
             raise ValueError(f'Unsafe destination file owner/mode: {target}')
-    if target.exists() and not target.is_file():
-        raise ValueError(f'Non-regular target refused: {target}')
+    if target.exists():
+        metadata = target.stat()
+        if not stat.S_ISREG(metadata.st_mode):
+            raise ValueError(f'Non-regular target refused: {target}')
+        if metadata.st_nlink != 1:
+            raise ValueError(f'Hardlinked target refused: {target}')
     return target
 
 

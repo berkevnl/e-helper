@@ -1,6 +1,6 @@
 # Linux doğrulama durumu
 
-Son güncelleme: 15 Aralık 2026. Bu belge tek güncel sonuç tablosudur; önceki
+Son güncelleme: 17 Aralık 2026. Bu belge tek güncel sonuç tablosudur; önceki
 kontrol noktalarının “bekliyor” ifadeleri geçerli sonuçların yerine kullanılmaz.
 Linux desteği deneyseldir. Test edilen cihaz Casper Excalibur G770 / CP231,
 i5-12450H, RTX 3050 Laptop ve Arch tabanlı Linux / Hyprland'dir.
@@ -11,7 +11,7 @@ i5-12450H, RTX 3050 Laptop ve Arch tabanlı Linux / Hyprland'dir.
 | --- | --- | --- |
 | .NET Release derlemesi | Geçti | .NET 10 / Avalonia 12.2.1; 0 uyarı, 0 hata. |
 | .NET testleri | Geçti | 108 kontrol: HAL, mock donanım, UI, tema, NVML, hata ve kaynak kapatma durumları. |
-| Kurulum testleri | Geçti | 35 izole test: dosya koruma, snapshot hash/FD kopyası, symlink/hardlink, kaynak değişimi, izinler, telemetri/lock yapılandırması ve Git arşivi. |
+| Kurulum testleri | Geçti | 37 izole test: dosya koruma, snapshot hash/FD kopyası, symlink/hardlink, kaynak değişimi, izinler, telemetri/lock yapılandırması ve Git arşivi. |
 | Kernel transaction testleri | Geçti | Gerçek fonksiyon gövdeleri pthread/mock WMI ile derlendi; 4 eşzamanlılık/hata kontrolü. Donanım testi değildir. |
 | Kernel modülü | Geçti | 1.0.1, mevcut kernel başlıklarıyla W=1 derlemesi; yalnızca üç tam DMI girdisi. Sürüm numarası değiştirilmedi. |
 | NuGet güvenlik denetimi | Geçti | Son taze --vulnerable --include-transitive denetiminde 5 projede bilinen açık yok. Yeni lock dosyalarıyla --locked-mode restore geçti. Denetim açık; NU1900–NU1905 bastırılmıyor. |
@@ -19,7 +19,7 @@ i5-12450H, RTX 3050 Laptop ve Arch tabanlı Linux / Hyprland'dir.
 | Root snapshot sınırı | Otomatik test geçti | Validator ve bütün payload sudo öncesi hash'leniyor; root-özel FD tabanlı kopya doğrulanıyor. Sürücü/politika/root yardımcıları repo dosyalarından tekrar okunmuyor. Yeni root akışının cihazda yeniden denemesi bekleniyor. |
 | Paket modeli | Sınırlandı | G770/CP221, G770/CP231, G870/CQ141. Diğer upstream DMI girdileri bu modülden çıkarıldı; komut/değer aralığı eklenmedi. |
 | Kaynak arşivi | Test geçti | git archive yalnızca seçilen Git ağacını dışa aktarır; takip edilmeyen .env/.ssh test dosyaları dışarıda kaldı. Gerçek SHA-256 sidecar doğrulanıyor; SKIP kullanılmıyor. |
-| Arch paketi | Geçti | Güncel Git ağacının checksum doğrulamalı temiz makepkg derlemesi, 35 Python/4 driver/108 .NET kontrolü ve paket oluşturma başarılı; sisteme kurulmadı. |
+| Arch paketi | Geçti | Güncel Git ağacının checksum doğrulamalı temiz makepkg derlemesi, 37 Python/4 driver/108 .NET kontrolü ve paket oluşturma başarılı; sisteme kurulmadı. |
 | GitHub Linux CI | Önceki kod geçti; yeni koşu bekliyor | [557cdcf koşusu](https://github.com/naevui/e-helper/actions/runs/49572148827) başarılı. Son değişiklikler için yeni koşu ve upstream maintainer onayı henüz yok. |
 | Windows kaynakları | Değişmedi | Paylaşılan/Windows uygulaması değiştirilmedi; main'in belge ve Windows workflow dosyaları olduğu gibi alındı. |
 | Kullanıcının 1.0.1 kurulumu ve hot reload | Doğrulandı | Kullanıcı terminalinde DKMS kurulumu ve normal modprobe kaldır/yükle sonrasında 1.0.1 görüldü. Bu, aşağıdaki eski binary'ye aittir; son DMI daraltmasının binary kanıtı yeniden alınmalıdır. |
@@ -81,3 +81,16 @@ snapshot/telemetri/lock/DMI değişiklikleri yeni fiziksel test kaydı gerektiri
 Özgün lisans ve telif bildirimleri korundu. Yayınlanmış Linux release arşivi
 henüz yok; ilk release hazırlanırken maintainer yayımlanan URL ve checksum'ı
 release PKGBUILD'ında sabitlemelidir. Yerel Git arşivi checksum ile doğrulanır.
+
+## 17 Aralık kurulum kontrolü
+
+Kurulu hedef ve manifest hardlink'leri artık kurulum/kaldırma ön kontrolünde
+reddediliyor. İki regresyon testi, reddedilince diğer dosyaların ve dışarıdaki
+hardlink içeriğinin değişmediğini doğruluyor. Testler izole, yetkisiz DESTDIR
+kullanır. Gerçek sistemde sudo bu asistan oturumunun NoNewPrivs kısıtına
+takıldığından son root kurulum/kaldırma akışı çalıştırılmadı.
+
+Ayrıca gerçek 74 dosyalık publish payload'ı ile root olmayan geçici DESTDIR'de
+snapshot doğrulama, kurulum, üzerine güncelleme, sürücüyü koruyarak kaldırma,
+yeniden kurulum ve tüm yönetilen dosyaları kaldırma geçti. DKMS ya da gerçek
+sysfs izinleri değiştirilmedi. Tam --build-only ve temiz makepkg derlemesi geçti.

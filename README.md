@@ -41,6 +41,8 @@ Betik uygulamayı ve ayrı Excalibur WMI kernel modülünü derler; DKMS, donan�
 
 Desteklenen özellikler, sınırlamalar, sürücünün kaynağı ve lisans bilgileri için **[Linux kurulum ve kullanım belgesine](linux/README.md)** bakın. Aşağıdaki genel tanıtım ve Windows kurulum adımları özgün Windows sürümünü anlatır.
 
+Linux kurulum/kaldırma ön kontrolleri, hedef dosyalardaki symlink ve hardlink bağlantılarını reddeder; değiştirilmiş dosyaları korur.
+
 ## Genel Bakış
 
 **E-Helper**, üreticinin *Excalibur Control Center* yazılımına hafif bir alternatiftir. Laptopun gömülü denetleyicisiyle (EC) ACPI WMI üzerinden, NVIDIA ekran kartıyla ise NVML üzerinden haberleşir.
