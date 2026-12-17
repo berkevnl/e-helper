@@ -1,0 +1,3 @@
+# Only control attributes of the Excalibur driver. No raw/EC access.
+ACTION=="add", SUBSYSTEM=="leds", KERNEL=="excalibur::kbd_backlight-*", RUN+="/usr/lib/e-helper/grant-driver-access /sys%p"
+ACTION=="add", SUBSYSTEM=="hwmon", ATTR{name}=="excalibur_wmi", RUN+="/usr/lib/e-helper/grant-driver-access /sys%p"

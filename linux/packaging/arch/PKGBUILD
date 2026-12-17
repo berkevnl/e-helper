@@ -1,0 +1,70 @@
+# Local source release: first run packaging/arch/source-archive.sh.
+pkgname=e-helper-linux
+pkgver=0.1.0
+pkgrel=6
+pkgdesc='Native Avalonia control center and telemetry for laptop kernel interfaces'
+arch=('x86_64')
+# Native NuGet libraries are already stripped; .NET assemblies use managed metadata.
+options=('!strip' '!debug')
+url='https://github.com/berkevnl/e-helper'
+# Application GPL-3.0; preserve both upstream driver license notices.
+license=('GPL-3.0-only' 'LicenseRef-Excalibur-Upstream-Ambiguity')
+depends=('dotnet-runtime' 'fontconfig' 'freetype2' 'libx11' 'libice' 'libsm' 'wayland' 'libxkbcommon' 'libglvnd')
+makedepends=('dotnet-sdk' 'python' 'gcc')
+install=e-helper-linux.install
+depends+=('dkms')
+optdepends=('nvidia-utils: native NVML GPU temperature and utilization' 'xorg-xwayland: optional --x11 backend')
+source=("e-helper-linux-$pkgver.tar.gz")
+# Local Git archive: generation writes its actual digest; missing/invalid hashes
+# fail before any build. A published release must pin its URL and literal digest.
+_checksum_file="$startdir/e-helper-linux-$pkgver.tar.gz.sha256"
+[[ -f "$_checksum_file" ]] || { printf '%s\n' 'Run source-archive.sh first; source checksum is missing.' >&2; return 1; }
+read -r _source_checksum < "$_checksum_file"
+[[ "$_source_checksum" =~ ^[0-9a-f]{64}$ ]] || { printf '%s\n' 'Invalid source checksum.' >&2; return 1; }
+sha256sums=("$_source_checksum")
+build() {
+  export AVALONIA_TELEMETRY_OPTOUT=1
+  export DOTNET_CLI_TELEMETRY_OPTOUT=1
+  cd "$srcdir/e-helper-linux-$pkgver/linux"
+  dotnet restore E-Helper.Linux.slnx --locked-mode
+  dotnet publish src/EHelper.Avalonia -c Release --no-restore --self-contained false -m:1 -nr:false -p:UseSharedCompilation=false -o out/gui
+  dotnet publish src/EHelper.Cli -c Release --no-restore --self-contained false -m:1 -nr:false -p:UseSharedCompilation=false -o out/cli
+}
+check() {
+  export AVALONIA_TELEMETRY_OPTOUT=1
+  export DOTNET_CLI_TELEMETRY_OPTOUT=1
+  cd "$srcdir/e-helper-linux-$pkgver/linux"
+  python3 tests/test_installation.py
+  python3 tests/test_driver.py
+  dotnet build tests/EHelper.Tests -c Release --no-restore -m:1 -nr:false -p:UseSharedCompilation=false
+  dotnet run --project tests/EHelper.Tests -c Release --no-build
+}
+package() {
+  cd "$srcdir/e-helper-linux-$pkgver/linux"
+  for file in excalibur.c Makefile dkms.conf LICENSE; do
+    install -Dm644 "drivers/excalibur/$file" "$pkgdir/usr/src/excalibur-wmi-1.0.1/$file"
+  done
+  install -Dm644 scripts/install_files.py "$pkgdir/usr/lib/e-helper/setup/install_files.py"
+  for file in refresh-access.sh uninstall.sh; do
+    install -Dm755 "scripts/system/$file" "$pkgdir/usr/lib/e-helper/setup/$file"
+  done
+  for file in install-excalibur.sh activate-excalibur.sh; do
+    install -Dm755 "drivers/$file" "$pkgdir/usr/lib/e-helper/setup/$file"
+  done
+  install -dm755 "$pkgdir/usr/lib/e-helper" "$pkgdir/usr/bin"
+  cp -r out/gui "$pkgdir/usr/lib/e-helper/"
+  cp -r out/cli "$pkgdir/usr/lib/e-helper/"
+  printf '#!/bin/sh\nexec dotnet /usr/lib/e-helper/gui/e-helper.dll "$@"\n' > "$pkgdir/usr/bin/e-helper"
+  printf '#!/bin/sh\nexec dotnet /usr/lib/e-helper/cli/e-helper-cli.dll "$@"\n' > "$pkgdir/usr/bin/e-helper-cli"
+  chmod 755 "$pkgdir/usr/bin/e-helper" "$pkgdir/usr/bin/e-helper-cli"
+  install -Dm755 packaging/udev/grant-driver-access "$pkgdir/usr/lib/e-helper/grant-driver-access"
+  install -Dm644 packaging/udev/90-e-helper.rules "$pkgdir/usr/lib/udev/rules.d/90-e-helper.rules"
+  install -Dm644 packaging/sysusers/e-helper.conf "$pkgdir/usr/lib/sysusers.d/e-helper.conf"
+  install -Dm644 packaging/e-helper.desktop "$pkgdir/usr/share/applications/e-helper.desktop"
+  install -Dm644 ../src/EHelper/Assets/logo.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/e-helper.png"
+  install -Dm644 docs/THIRD-PARTY-NOTICES.txt "$pkgdir/usr/share/licenses/$pkgname/THIRD-PARTY-NOTICES.txt"
+  install -Dm644 ../LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 docs/README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm644 docs/DRIVER-LICENSE.md "$pkgdir/usr/share/licenses/$pkgname/DRIVER-LICENSE.md"
+  install -Dm644 docs/PROTOCOL.md "$pkgdir/usr/share/doc/$pkgname/PROTOCOL.md"
+}
