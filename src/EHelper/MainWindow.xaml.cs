@@ -827,8 +827,9 @@ namespace EHelper
         // Spectrum / Rainbow animation
         //
         // Hardware facts (measured on a G770) that shape this loop:
-        //  * One LED write (WMI -> ACPI -> EC) takes ~55-80 ms whatever its content, so the EC accepts only
-        //    ~12 writes per second. Smoothness therefore comes from keeping the colour change per write small.
+        //  * One LED write (WMI -> ACPI -> EC) takes ~55-80 ms whatever its content and keeps the EC busy for
+        //    that long. The rests below cap this at roughly 40% of the time when idle (~6 writes/s; ~55% at Fast) and roughly
+        //    12% while the user is active (~2 writes/s), at the cost of a less smooth animation.
         //  * The laptop keyboard is served by the same EC. Writing back-to-back starves it and typing lags,
         //    so the loop rests after every write, and rests longer while the user is typing or using the mouse.
         //  * Colours follow the wall clock, not a per-frame step, so the speed does not change when a write
@@ -837,17 +838,22 @@ namespace EHelper
 
         private double _animHue; // kept across restarts: changing speed or brightness does not snap back to red
 
-        private const int AnimRestIdleMs = 15;
-        private const int AnimRestActiveMs = 150;
-        private const uint AnimActiveInputMs = 400;      // keyboard/mouse input this recent = user is active
-        private const double AnimMaxDtSeconds = 0.3;     // after a stall, do not jump a whole colour sector
+        private const int AnimRestIdleMs = 100;
+        private const int AnimRestIdleFastMs = 60;       // Fast needs more writes to move quickly without visible steps
+        private const int AnimRestActiveMs = 500;
+        private const uint AnimActiveInputMs = 2500;     // input this recent = user is active; spans pauses while typing
+        private const double AnimMaxDtSeconds = 0.8;     // after a stall, do not jump a whole colour sector
         private const double RainbowZoneSpacing = 50.0;  // hue difference between neighbouring zones
         private const double RainbowMinLuma = 0.35;      // lift dark rainbow colours (blue, red, purple) to this
 
-        // Degrees of hue per second. Spectrum: one write per frame (~12 frames/s), so Fast moves ~4 degrees per
-        // write. Rainbow: three writes per frame (~4.5 frames/s), so its speeds are kept at ~10 degrees per frame.
+        // Degrees of hue per second. Spectrum is one write per frame (~6 frames/s idle), Rainbow three (~2 frames/s).
         private static double SpectrumDegreesPerSecond(int speed) => speed switch { 1 => 25.0, 2 => 45.0, _ => 10.0 };
         private static double RainbowDegreesPerSecond(int speed) => speed switch { 1 => 30.0, 2 => 45.0, _ => 10.0 };
+
+        // Largest hue change per write, in degrees. When writes are spaced out (user active, slow EC) the animation
+        // slows down instead of jumping. Rainbow zones get every third write, so a zone moves 3x this per update.
+        private static double SpectrumMaxDegreesPerWrite(int speed) => speed switch { 1 => 5.0, 2 => 8.0, _ => 3.0 };
+        private static double RainbowMaxDegreesPerWrite(int speed) => speed switch { 1 => 4.0, 2 => 4.0, _ => 3.0 };
 
         /// <summary>
         /// Full-saturation hue; colours darker than <see cref="RainbowMinLuma"/> are mixed with white so the
@@ -871,17 +877,17 @@ namespace EHelper
             bool firstFrame = true;
 
             // Advances the shared hue by the time since the previous call and returns it
-            double NextHue(double degreesPerSecond)
+            double NextHue(double degreesPerSecond, double maxDegrees)
             {
                 double now = clock.Elapsed.TotalSeconds;
                 double dt = Math.Min(now - lastSeconds, AnimMaxDtSeconds);
                 lastSeconds = now;
-                _animHue = (_animHue + degreesPerSecond * dt) % 360.0;
+                _animHue = (_animHue + Math.Min(degreesPerSecond * dt, maxDegrees)) % 360.0;
                 return _animHue;
             }
 
             System.Threading.Tasks.Task Rest() => System.Threading.Tasks.Task.Delay(
-                KeyboardIdleWatcherService.GetIdleTimeMs() < AnimActiveInputMs ? AnimRestActiveMs : AnimRestIdleMs, token);
+                KeyboardIdleWatcherService.GetIdleTimeMs() < AnimActiveInputMs ? AnimRestActiveMs : _state.CycleSpeed == 2 ? AnimRestIdleFastMs : AnimRestIdleMs, token);
 
             void WriteZone(LedZone zone, byte brightness, (byte R, byte G, byte B) c)
                 => _bridge.SetLed(zone, LedMode.Static, brightness, c.R, c.G, c.B);
@@ -894,7 +900,7 @@ namespace EHelper
 
                     if (_state.LedMode == LedMode.Cycle)
                     {
-                        var c = ThemeHelper.HsvToRgb(NextHue(SpectrumDegreesPerSecond(_state.CycleSpeed)), 1.0, 1.0);
+                        var c = ThemeHelper.HsvToRgb(NextHue(SpectrumDegreesPerSecond(_state.CycleSpeed), SpectrumMaxDegreesPerWrite(_state.CycleSpeed)), 1.0, 1.0);
                         if (firstFrame)
                         {
                             // Start all three zones from the same colour
@@ -913,9 +919,10 @@ namespace EHelper
                         // Wave from left to right: the left zone leads the hue. EC zone 5 is the physical left,
                         // 4 the centre, 3 the right (same mapping as SetKeyboardTripleZone).
                         double speed = RainbowDegreesPerSecond(_state.CycleSpeed);
+                        double maxStep = RainbowMaxDegreesPerWrite(_state.CycleSpeed);
                         if (firstFrame)
                         {
-                            double h = NextHue(speed);
+                            double h = NextHue(speed, maxStep);
                             _bridge.SetKeyboardTripleZone(brightness,
                                 RainbowColor(h + 2 * RainbowZoneSpacing), RainbowColor(h + RainbowZoneSpacing), RainbowColor(h));
                             firstFrame = false;
@@ -925,11 +932,11 @@ namespace EHelper
 
                         // Each zone gets the colour of the moment it is written, so the three writes never lag
                         // behind each other, with a rest after every write
-                        WriteZone(LedZone.KeyboardRight, brightness, RainbowColor(NextHue(speed) + 2 * RainbowZoneSpacing));
+                        WriteZone(LedZone.KeyboardRight, brightness, RainbowColor(NextHue(speed, maxStep) + 2 * RainbowZoneSpacing));
                         await Rest();
-                        WriteZone(LedZone.KeyboardCenter, brightness, RainbowColor(NextHue(speed) + RainbowZoneSpacing));
+                        WriteZone(LedZone.KeyboardCenter, brightness, RainbowColor(NextHue(speed, maxStep) + RainbowZoneSpacing));
                         await Rest();
-                        WriteZone(LedZone.KeyboardLeft, brightness, RainbowColor(NextHue(speed)));
+                        WriteZone(LedZone.KeyboardLeft, brightness, RainbowColor(NextHue(speed, maxStep)));
                         await Rest();
                     }
                     else
