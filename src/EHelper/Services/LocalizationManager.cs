@@ -95,8 +95,8 @@ namespace EHelper.Services
         public static string CareRamButton => IsTurkish ? "Boşalt" : "Empty";
         public static string CareServices => IsTurkish ? "Arka plan servislerini duraklat" : "Pause background services";
         public static string CareServicesDesc => IsTurkish
-            ? "Arama dizini, ön yükleme ve tanılama durur; disk ve işlemci rahatlar. E-Helper kapanınca geri gelir."
-            : "Stops search indexing, preloading and diagnostics to ease disk and CPU load. Restored when E-Helper closes.";
+            ? "Telemetri, uyumluluk taraması ve çevrimdışı harita servisleri durur; günlük kullanım etkilenmez. E-Helper kapanınca geri gelir."
+            : "Stops telemetry, compatibility scans and offline maps; everyday use is not affected. Restored when E-Helper closes.";
         public static string CareServicesNone => IsTurkish ? "Durdurulacak çalışan servis yok." : "No running service to stop.";
         public static string CareWorking => IsTurkish ? "Çalışıyor…" : "Working…";
         public static string CareFailed => IsTurkish ? "Yapılamadı." : "Could not be done.";

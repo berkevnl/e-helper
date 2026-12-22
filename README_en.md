@@ -79,7 +79,7 @@ Settings are stored in `%LOCALAPPDATA%\E-Helper\config.json`.
 - Windows power plan: Power saver, Balanced or High performance. The window shows the plan that is active right now.
 - System options: PCIe power saving off when plugged in, internet off during sleep (Modern Standby), lid-closed use while plugged in, stopping NVIDIA services and closing GPU apps for Eco, keeping the window on top. Unsupported options are hidden.
 - Copilot key assignment: open an app, performance mode, screenshot, sound, media, keyboard light or nothing.
-- Quick maintenance: delete old temporary files, empty the memory cache, temporarily pause search indexing, preloading and diagnostics services.
+- Quick maintenance: delete old temporary files, empty the memory cache, temporarily pause telemetry, compatibility scan and offline map services.
 - Ready profiles: add, edit or remove application profiles.
 
 ### Live telemetry

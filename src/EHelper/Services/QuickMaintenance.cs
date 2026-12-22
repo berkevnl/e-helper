@@ -116,9 +116,10 @@ namespace EHelper.Services
 
         #region Arka plan servisleri
 
-        // Arama dizini, uygulama ön yükleme (SysMain) ve Windows tanılama verisi. Güvenlik, ağ, ses ve güncelleme
-        // servislerine dokunulmaz. Başlangıç türü değişmez: yeniden başlatınca hepsi kendiliğinden geri gelir.
-        private static readonly string[] BackgroundServices = { "WSearch", "SysMain", "DiagTrack" };
+        // Yalnız durması günlük kullanımı etkilemeyen, başka servisin bağlı olmadığı servisler: telemetri, program
+        // uyumluluk yardımcısı, uyumluluk envanteri, çevrimdışı haritalar. WSearch ve SysMain bilerek yok: durunca
+        // arama ve uygulama açılışı yavaşlar. Başlangıç türü değişmez; yeniden başlatınca hepsi geri gelir.
+        private static readonly string[] BackgroundServices = { "DiagTrack", "PcaSvc", "InventorySvc", "MapsBroker" };
 
         /// <summary>Çalışanları durdurur ve durdurulanların adlarını döndürür.</summary>
         public static List<string> PauseBackgroundServices()
