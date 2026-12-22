@@ -214,12 +214,12 @@ namespace EHelper.Services
             _ => "—",
         };
 
-        public static string CurveReset => IsTurkish ? "Sıfırla" : "Reset";
+        public static string CurveReset => IsTurkish ? "Varsayılana dön" : "Restore defaults";
         public static string CurveHint => IsTurkish
-            ? "Noktaları sürükleyin. Sıcaklık ve yüzde birlikte ayarlanır; sıralama korunur."
-            : "Drag the points. Temperature and percent can both be adjusted; order is kept.";
-        public static string CurveTabCpu => "CPU";
-        public static string CurveTabGpu => "GPU";
+            ? "Noktaları sürükleyin. Kesik çizgi diğer fanın eğrisidir."
+            : "Drag the points. The dashed line is the other fan's curve.";
+        public static string CurveTabCpu => IsTurkish ? "CPU fanı" : "CPU fan";
+        public static string CurveTabGpu => IsTurkish ? "GPU fanı" : "GPU fan";
         public static string FanModeLinked => IsTurkish ? "Moda bağlı" : "Mode-linked";
         public static string FanCustomShort => IsTurkish ? "Özel eğri" : "Custom curve";
         public static string PointReadout(int index, int temp, int percent) => IsTurkish

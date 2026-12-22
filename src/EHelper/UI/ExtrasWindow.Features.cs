@@ -46,17 +46,9 @@ namespace EHelper.UI
             PnlGeneral.Visibility = index == 0 ? Visibility.Visible : Visibility.Collapsed;
             PnlKeyboard.Visibility = index == 1 ? Visibility.Visible : Visibility.Collapsed;
             PnlProfiles.Visibility = index == 2 ? Visibility.Visible : Visibility.Collapsed;
-            SetTabSelected(BtnTabGeneral, index == 0);
-            SetTabSelected(BtnTabKeyboard, index == 1);
-            SetTabSelected(BtnTabProfiles, index == 2);
-        }
-
-        /// <summary>Sekme, seçim kutularından farklı görünür: dolgusuz, altı vurgu renkli çizgili.</summary>
-        private static void SetTabSelected(Button tab, bool selected)
-        {
-            if (selected) tab.SetResourceReference(BorderBrushProperty, "AccentColor");
-            else tab.BorderBrush = System.Windows.Media.Brushes.Transparent;
-            tab.SetResourceReference(ForegroundProperty, selected ? "TextPrimary" : "TextMuted");
+            ChipHelper.SetTabSelected(BtnTabGeneral, index == 0);
+            ChipHelper.SetTabSelected(BtnTabKeyboard, index == 1);
+            ChipHelper.SetTabSelected(BtnTabProfiles, index == 2);
         }
 
         private void InitializeFeatures()

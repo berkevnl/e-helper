@@ -17,5 +17,13 @@ namespace EHelper.UI
             button.SetResourceReference(Control.BorderBrushProperty, selected ? "AccentColor" : "CardBorder");
             button.SetResourceReference(Control.ForegroundProperty, selected ? "AccentColor" : "TextSecondary");
         }
+
+        /// <summary>Sekme, seçim kutularından farklı görünür: dolgusuz, altı vurgu renkli çizgili.</summary>
+        public static void SetTabSelected(Button tab, bool selected)
+        {
+            if (selected) tab.SetResourceReference(Control.BorderBrushProperty, "AccentColor");
+            else tab.BorderBrush = System.Windows.Media.Brushes.Transparent;
+            tab.SetResourceReference(Control.ForegroundProperty, selected ? "TextPrimary" : "TextMuted");
+        }
     }
 }

@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:EHelper.UI"
-        Width="540"
+        Width="400"
         SizeToContent="Height"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -16,6 +16,10 @@
         MouseLeftButtonDown="Window_MouseLeftButtonDown">
 
     <Window.Resources>
+        <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary Source="Buttons.xaml"/>
+        </ResourceDictionary.MergedDictionaries>
         <Style x:Key="CloseBtnStyle" TargetType="Button">
             <Setter Property="Width" Value="24"/>
             <Setter Property="Height" Value="24"/>
@@ -40,40 +44,10 @@
             </Setter>
         </Style>
 
-        <Style x:Key="FooterBtnStyle" TargetType="Button">
-            <Setter Property="Background" Value="{DynamicResource CardBg}"/>
-            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Height" Value="34"/>
-            <Setter Property="Padding" Value="14,0"/>
-            <Setter Property="FontSize" Value="11.5"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="7" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="b" Property="Opacity" Value="0.8"/>
-                            </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderThickness" Value="2"/></Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="b" Property="Opacity" Value="0.4"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+        </ResourceDictionary>
     </Window.Resources>
 
-    <Border Background="{DynamicResource WindowBg}" CornerRadius="10" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" Padding="20">
+    <Border Background="{DynamicResource WindowBg}" CornerRadius="10" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" Padding="18">
         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
         <StackPanel>
             <Grid Margin="0,0,0,6">
@@ -87,20 +61,13 @@
                 </Button>
             </Grid>
 
-            <Rectangle Height="1" Fill="{DynamicResource CardBorder}" Margin="0,8,0,16"/>
+            <Rectangle Height="1" Fill="{DynamicResource CardBorder}" Margin="0,6,0,12"/>
 
             <ui:CustomModePanel x:Name="ModePanel"/>
 
-            <Rectangle Height="1" Fill="{DynamicResource CardBorder}" Margin="0,18,0,16"/>
+            <Rectangle Height="1" Fill="{DynamicResource CardBorder}" Margin="0,14,0,12"/>
 
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <Button x:Name="BtnApply" IsDefault="True" Grid.Column="2" Style="{StaticResource FooterBtnStyle}" Click="BtnApply_Click" MinWidth="150"/>
-            </Grid>
+            <Button x:Name="BtnApply" IsDefault="True" Height="34" Style="{StaticResource PrimaryBtnStyle}" Click="BtnApply_Click"/>
             <TextBlock x:Name="TxtHint" FontSize="10" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,10,0,0"/>
         </StackPanel>
         </ScrollViewer>
