@@ -37,7 +37,6 @@ namespace EHelper.UI
         {
             InitializeComponent();
             _features = features ?? throw new ArgumentNullException(nameof(features));
-            MaxHeight = Math.Min(MaxHeight, SystemParameters.WorkArea.Height - 16);
             _config = config ?? throw new ArgumentNullException(nameof(config));
             _applyPowerPlan = applyPowerPlan ?? throw new ArgumentNullException(nameof(applyPowerPlan));
             _isDark = isDark;
@@ -129,23 +128,10 @@ namespace EHelper.UI
             RenderProfilesList();
         }
 
-        /// <summary>Profil penceresini Ek Özellikler'in üstüne, ortada ve ekran içinde kalacak şekilde yerleştirir.</summary>
         private void PlaceProfileWindow(Window win)
         {
             win.Owner = this;
-            win.WindowStartupLocation = WindowStartupLocation.Manual;
-            double width = 540;
-            win.Left = Math.Max(SystemParameters.WorkArea.Left, Left + (ActualWidth - width) / 2);
-
-            // Üst kenarı Ek Özellikler'le hizala; pencere yüksekliği ölçüldükten sonra ekranın altından taşmayacak şekilde sınırla.
-            double desiredTop = Top;
-            win.Top = desiredTop;
-            win.Loaded += (_, _) =>
-            {
-                var work = SystemParameters.WorkArea;
-                double maxTop = work.Bottom - win.ActualHeight - 8;
-                win.Top = Math.Max(work.Top + 8, Math.Min(desiredTop, maxTop));
-            };
+            WindowPlacement.AttachOver(win);
         }
 
         /// <summary>Kart üstünde gösterilen performans modu metni. Özel profil, seçtiği özel modun adını gösterir.</summary>

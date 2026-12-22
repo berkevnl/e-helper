@@ -51,11 +51,15 @@ namespace EHelper
         }
 
         private void OnDisplaySettingsChanged(object? sender, EventArgs e) =>
-            Dispatcher.InvokeAsync(() =>
-            {
-                RefreshDisplaySection(applyAuto: false);
-                _extras.UpdateClamshell();
-            });
+            Dispatcher.InvokeAsync(() => RefreshDisplaySection(applyAuto: false));
+
+        /// <summary>Kart, en az bir satırı varsa görünür; iki satır arasında boşluk bırakılır.</summary>
+        private void UpdateDisplayCard()
+        {
+            bool gpu = SectionGpuMode.Visibility == Visibility.Visible, display = SectionDisplay.Visibility == Visibility.Visible;
+            CardDisplay.Visibility = gpu || display ? Visibility.Visible : Visibility.Collapsed;
+            SectionDisplay.Margin = new Thickness(0, gpu ? 6 : 0, 0, 0);
+        }
 
         #region GPU mode
 
@@ -80,6 +84,7 @@ namespace EHelper
         private void UpdateGpuSectionUI()
         {
             SectionGpuMode.Visibility = _gpuReading is null ? Visibility.Collapsed : Visibility.Visible;
+            UpdateDisplayCard();
             if (_gpuReading is null) return;
 
             var mode = _gpuReading.Mode;
@@ -204,6 +209,7 @@ namespace EHelper
         private void UpdateDisplaySectionUI()
         {
             SectionDisplay.Visibility = _panel is { CanSwitch: true } ? Visibility.Visible : Visibility.Collapsed;
+            UpdateDisplayCard();
             if (_panel is not { CanSwitch: true } panel) return;
 
             bool auto = _config.CurrentSettings.AutoRefreshRate;

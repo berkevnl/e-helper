@@ -13,15 +13,18 @@ namespace EHelper.Services
         private const uint DeviceNotifyCallback = 2;
         private const uint PbtApmSuspend = 0x4, PbtApmResumeSuspend = 0x7, PbtApmResumeAutomatic = 0x12, PbtPowerSettingChange = 0x8013;
         private static Guid _lidSwitch = new("ba3e0f4d-b817-4094-a2d1-d56379e6a0f3");
+        private static Guid _activeScheme = new("31f9f286-5084-42fe-b720-2b0264993763");
 
         // Yerel koda verilen temsilci toplanmasın diye alanda tutulur.
         private readonly NotifyCallback _callback;
-        private IntPtr _suspendHandle, _lidHandle;
+        private IntPtr _suspendHandle, _lidHandle, _schemeHandle;
 
         /// <summary>Uykudan hemen önce; Windows'u bekletir, kısa sürmeli.</summary>
         public event Action? Suspending;
         public event Action? Resumed;
         public event Action<bool>? LidChanged;
+        /// <summary>Etkin Windows güç planı değişti (uygulama dışından olsa da).</summary>
+        public event Action? PowerSchemeChanged;
 
         private static volatile bool _lidClosed;
         public static bool IsLidClosed => _lidClosed;
@@ -33,7 +36,8 @@ namespace EHelper.Services
             var parameters = new SubscribeParameters { Callback = _callback, Context = IntPtr.Zero };
             uint suspend = PowerRegisterSuspendResumeNotification(DeviceNotifyCallback, ref parameters, out _suspendHandle);
             uint lid = PowerSettingRegisterNotification(ref _lidSwitch, DeviceNotifyCallback, ref parameters, out _lidHandle);
-            Diagnostics.Mark("power_events", suspend == 0 && lid == 0, $"uyku {suspend}, kapak {lid}");
+            uint scheme = PowerSettingRegisterNotification(ref _activeScheme, DeviceNotifyCallback, ref parameters, out _schemeHandle);
+            Diagnostics.Mark("power_events", suspend == 0 && lid == 0 && scheme == 0, $"uyku {suspend}, kapak {lid}, plan {scheme}");
         }
 
         private uint OnNotify(IntPtr context, uint type, IntPtr setting)
@@ -48,6 +52,9 @@ namespace EHelper.Services
                     case PbtApmResumeSuspend:
                     case PbtApmResumeAutomatic:
                         Resumed?.Invoke();
+                        break;
+                    case PbtPowerSettingChange when setting != IntPtr.Zero && Marshal.PtrToStructure<Guid>(setting) == _activeScheme:
+                        PowerSchemeChanged?.Invoke();
                         break;
                     case PbtPowerSettingChange when setting != IntPtr.Zero && Marshal.PtrToStructure<Guid>(setting) == _lidSwitch:
                         // POWERBROADCAST_SETTING: Guid (16) + uzunluk (4) + veri; 0 = kapalı
@@ -80,7 +87,8 @@ namespace EHelper.Services
         {
             if (_suspendHandle != IntPtr.Zero) PowerUnregisterSuspendResumeNotification(_suspendHandle);
             if (_lidHandle != IntPtr.Zero) PowerSettingUnregisterNotification(_lidHandle);
-            _suspendHandle = _lidHandle = IntPtr.Zero;
+            if (_schemeHandle != IntPtr.Zero) PowerSettingUnregisterNotification(_schemeHandle);
+            _suspendHandle = _lidHandle = _schemeHandle = IntPtr.Zero;
         }
 
         private delegate uint NotifyCallback(IntPtr context, uint type, IntPtr setting);

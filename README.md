@@ -77,7 +77,7 @@ Ayarlar `%LOCALAPPDATA%\E-Helper\config.json` dosyasında saklanır.
 
 ### Ek Özellikler
 - Windows güç planı: Tasarruf, Dengeli veya Yüksek performans. Pencere, o anda etkin olan planı gösterir.
-- Sistem seçenekleri: şarjda PCIe güç tasarrufunu kapatma, uykuda interneti kapatma (Modern Standby), harici monitörle kapak kapalı çalışma, Eko'da NVIDIA servislerini durdurma ve GPU uygulamalarını kapatma, pencereyi üstte tutma. Desteklenmeyen seçenek görünmez.
+- Sistem seçenekleri: şarjda PCIe güç tasarrufunu kapatma, uykuda interneti kapatma (Modern Standby), şarjdayken kapak kapalı çalışma, Eko'da NVIDIA servislerini durdurma ve GPU uygulamalarını kapatma, pencereyi üstte tutma. Desteklenmeyen seçenek görünmez.
 - Copilot tuşu ataması: uygulama açma, performans modu, ekran alıntısı, ses, medya, klavye ışığı veya hiçbir şey.
 - Uyku aydınlatması: bilgisayar uyurken klavye kırmızı yanıp söner (uykuda klavyeye güç veren modellerde).
 - Hazır profiller: uygulama profillerini ekleyin, düzenleyin veya silin.

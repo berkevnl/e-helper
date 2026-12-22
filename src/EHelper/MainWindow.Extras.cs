@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -30,8 +31,6 @@ namespace EHelper
         private void InitializeExtras()
         {
             Topmost = _config.CurrentSettings.KeepWindowOnTop;
-            // Açılıştaki plan değişikliği arka planda sürüyor olabilir; önce abone olunur.
-            WindowsPowerPlanService.PlanApplied += OnPowerPlanApplied;
             _extras = new ExtraFeatures(_config, new DispatcherSynchronizationContext(Dispatcher));
             _extras.CopilotActionRequested += RunCopilotAction;
             _extras.PowerEvents.Suspending += OnSuspending;
@@ -40,11 +39,8 @@ namespace EHelper
 
         private void DisposeExtras()
         {
-            WindowsPowerPlanService.PlanApplied -= OnPowerPlanApplied;
             _extras.Dispose();
         }
-
-        private void OnPowerPlanApplied() => Dispatcher.InvokeAsync(_extras.ApplyPowerPlanSettings);
 
         #region Copilot key
 
@@ -118,6 +114,28 @@ namespace EHelper
             if (!_config.CurrentSettings.SleepLighting) return;
             // Windows bu çağrıyı bekler: yazma, uyku başlamadan biter.
             Dispatcher.Invoke(ShowSleepLight, DispatcherPriority.Send, CancellationToken.None, TimeSpan.FromMilliseconds(1800));
+            if (PowerEventsService.IsModernStandby()) Dispatcher.InvokeAsync(KeepSleepLight);
+        }
+
+        /// <summary>
+        /// Modern Standby'a girerken denetleyici ışığı kesebilir. Uygulama yaklaşık 10 saniye uyanık kalıp kırmızı
+        /// ışığı yeniden yazar, sonra uykuya bırakır. Klasik uykuda (S3) işlemci durduğu için bu yapılamaz.
+        /// </summary>
+        private async void KeepSleepLight()
+        {
+            if (!_sleepLightActive) return;
+            int version = _sleepLightVersion;
+            using var request = PowerRequest.Create(PowerRequest.Kind.Execution, "E-Helper: uyku aydınlatması");
+            foreach (int delayMs in new[] { 1500, 3000, 5000 })
+            {
+                long due = Environment.TickCount64 + delayMs;
+                await Task.Delay(delayMs);
+                // Gecikme uzadıysa arada uyunmuştur; ışığa artık dokunulmaz.
+                if (version != _sleepLightVersion || !_sleepLightActive || Environment.TickCount64 - due > 2000) return;
+                bool ok = await Task.Run(() => _bridge.SetAllKeyboardLed(LedMode.Breathing, 2, 255, 0, 0));
+                Diagnostics.Record("sleep_light_rewrite", new Dictionary<string, object?> { ["ok"] = ok, ["afterMs"] = delayMs });
+                if (version != _sleepLightVersion && !_sleepLightActive) ApplyLedHardwareOnly(); // yazarken uyanıldı
+            }
         }
 
         private void OnResumed() => Dispatcher.InvokeAsync(async () =>
@@ -136,6 +154,7 @@ namespace EHelper
             StopActiveAnimation();
             _sleepLightActive = true;
             bool ok = _bridge.SetAllKeyboardLed(LedMode.Breathing, 2, 255, 0, 0);
+            Diagnostics.Record("sleep_light", new Dictionary<string, object?> { ["ok"] = ok, ["modernStandby"] = PowerEventsService.IsModernStandby() });
             Diagnostics.Mark("sleep_light", ok, "uyku aydınlatması yazılamadı");
         }
 

@@ -19,7 +19,7 @@ namespace EHelper.Services
         public static string PowerBalancedSub => IsTurkish ? "Günlük" : "Daily";
         public static string PowerTurboSub => IsTurkish ? "Maks. güç" : "Max power";
 
-        public static string GpuModeHeader => IsTurkish ? "EKRAN KARTI MODU" : "GPU MODE";
+        public static string GpuModeHeader => IsTurkish ? "Ekran kartı" : "GPU mode";
         public static string GpuEco => IsTurkish ? "Eko" : "Eco";
         public static string GpuStandard => IsTurkish ? "Standart" : "Standard";
         public static string GpuUltimate => "Ultimate";
@@ -29,7 +29,7 @@ namespace EHelper.Services
         public static string GpuModeDescription(GpuMode mode) => mode switch
         {
             GpuMode.Integrated => IsTurkish ? "Yalnız iGPU" : "iGPU only",
-            GpuMode.Discrete => IsTurkish ? "Yalnız dGPU (MUX)" : "dGPU only (MUX)",
+            GpuMode.Discrete => IsTurkish ? "Yalnız dGPU" : "dGPU only",
             _ => "iGPU + dGPU"
         };
         public static string GpuSwitching => IsTurkish ? "Mod değiştiriliyor…" : "Switching mode…";
@@ -79,7 +79,7 @@ namespace EHelper.Services
         public static string OptStandbyNet => IsTurkish ? "Uykuda interneti kapat" : "Turn off internet during sleep";
         public static string OptStandbyNetDesc => IsTurkish ? "Uykudayken pil tüketimini ve ısınmayı azaltır." : "Reduces battery drain and heat while asleep.";
         public static string OptClamshell => IsTurkish ? "Kapak kapalıyken çalışmaya devam et" : "Keep running with the lid closed";
-        public static string OptClamshellDesc => IsTurkish ? "Yalnız şarjda ve harici monitör bağlıyken." : "Only when plugged in with an external monitor.";
+        public static string OptClamshellDesc => IsTurkish ? "Yalnız şarja takılıyken. Şarj çıkarılırsa uyur." : "Only while plugged in. Sleeps if unplugged.";
         public static string OptNvServices => IsTurkish ? "Eko'da NVIDIA servislerini durdur" : "Stop NVIDIA services in Eco";
         public static string OptNvServicesDesc => IsTurkish ? "Standart'a dönünce yeniden başlatılır." : "Started again when you return to Standard.";
         public static string OptCloseGpuApps => IsTurkish ? "Eko'ya geçerken oyun ve GPU uygulamalarını kapat" : "Close games and GPU apps when switching to Eco";
@@ -95,7 +95,7 @@ namespace EHelper.Services
         public static string KeysSection => IsTurkish ? "Tuş Atamaları" : "Key Assignments";
         public static string CopilotKeyLabel => IsTurkish ? "Copilot tuşu" : "Copilot key";
         public static string CopilotKeyNotSeen => IsTurkish ? "Henüz algılanmadı. Klavyenizde varsa bir kez basın." : "Not detected yet. If your keyboard has one, press it once.";
-        public static string CopilotKeySeen => IsTurkish ? "Algılandı. Basınca ne yapsın?" : "Detected. What should it do?";
+        public static string CopilotKeySeen => IsTurkish ? "Algılandı" : "Detected";
         public static string CopilotChooseApp => IsTurkish ? "Uygulama seç" : "Choose app";
         public static string CopilotAppNone => IsTurkish ? "Uygulama seçilmedi" : "No app selected";
         public static string CopilotAppMissing => IsTurkish ? "Copilot tuşuna atanan uygulama bulunamadı." : "The app assigned to the Copilot key was not found.";
@@ -109,10 +109,13 @@ namespace EHelper.Services
             CopilotKeyAction.PlayPause => IsTurkish ? "Oynat/duraklat" : "Play/pause",
             CopilotKeyAction.KeyboardLight => IsTurkish ? "Klavye ışığı" : "Keyboard light",
             CopilotKeyAction.Nothing => IsTurkish ? "Hiçbir şey" : "Nothing",
-            _ => IsTurkish ? "Varsayılan" : "Default"
+            _ => IsTurkish ? "Windows varsayılanı" : "Windows default"
         };
+        public static string TabGeneral => IsTurkish ? "Genel" : "General";
+        public static string TabKeyboard => IsTurkish ? "Klavye" : "Keyboard";
+        public static string TabProfiles => IsTurkish ? "Profiller" : "Profiles";
 
-        public static string DisplayHeader => IsTurkish ? "EKRAN" : "DISPLAY";
+        public static string DisplayHeader => IsTurkish ? "Ekran" : "Display";
         public static string RefreshAuto => IsTurkish ? "Otomatik" : "Auto";
         public static string RefreshAutoTip(int high, int low) => IsTurkish
             ? $"Şarjda {high} Hz, pilde {low} Hz"
@@ -220,8 +223,8 @@ namespace EHelper.Services
         public static string GpuCardHeader => IsTurkish ? "EKRAN KARTI" : "GPU";
         public static string UsageLabel => IsTurkish ? "Kullanım" : "Usage";
         public static string FanLabel => IsTurkish ? "Fan" : "Fan";
-        public static string RamBellek => IsTurkish ? "RAM (Bellek)" : "RAM (Memory)";
-        public static string SsdDepolama => IsTurkish ? "SSD (Depolama)" : "SSD (Storage)";
+        public static string RamBellek => "RAM";
+        public static string SsdDepolama => "SSD";
 
         public static string RgbKeyboardHeader => IsTurkish ? "RGB Klavye Aydınlatma" : "RGB Keyboard Lighting";
         public static string BrightnessSliderTitle => IsTurkish ? "Parlaklık" : "Brightness";

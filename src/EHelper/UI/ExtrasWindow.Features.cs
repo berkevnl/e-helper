@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -15,7 +14,15 @@ namespace EHelper.UI
     public partial class ExtrasWindow
     {
         private readonly ExtraFeatures _features;
-        private readonly Dictionary<CopilotKeyAction, Button> _copilotButtons = new();
+
+        private static readonly CopilotKeyAction[] CopilotOrder =
+        {
+            CopilotKeyAction.OpenEHelper, CopilotKeyAction.OpenApp, CopilotKeyAction.NextPerformanceMode,
+            CopilotKeyAction.Screenshot, CopilotKeyAction.MuteSound, CopilotKeyAction.PlayPause,
+            CopilotKeyAction.KeyboardLight, CopilotKeyAction.Nothing, CopilotKeyAction.WindowsDefault
+        };
+
+        private bool _refreshingCopilot;
 
         public event Action? TopmostChanged;
         public event Action? NvidiaServicesChanged;
@@ -27,8 +34,30 @@ namespace EHelper.UI
             set => ChkNvServices.Visibility = ChkCloseGpuApps.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
         }
 
+        /// <summary>Son açılan sekme; pencere yeniden açılınca aynı yerden devam eder.</summary>
+        private static int _lastTab;
+
+        private void BtnTab_Click(object sender, RoutedEventArgs e) =>
+            ShowTab(sender == BtnTabKeyboard ? 1 : sender == BtnTabProfiles ? 2 : 0);
+
+        private void ShowTab(int index)
+        {
+            _lastTab = index;
+            PnlGeneral.Visibility = index == 0 ? Visibility.Visible : Visibility.Collapsed;
+            PnlKeyboard.Visibility = index == 1 ? Visibility.Visible : Visibility.Collapsed;
+            PnlProfiles.Visibility = index == 2 ? Visibility.Visible : Visibility.Collapsed;
+            SetChipSelected(BtnTabGeneral, index == 0);
+            SetChipSelected(BtnTabKeyboard, index == 1);
+            SetChipSelected(BtnTabProfiles, index == 2);
+        }
+
         private void InitializeFeatures()
         {
+            BtnTabGeneral.Content = LocalizationManager.TabGeneral;
+            BtnTabKeyboard.Content = LocalizationManager.TabKeyboard;
+            BtnTabProfiles.Content = LocalizationManager.TabProfiles;
+            ShowTab(_lastTab);
+
             var s = _config.CurrentSettings;
 
             TxtSystemSection.Text = LocalizationManager.SystemSection;
@@ -63,18 +92,8 @@ namespace EHelper.UI
             TxtKeysSection.Text = LocalizationManager.KeysSection;
             TxtCopilotKey.Text = LocalizationManager.CopilotKeyLabel;
             BtnCopilotApp.Content = LocalizationManager.CopilotChooseApp;
-            foreach (var action in Enum.GetValues<CopilotKeyAction>())
-            {
-                var button = new Button
-                {
-                    Content = LocalizationManager.CopilotAction(action),
-                    Style = (Style)Resources["ChipStyle"],
-                    Margin = new Thickness(3)
-                };
-                button.Click += (_, _) => SelectCopilotAction(action);
-                _copilotButtons[action] = button;
-                PnlCopilotActions.Children.Add(button);
-            }
+            foreach (var action in CopilotOrder)
+                CmbCopilotAction.Items.Add(new ComboBoxItem { Content = LocalizationManager.CopilotAction(action), Tag = action });
             RefreshCopilotKey();
 
             _features.CopilotKeyDetected += RefreshCopilotKey;
@@ -116,7 +135,9 @@ namespace EHelper.UI
         {
             var s = _config.CurrentSettings;
             TxtCopilotStatus.Text = s.CopilotKeySeen ? LocalizationManager.CopilotKeySeen : LocalizationManager.CopilotKeyNotSeen;
-            foreach (var (action, button) in _copilotButtons) SetChipSelected(button, action == s.CopilotKeyAction);
+            _refreshingCopilot = true;
+            CmbCopilotAction.SelectedIndex = Array.IndexOf(CopilotOrder, s.CopilotKeyAction);
+            _refreshingCopilot = false;
 
             PnlCopilotApp.Visibility = s.CopilotKeyAction == CopilotKeyAction.OpenApp ? Visibility.Visible : Visibility.Collapsed;
             bool hasApp = !string.IsNullOrWhiteSpace(s.CopilotKeyAppPath);
@@ -124,11 +145,22 @@ namespace EHelper.UI
             TxtCopilotApp.ToolTip = hasApp ? s.CopilotKeyAppPath : null;
         }
 
+        private void CmbCopilotAction_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_refreshingCopilot || CmbCopilotAction.SelectedItem is not ComboBoxItem { Tag: CopilotKeyAction action }) return;
+            // Açılır liste kapansın; dosya seçme penceresi listenin altında kalmasın.
+            Dispatcher.BeginInvoke(() => SelectCopilotAction(action));
+        }
+
         private void SelectCopilotAction(CopilotKeyAction action)
         {
             var s = _config.CurrentSettings;
             // "Uygulama aç" uygulama seçilmeden atanmaz; seçim iptal edilirse eski atama kalır.
-            if (action == CopilotKeyAction.OpenApp && string.IsNullOrWhiteSpace(s.CopilotKeyAppPath) && !ChooseApp()) return;
+            if (action == CopilotKeyAction.OpenApp && string.IsNullOrWhiteSpace(s.CopilotKeyAppPath) && !ChooseApp())
+            {
+                RefreshCopilotKey();
+                return;
+            }
             s.CopilotKeyAction = action;
             _config.SaveSettings();
             _features.ApplyCopilotKey();

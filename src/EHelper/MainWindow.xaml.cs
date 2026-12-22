@@ -242,14 +242,14 @@ namespace EHelper
 
                 // RAM metrics
                 SetTextIfChanged(TxtRamPercent, $"{metrics.RamPercent}%");
-                SetTextIfChanged(TxtRamUsage, $"•  {metrics.RamUsedGb:F1} / {metrics.RamTotalGb:F0} GB");
+                SetTextIfChanged(TxtRamUsage, $"{metrics.RamUsedGb:F1} / {metrics.RamTotalGb:F0} GB");
                 PbRamUsage.Value = metrics.RamPercent;
 
                 // SSD metrics
                 SetTextIfChanged(TxtSsdPercent, $"{metrics.SsdPercent}%");
                 string ssdText = metrics.SsdTotalGb >= 1000 
-                    ? $"•  {metrics.SsdUsedGb / 1024.0:F1} / {metrics.SsdTotalGb / 1024.0:F1} TB" 
-                    : $"•  {metrics.SsdUsedGb:F0} / {metrics.SsdTotalGb:F0} GB";
+                    ? $"{metrics.SsdUsedGb / 1024.0:F1} / {metrics.SsdTotalGb / 1024.0:F1} TB" 
+                    : $"{metrics.SsdUsedGb:F0} / {metrics.SsdTotalGb:F0} GB";
                 SetTextIfChanged(TxtSsdUsage, ssdText);
                 PbSsdUsage.Value = metrics.SsdPercent;
             }
@@ -388,7 +388,7 @@ namespace EHelper
             {
                 Owner = this,
             };
-            PositionToLeftOf(window);
+            WindowPlacement.AttachBeside(window);
             window.ShowDialog();
 
             // Oluşturulan/düzenlenen/silinen modlar her kapanışta kaydedilir.
@@ -435,7 +435,7 @@ namespace EHelper
             extras.TopmostChanged += () => Topmost = _config.CurrentSettings.KeepWindowOnTop;
             extras.NvidiaServicesChanged += ApplyNvidiaServices;
             extras.SleepLightPreviewRequested += PreviewSleepLight;
-            PositionToLeftOf(extras);
+            WindowPlacement.AttachBeside(extras);
             extras.ShowDialog();
         }
 
@@ -681,6 +681,7 @@ namespace EHelper
             {
                 Owner = this
             };
+            WindowPlacement.AttachBeside(picker);
 
             // Donanım WMI/EC haberleşmesini arka plan iş parçacığına taşıyıp UI akıcılığını koruyoruz
             (byte R, byte G, byte B)? pendingColor = null;
@@ -1200,49 +1201,13 @@ namespace EHelper
 
         private void BtnSettings_Click(object sender, RoutedEventArgs e) => OpenSettingsWindow();
 
-        public void PositionToLeftOf(Window targetWindow)
-        {
-            targetWindow.WindowStartupLocation = WindowStartupLocation.Manual;
-            var workArea = SystemParameters.WorkArea;
-
-            double targetW = targetWindow.Width > 0 ? targetWindow.Width : 390;
-            targetWindow.Measure(new System.Windows.Size(targetW, double.PositiveInfinity));
-            double targetH = targetWindow.DesiredSize.Height > 0 ? targetWindow.DesiredSize.Height : 450;
-
-            double ownerW = ActualWidth > 0 ? ActualWidth : (!double.IsNaN(Width) && Width > 0 ? Width : 435);
-            double ownerH = ActualHeight > 0 ? ActualHeight : (!double.IsNaN(Height) && Height > 0 ? Height : 660);
-
-            // 1. Calculate horizontal position (place directly to the left of MainWindow with 12px gap)
-            double targetLeft = Left - targetW - 12;
-            if (targetLeft < workArea.Left + 8)
-            {
-                // If not enough room on the left, check if right side has room
-                double rightSide = Left + ownerW + 12;
-                if (rightSide + targetW <= workArea.Right - 8)
-                {
-                    targetLeft = rightSide;
-                }
-                else
-                {
-                    targetLeft = Math.Max(workArea.Left + 8, Left - targetW);
-                }
-            }
-
-            // 2. Calculate vertical position (vertically centered relative to MainWindow, clamped within workArea)
-            double targetTop = Top + (ownerH - targetH) / 2;
-            targetTop = Math.Max(workArea.Top + 8, Math.Min(targetTop, workArea.Bottom - targetH - 8));
-
-            targetWindow.Left = targetLeft;
-            targetWindow.Top = targetTop;
-        }
-
         private void OpenSettingsWindow()
         {
             var settingsWin = new SettingsWindow(_config, _isDarkTheme)
             {
                 Owner = this
             };
-            PositionToLeftOf(settingsWin);
+            WindowPlacement.AttachBeside(settingsWin);
 
             settingsWin.AccentColorChanged += (newHex) =>
             {

@@ -42,6 +42,7 @@
     </Window.Resources>
 
     <Border Background="{DynamicResource WindowBg}" CornerRadius="10" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" Padding="18">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
         <StackPanel>
             <Grid Margin="0,0,0,4">
                 <Grid.ColumnDefinitions>
@@ -100,5 +101,6 @@
             </Grid>
             <TextBlock x:Name="TxtError" Text="" FontSize="10.5" Foreground="#F87171" Margin="2,8,0,0" TextWrapping="Wrap"/>
         </StackPanel>
+        </ScrollViewer>
     </Border>
 </Window>

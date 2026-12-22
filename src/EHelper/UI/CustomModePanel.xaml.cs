@@ -122,11 +122,7 @@ namespace EHelper.UI
             {
                 Owner = owner,
             };
-            if (owner != null)
-            {
-                editor.Left = Math.Max(0, owner.Left - 572);
-                editor.Top = owner.Top;
-            }
+            WindowPlacement.AttachBeside(editor);
             return editor.ShowDialog() == true ? editor.Result : null;
         }
     }

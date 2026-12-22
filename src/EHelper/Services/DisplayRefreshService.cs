@@ -116,13 +116,6 @@ namespace EHelper.Services
             displays.Count == 1 && displays[0].Technology is (TechDisplayPort or TechOther) &&
             PowerEventsService.HasLid() && !PowerEventsService.IsLidClosed;
 
-        /// <summary>Laptopun kendi ekranı dışında etkin bir monitör bağlı mı?</summary>
-        public static bool HasExternalMonitor()
-        {
-            var displays = ActiveDisplays();
-            return !IsMisreportedPanel(displays) && displays.Any(d => !IsInternal(d.Technology));
-        }
-
         private static List<ActiveDisplay> ActiveDisplays()
         {
             const uint onlyActivePaths = 2;

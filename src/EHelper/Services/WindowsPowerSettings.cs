@@ -60,6 +60,8 @@ namespace EHelper.Services
                 changed = true;
             }
             if (changed) ok &= PowerSetActiveScheme(IntPtr.Zero, ref scheme) == 0;
+            // Geri oku: grup ilkesi gibi bir engel yazmayı sessizce geçersiz kılabilir.
+            foreach (bool ac in Sources(setting)) ok &= TryRead(scheme, setting, ac, out uint written) && written == 0;
             Diagnostics.Mark($"power_{setting.Key}", ok, "güç ayarı yazılamadı");
             return ok;
         }

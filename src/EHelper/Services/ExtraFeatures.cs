@@ -18,6 +18,7 @@ namespace EHelper.Services
         private readonly SynchronizationContext _ui;
         private bool _clamshellActive;
         private int _clamshellVersion;
+        private PowerRequest? _stayAwake;
         private bool _keyLearning;
         private bool _disposed;
 
@@ -44,6 +45,7 @@ namespace EHelper.Services
 
             _copilotKey.Pressed += () => _ui.Post(_ => OnCopilotKey(), null);
             PowerEvents.LidChanged += _ => _ui.Post(_ => UpdateClamshell(), null);
+            PowerEvents.PowerSchemeChanged += () => _ui.Post(_ => { if (!_disposed) ApplyPowerPlanSettings(); }, null);
             PowerEvents.Start();
 
             ApplyPowerPlanSettings();
@@ -72,35 +74,58 @@ namespace EHelper.Services
         #region Kapak kapalı çalışma
 
         /// <summary>
-        /// Şarjda ve harici monitör bağlıyken kapak kapatma işini "hiçbir şey" yapar. Koşul kapak kapalıyken biterse
-        /// bilgisayarı uyutur: laptop çantada açık kalmasın.
+        /// Şarjdayken kapak kapatma işini "hiçbir şey" yapar ve kapak kapalıyken boşta uykuyu engeller. Kapak
+        /// kapalıyken şarj kesilirse bilgisayarı uyutur: laptop çantada açık kalıp ısınmasın.
         /// </summary>
         public async void UpdateClamshell()
         {
             int version = ++_clamshellVersion;
             bool enabled = Settings.ClamshellMode && SupportsClamshell;
-            bool wanted = false;
-            if (enabled)
+            if (enabled && _clamshellActive && !IsPluggedIn())
             {
-                // Monitör takıp çıkarırken ara durumlar geçsin.
-                await Task.Delay(_clamshellActive ? 3000 : 500);
-                bool external = await Task.Run(DisplayRefreshService.HasExternalMonitor);
+                await Task.Delay(3000); // gevşek fiş, adaptör değişimi
                 if (_disposed || version != _clamshellVersion) return;
-                wanted = external && System.Windows.Forms.SystemInformation.PowerStatus.PowerLineStatus
-                    == System.Windows.Forms.PowerLineStatus.Online;
             }
 
-            if (wanted)
+            bool closed = PowerEventsService.IsLidClosed;
+            bool wasActive = _clamshellActive;
+            if (enabled && IsPluggedIn())
             {
                 _clamshellActive = _power.Override(WindowsPowerSettings.LidAction);
+                if (_clamshellActive && closed) _stayAwake ??= PowerRequest.Create(PowerRequest.Kind.System, "E-Helper: kapak kapalı çalışma");
+                else ReleaseStayAwake();
+                Record(closed, wasActive);
                 return;
             }
 
-            bool sleep = _clamshellActive && enabled && PowerEventsService.IsLidClosed && !_power.IsOriginallyZero(WindowsPowerSettings.LidAction);
+            bool sleep = wasActive && enabled && closed && !_power.IsOriginallyZero(WindowsPowerSettings.LidAction);
             _clamshellActive = false;
+            ReleaseStayAwake();
             _power.Restore(WindowsPowerSettings.LidAction);
+            if (enabled || wasActive) Record(closed, wasActive);
             if (sleep) Sleep();
         }
+
+        private void Record(bool closed, bool wasActive)
+        {
+            if (!closed && wasActive == _clamshellActive) return;
+            Diagnostics.Record("lid_closed_mode", new System.Collections.Generic.Dictionary<string, object?>
+            {
+                ["active"] = _clamshellActive,
+                ["lidClosed"] = closed,
+                ["pluggedIn"] = IsPluggedIn(),
+                ["stayAwake"] = _stayAwake is not null
+            });
+        }
+
+        private void ReleaseStayAwake()
+        {
+            _stayAwake?.Dispose();
+            _stayAwake = null;
+        }
+
+        private static bool IsPluggedIn() => System.Windows.Forms.SystemInformation.PowerStatus.PowerLineStatus
+            == System.Windows.Forms.PowerLineStatus.Online;
 
         private static void Sleep()
         {
@@ -152,6 +177,7 @@ namespace EHelper.Services
             _disposed = true;
             _copilotKey.Dispose();
             PowerEvents.Dispose();
+            ReleaseStayAwake();
             // Uygulama kapalıyken kimse izlemez; kapak ayarı kullanıcının değerine döner.
             _power.Restore(WindowsPowerSettings.LidAction);
         }
