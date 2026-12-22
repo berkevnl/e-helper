@@ -414,12 +414,17 @@
                         </StackPanel>
                         <Button x:Name="BtnPurgeRam" Grid.Column="1" MinWidth="76" VerticalAlignment="Center" Style="{StaticResource ModernBtnStyle}" Click="BtnPurgeRam_Click"/>
                     </Grid>
-                    <CheckBox x:Name="ChkPauseServices" Style="{StaticResource ModernCheckBoxStyle}" Margin="0,8,0,0" Click="ChkPauseServices_Click">
-                        <StackPanel>
-                            <TextBlock x:Name="TxtPauseServices" FontSize="11.5" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap"/>
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="TxtPauseServices" FontSize="11.5" Foreground="{DynamicResource TextPrimary}"/>
                             <TextBlock x:Name="TxtPauseServicesDesc" FontSize="10.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
-                    </CheckBox>
+                        <Button x:Name="BtnPauseServices" Grid.Column="1" MinWidth="76" VerticalAlignment="Center" Style="{StaticResource ModernBtnStyle}" Click="BtnPauseServices_Click"/>
+                    </Grid>
                 </StackPanel>
             </Border>
 

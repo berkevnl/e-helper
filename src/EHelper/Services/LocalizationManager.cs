@@ -93,10 +93,13 @@ namespace EHelper.Services
         public static string CareRam => IsTurkish ? "Bellek önbelleği" : "Memory cache";
         public static string CareRamDesc => IsTurkish ? "RAM doluyken oyun öncesi boşaltmak takılmayı azaltabilir. Uygulamalar kapanmaz." : "When RAM is full, emptying it before a game can reduce stutter. Apps stay open.";
         public static string CareRamButton => IsTurkish ? "Boşalt" : "Empty";
-        public static string CareServices => IsTurkish ? "Arka plan servislerini duraklat" : "Pause background services";
+        public static string CareServices => IsTurkish ? "Arka plan servisleri" : "Background services";
         public static string CareServicesDesc => IsTurkish
             ? "Telemetri, uyumluluk taraması ve çevrimdışı harita servisleri durur; günlük kullanım etkilenmez. E-Helper kapanınca geri gelir."
             : "Stops telemetry, compatibility scans and offline maps; everyday use is not affected. Restored when E-Helper closes.";
+        public static string CareServicesPause => IsTurkish ? "Duraklat" : "Pause";
+        public static string CareServicesResume => IsTurkish ? "Geri aç" : "Resume";
+        public static string CareServicesPaused => IsTurkish ? "Duraklatıldı. E-Helper kapanınca kendiliğinden geri gelir." : "Paused. Restored automatically when E-Helper closes.";
         public static string CareServicesNone => IsTurkish ? "Durdurulacak çalışan servis yok." : "No running service to stop.";
         public static string CareWorking => IsTurkish ? "Çalışıyor…" : "Working…";
         public static string CareFailed => IsTurkish ? "Yapılamadı." : "Could not be done.";

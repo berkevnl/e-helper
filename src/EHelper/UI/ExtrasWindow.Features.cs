@@ -100,8 +100,7 @@ namespace EHelper.UI
             TxtPurgeRamDesc.Text = LocalizationManager.CareRamDesc;
             BtnPurgeRam.Content = LocalizationManager.CareRamButton;
             TxtPauseServices.Text = LocalizationManager.CareServices;
-            TxtPauseServicesDesc.Text = LocalizationManager.CareServicesDesc;
-            ChkPauseServices.IsChecked = _features.ServicesPaused;
+            RefreshPausedServices();
 
             TxtKeysSection.Text = LocalizationManager.KeysSection;
             TxtCopilotKey.Text = LocalizationManager.CopilotKeyLabel;
@@ -157,16 +156,23 @@ namespace EHelper.UI
             BtnPurgeRam.IsEnabled = true;
         }
 
-        private async void ChkPauseServices_Click(object sender, RoutedEventArgs e)
+        private async void BtnPauseServices_Click(object sender, RoutedEventArgs e)
         {
-            bool pause = ChkPauseServices.IsChecked == true;
-            ChkPauseServices.IsEnabled = false;
+            bool pause = !_features.ServicesPaused;
+            BtnPauseServices.IsEnabled = false;
             TxtPauseServicesDesc.Text = LocalizationManager.CareWorking;
             await _features.SetServicesPausedAsync(pause);
-            ChkPauseServices.IsChecked = _features.ServicesPaused;
-            TxtPauseServicesDesc.Text = pause && !_features.ServicesPaused
-                ? LocalizationManager.CareServicesNone : LocalizationManager.CareServicesDesc;
-            ChkPauseServices.IsEnabled = true;
+            RefreshPausedServices();
+            if (pause && !_features.ServicesPaused) TxtPauseServicesDesc.Text = LocalizationManager.CareServicesNone;
+            BtnPauseServices.IsEnabled = true;
+        }
+
+        /// <summary>Duraklatılmışken aynı düğme servisleri geri açar.</summary>
+        private void RefreshPausedServices()
+        {
+            bool paused = _features.ServicesPaused;
+            BtnPauseServices.Content = paused ? LocalizationManager.CareServicesResume : LocalizationManager.CareServicesPause;
+            TxtPauseServicesDesc.Text = paused ? LocalizationManager.CareServicesPaused : LocalizationManager.CareServicesDesc;
         }
 
         #endregion
