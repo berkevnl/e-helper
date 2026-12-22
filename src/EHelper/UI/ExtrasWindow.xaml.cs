@@ -18,8 +18,8 @@ using SolidColorBrush = System.Windows.Media.SolidColorBrush;
 namespace EHelper.UI
 {
     /// <summary>
-    /// Ek Özellikler: Windows güç planı (performans modundan bağımsız), sistem seçenekleri, tuş ataması,
-    /// uyku aydınlatması ve hazır uygulama profilleri.
+    /// Ek Özellikler: Windows güç planı (performans modundan bağımsız), hızlı bakım, sistem seçenekleri,
+    /// tuş ataması ve hazır uygulama profilleri.
     /// Sol tarafta, ayarlar penceresi gibi açılır.
     /// </summary>
     public partial class ExtrasWindow : Window

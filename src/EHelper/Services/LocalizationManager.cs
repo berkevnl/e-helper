@@ -86,11 +86,27 @@ namespace EHelper.Services
         public static string OptCloseGpuAppsDesc => IsTurkish ? "Kapanmaları istenir, zorla kapatılmaz." : "Apps are asked to close, never forced.";
         public static string OptTopmost => IsTurkish ? "E-Helper'ı diğer pencerelerin üstünde tut" : "Keep E-Helper above other windows";
 
-        public static string SleepLightTitle => IsTurkish ? "Uyku aydınlatması" : "Sleep lighting";
-        public static string SleepLightDesc => IsTurkish
-            ? "Bilgisayar uyurken klavye kırmızı yanıp yavaşça söner. Uykuda klavye ışığını kesen modellerde görünmez."
-            : "The keyboard pulses red while the computer sleeps. Not visible on models that cut keyboard power during sleep.";
-        public static string SleepLightPreview => IsTurkish ? "Dene" : "Preview";
+        public static string CareSection => IsTurkish ? "Hızlı bakım" : "Quick maintenance";
+        public static string CareTemp => IsTurkish ? "Geçici dosyalar" : "Temporary files";
+        public static string CareTempDesc => IsTurkish ? "3 günden eski geçici dosyaları siler, diskte yer açar." : "Deletes temporary files older than 3 days to free disk space.";
+        public static string CareTempButton => IsTurkish ? "Temizle" : "Clean";
+        public static string CareRam => IsTurkish ? "Bellek önbelleği" : "Memory cache";
+        public static string CareRamDesc => IsTurkish ? "RAM doluyken oyun öncesi boşaltmak takılmayı azaltabilir. Uygulamalar kapanmaz." : "When RAM is full, emptying it before a game can reduce stutter. Apps stay open.";
+        public static string CareRamButton => IsTurkish ? "Boşalt" : "Empty";
+        public static string CareServices => IsTurkish ? "Arka plan servislerini duraklat" : "Pause background services";
+        public static string CareServicesDesc => IsTurkish
+            ? "Arama dizini, ön yükleme ve tanılama durur; disk ve işlemci rahatlar. E-Helper kapanınca geri gelir."
+            : "Stops search indexing, preloading and diagnostics to ease disk and CPU load. Restored when E-Helper closes.";
+        public static string CareServicesNone => IsTurkish ? "Durdurulacak çalışan servis yok." : "No running service to stop.";
+        public static string CareWorking => IsTurkish ? "Çalışıyor…" : "Working…";
+        public static string CareFailed => IsTurkish ? "Yapılamadı." : "Could not be done.";
+        public static string CareFreed(long bytes)
+        {
+            double mb = bytes / (1024.0 * 1024);
+            if (mb < 1) return IsTurkish ? "Zaten temiz." : "Already clean.";
+            string size = mb >= 1024 ? $"{mb / 1024:F1} GB" : $"{mb:F0} MB";
+            return IsTurkish ? $"{size} boşaltıldı." : $"{size} freed.";
+        }
 
         public static string KeysSection => IsTurkish ? "Tuş Atamaları" : "Key Assignments";
         public static string CopilotKeyLabel => IsTurkish ? "Copilot tuşu" : "Copilot key";

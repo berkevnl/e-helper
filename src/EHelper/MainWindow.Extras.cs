@@ -1,9 +1,7 @@
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Threading;
 using EHelper.Core;
@@ -12,15 +10,12 @@ using EHelper.Services;
 
 namespace EHelper
 {
-    /// <summary>Ek Özellikler'in ana pencere tarafı: Copilot tuşu işleri, uyku aydınlatması, Eko yardımcıları.</summary>
+    /// <summary>Ek Özellikler'in ana pencere tarafı: Copilot tuşu işleri, Eko yardımcıları.</summary>
     public partial class MainWindow
     {
         private const byte VkVolumeMute = 0xAD, VkMediaPlayPause = 0xB3;
-        private const int SleepLightPreviewMs = 8000;
 
         private ExtraFeatures _extras = null!;
-        private volatile bool _sleepLightActive;
-        private int _sleepLightVersion;
 
         /// <summary>Pencere açık değilken yapılan işler için kısa bildirim (tepsi simgesi).</summary>
         public Action<string>? NotifyUser { get; set; }
@@ -33,8 +28,8 @@ namespace EHelper
             Topmost = _config.CurrentSettings.KeepWindowOnTop;
             _extras = new ExtraFeatures(_config, new DispatcherSynchronizationContext(Dispatcher));
             _extras.CopilotActionRequested += RunCopilotAction;
-            _extras.PowerEvents.Suspending += OnSuspending;
-            _extras.PowerEvents.Resumed += OnResumed;
+            _extras.PowerEvents.Suspending += _fanCurve.Pause;
+            _extras.PowerEvents.Resumed += _fanCurve.Resume;
         }
 
         private void DisposeExtras()
@@ -100,86 +95,6 @@ namespace EHelper
             {
                 Diagnostics.Mark("copilot_key_open", false, ex.Message);
             }
-        }
-
-        #endregion
-
-        #region Sleep lighting
-
-        // Uykuda bilgisayar kod çalıştırmaz; yanıp sönmeyi klavye denetleyicisi (EC) kendi "nefes" moduyla yapar.
-        // Uygulama yalnızca uykudan hemen önce kırmızı nefes modunu yazar, uyanınca kullanıcının ışığını geri getirir.
-
-        private void OnSuspending()
-        {
-            _fanCurve.Pause();
-            if (!_config.CurrentSettings.SleepLighting) return;
-            // Windows bu çağrıyı bekler: yazma, uyku başlamadan biter.
-            Dispatcher.Invoke(ShowSleepLight, DispatcherPriority.Send, CancellationToken.None, TimeSpan.FromMilliseconds(1800));
-            if (PowerEventsService.IsModernStandby()) Dispatcher.InvokeAsync(KeepSleepLight);
-        }
-
-        /// <summary>
-        /// Modern Standby'a girerken denetleyici ışığı kesebilir. Uygulama yaklaşık 10 saniye uyanık kalıp kırmızı
-        /// ışığı yeniden yazar, sonra uykuya bırakır. Klasik uykuda (S3) işlemci durduğu için bu yapılamaz.
-        /// </summary>
-        private async void KeepSleepLight()
-        {
-            if (!_sleepLightActive) return;
-            int version = _sleepLightVersion;
-            using var request = PowerRequest.Create(PowerRequest.Kind.Execution, "E-Helper: uyku aydınlatması");
-            foreach (int delayMs in new[] { 1500, 3000, 5000 })
-            {
-                long due = Environment.TickCount64 + delayMs;
-                await Task.Delay(delayMs);
-                // Gecikme uzadıysa arada uyunmuştur; ışığa artık dokunulmaz.
-                if (version != _sleepLightVersion || !_sleepLightActive || Environment.TickCount64 - due > 2000) return;
-                bool ok = await Task.Run(() => _bridge.SetAllKeyboardLed(LedMode.Breathing, 2, 255, 0, 0));
-                Diagnostics.Record("sleep_light_rewrite", new Dictionary<string, object?> { ["ok"] = ok, ["afterMs"] = delayMs });
-                if (version != _sleepLightVersion && !_sleepLightActive) ApplyLedHardwareOnly(); // yazarken uyanıldı
-            }
-        }
-
-        private void OnResumed()
-        {
-            _fanCurve.Resume();
-            Dispatcher.InvokeAsync(RestoreLightAfterResume);
-        }
-
-        private async void RestoreLightAfterResume()
-        {
-            if (!_sleepLightActive) return;
-            RestoreAfterSleepLight();
-            // EC uyanırken durumunu sıfırlayabilir; açılıştaki gibi bir kez daha yazılır.
-            int version = _sleepLightVersion;
-            await Task.Delay(2000);
-            if (version == _sleepLightVersion && !_idleWatcher.IsSleeping) ApplyLedHardwareOnly();
-        }
-
-        private void ShowSleepLight()
-        {
-            _sleepLightVersion++;
-            StopActiveAnimation();
-            _sleepLightActive = true;
-            bool ok = _bridge.SetAllKeyboardLed(LedMode.Breathing, 2, 255, 0, 0);
-            Diagnostics.Record("sleep_light", new Dictionary<string, object?> { ["ok"] = ok, ["modernStandby"] = PowerEventsService.IsModernStandby() });
-            Diagnostics.Mark("sleep_light", ok, "uyku aydınlatması yazılamadı");
-        }
-
-        private void RestoreAfterSleepLight()
-        {
-            _sleepLightVersion++;
-            _sleepLightActive = false;
-            if (_idleWatcher.IsSleeping) _bridge.TurnOffAllLights();
-            else ApplyLedHardwareOnly();
-        }
-
-        /// <summary>Uyku ışığını birkaç saniye gösterir.</summary>
-        private async void PreviewSleepLight()
-        {
-            ShowSleepLight();
-            int version = _sleepLightVersion;
-            await Task.Delay(SleepLightPreviewMs);
-            if (version == _sleepLightVersion) RestoreAfterSleepLight();
         }
 
         #endregion

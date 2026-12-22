@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using EHelper.Core;
@@ -10,7 +11,7 @@ using OpenFileDialog = Microsoft.Win32.OpenFileDialog;
 
 namespace EHelper.UI
 {
-    /// <summary>Ek Özellikler: sistem seçenekleri, Copilot tuşu ve uyku aydınlatması.</summary>
+    /// <summary>Ek Özellikler: sekmeler, hızlı bakım, sistem seçenekleri ve Copilot tuşu.</summary>
     public partial class ExtrasWindow
     {
         private readonly ExtraFeatures _features;
@@ -26,7 +27,6 @@ namespace EHelper.UI
 
         public event Action? TopmostChanged;
         public event Action? NvidiaServicesChanged;
-        public event Action? SleepLightPreviewRequested;
 
         /// <summary>Eko ile ilgili seçenekler yalnız ekran kartı modu destekleniyorsa görünür.</summary>
         public bool ShowGpuOptions
@@ -46,9 +46,17 @@ namespace EHelper.UI
             PnlGeneral.Visibility = index == 0 ? Visibility.Visible : Visibility.Collapsed;
             PnlKeyboard.Visibility = index == 1 ? Visibility.Visible : Visibility.Collapsed;
             PnlProfiles.Visibility = index == 2 ? Visibility.Visible : Visibility.Collapsed;
-            SetChipSelected(BtnTabGeneral, index == 0);
-            SetChipSelected(BtnTabKeyboard, index == 1);
-            SetChipSelected(BtnTabProfiles, index == 2);
+            SetTabSelected(BtnTabGeneral, index == 0);
+            SetTabSelected(BtnTabKeyboard, index == 1);
+            SetTabSelected(BtnTabProfiles, index == 2);
+        }
+
+        /// <summary>Sekme, seçim kutularından farklı görünür: dolgusuz, altı vurgu renkli çizgili.</summary>
+        private static void SetTabSelected(Button tab, bool selected)
+        {
+            if (selected) tab.SetResourceReference(BorderBrushProperty, "AccentColor");
+            else tab.BorderBrush = System.Windows.Media.Brushes.Transparent;
+            tab.SetResourceReference(ForegroundProperty, selected ? "TextPrimary" : "TextMuted");
         }
 
         private void InitializeFeatures()
@@ -84,10 +92,16 @@ namespace EHelper.UI
             ChkStandbyNet.Visibility = _features.SupportsStandbyNetwork ? Visibility.Visible : Visibility.Collapsed;
             ChkClamshell.Visibility = _features.SupportsClamshell ? Visibility.Visible : Visibility.Collapsed;
 
-            TxtSleepLight.Text = LocalizationManager.SleepLightTitle;
-            TxtSleepLightDesc.Text = LocalizationManager.SleepLightDesc;
-            BtnSleepLightPreview.Content = LocalizationManager.SleepLightPreview;
-            ChkSleepLight.IsChecked = s.SleepLighting;
+            TxtCareSection.Text = LocalizationManager.CareSection;
+            TxtCleanTemp.Text = LocalizationManager.CareTemp;
+            TxtCleanTempDesc.Text = LocalizationManager.CareTempDesc;
+            BtnCleanTemp.Content = LocalizationManager.CareTempButton;
+            TxtPurgeRam.Text = LocalizationManager.CareRam;
+            TxtPurgeRamDesc.Text = LocalizationManager.CareRamDesc;
+            BtnPurgeRam.Content = LocalizationManager.CareRamButton;
+            TxtPauseServices.Text = LocalizationManager.CareServices;
+            TxtPauseServicesDesc.Text = LocalizationManager.CareServicesDesc;
+            ChkPauseServices.IsChecked = _features.ServicesPaused;
 
             TxtKeysSection.Text = LocalizationManager.KeysSection;
             TxtCopilotKey.Text = LocalizationManager.CopilotKeyLabel;
@@ -123,13 +137,39 @@ namespace EHelper.UI
             else if (sender == ChkTopmost) TopmostChanged?.Invoke();
         }
 
-        private void ChkSleepLight_Click(object sender, RoutedEventArgs e)
+        #region Hızlı bakım
+
+        private async void BtnCleanTemp_Click(object sender, RoutedEventArgs e)
         {
-            _config.CurrentSettings.SleepLighting = ChkSleepLight.IsChecked == true;
-            _config.SaveSettings();
+            BtnCleanTemp.IsEnabled = false;
+            TxtCleanTempDesc.Text = LocalizationManager.CareWorking;
+            long freed = await Task.Run(QuickMaintenance.CleanTempFiles);
+            TxtCleanTempDesc.Text = LocalizationManager.CareFreed(freed);
+            BtnCleanTemp.IsEnabled = true;
         }
 
-        private void BtnSleepLightPreview_Click(object sender, RoutedEventArgs e) => SleepLightPreviewRequested?.Invoke();
+        private async void BtnPurgeRam_Click(object sender, RoutedEventArgs e)
+        {
+            BtnPurgeRam.IsEnabled = false;
+            TxtPurgeRamDesc.Text = LocalizationManager.CareWorking;
+            long? freed = await Task.Run(QuickMaintenance.PurgeStandbyMemory);
+            TxtPurgeRamDesc.Text = freed is { } bytes ? LocalizationManager.CareFreed(bytes) : LocalizationManager.CareFailed;
+            BtnPurgeRam.IsEnabled = true;
+        }
+
+        private async void ChkPauseServices_Click(object sender, RoutedEventArgs e)
+        {
+            bool pause = ChkPauseServices.IsChecked == true;
+            ChkPauseServices.IsEnabled = false;
+            TxtPauseServicesDesc.Text = LocalizationManager.CareWorking;
+            await _features.SetServicesPausedAsync(pause);
+            ChkPauseServices.IsChecked = _features.ServicesPaused;
+            TxtPauseServicesDesc.Text = pause && !_features.ServicesPaused
+                ? LocalizationManager.CareServicesNone : LocalizationManager.CareServicesDesc;
+            ChkPauseServices.IsEnabled = true;
+        }
+
+        #endregion
 
         private void RefreshCopilotKey()
         {

@@ -57,9 +57,6 @@ namespace EHelper.Config
         public string? CopilotKeyAppPath { get; set; }
         /// <summary>Bu cihazda Copilot tuşuna en az bir kez basıldı.</summary>
         public bool CopilotKeySeen { get; set; }
-
-        /// <summary>Bilgisayar uyurken klavye kırmızı nefes modunda yanar.</summary>
-        public bool SleepLighting { get; set; }
         public string Language { get; set; } = "TR";
         public string ThemeAccentColor { get; set; } = "#22D3EE";
         public List<AppProfile> Profiles { get; set; } = new();

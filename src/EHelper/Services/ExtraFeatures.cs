@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -92,7 +93,7 @@ namespace EHelper.Services
             if (enabled && IsPluggedIn())
             {
                 _clamshellActive = _power.Override(WindowsPowerSettings.LidAction);
-                if (_clamshellActive && closed) _stayAwake ??= PowerRequest.Create(PowerRequest.Kind.System, "E-Helper: kapak kapalı çalışma");
+                if (_clamshellActive && closed) _stayAwake ??= PowerRequest.Create("E-Helper: kapak kapalı çalışma");
                 else ReleaseStayAwake();
                 Record(closed, wasActive);
                 return;
@@ -109,7 +110,7 @@ namespace EHelper.Services
         private void Record(bool closed, bool wasActive)
         {
             if (!closed && wasActive == _clamshellActive) return;
-            Diagnostics.Record("lid_closed_mode", new System.Collections.Generic.Dictionary<string, object?>
+            Diagnostics.Record("lid_closed_mode", new Dictionary<string, object?>
             {
                 ["active"] = _clamshellActive,
                 ["lidClosed"] = closed,
@@ -136,6 +137,42 @@ namespace EHelper.Services
         }
 
         [DllImport("user32.dll")] private static extern bool PostMessage(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam);
+
+        #endregion
+
+        #region Arka plan servisleri
+
+        private readonly SemaphoreSlim _servicesGate = new(1, 1);
+        private List<string> _pausedServices = new();
+
+        public bool ServicesPaused => _pausedServices.Count > 0;
+
+        /// <summary>Seçim kaydedilmez: uygulama kapanınca ya da bilgisayar yeniden başlayınca servisler geri gelir.</summary>
+        public async Task SetServicesPausedAsync(bool pause)
+        {
+            await _servicesGate.WaitAsync();
+            try
+            {
+                if (_disposed || pause == ServicesPaused) return;
+                if (pause)
+                {
+                    _pausedServices = await Task.Run(QuickMaintenance.PauseBackgroundServices);
+                    // Durdurulurken uygulama kapandıysa kimse geri açmaz.
+                    if (_disposed) await Task.Run(ResumeServices);
+                }
+                else await Task.Run(ResumeServices);
+            }
+            finally
+            {
+                _servicesGate.Release();
+            }
+        }
+
+        private void ResumeServices()
+        {
+            QuickMaintenance.ResumeBackgroundServices(_pausedServices);
+            _pausedServices = new();
+        }
 
         #endregion
 
@@ -180,6 +217,7 @@ namespace EHelper.Services
             ReleaseStayAwake();
             // Uygulama kapalıyken kimse izlemez; kapak ayarı kullanıcının değerine döner.
             _power.Restore(WindowsPowerSettings.LidAction);
+            if (ServicesPaused) Task.Run(ResumeServices).Wait(TimeSpan.FromSeconds(8));
         }
     }
 }

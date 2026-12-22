@@ -61,7 +61,6 @@ namespace EHelper
             {
                 Dispatcher.InvokeAsync(() =>
                 {
-                    if (_sleepLightActive) return; // uyanınca doğru durum yeniden yazılır
                     if (isIdle)
                     {
                         // Keyboard sleep: turn off backlight without clearing user settings
@@ -434,7 +433,6 @@ namespace EHelper
             extras.ShowGpuOptions = _gpuReading is not null;
             extras.TopmostChanged += () => Topmost = _config.CurrentSettings.KeepWindowOnTop;
             extras.NvidiaServicesChanged += ApplyNvidiaServices;
-            extras.SleepLightPreviewRequested += PreviewSleepLight;
             WindowPlacement.AttachBeside(extras);
             extras.ShowDialog();
         }
@@ -784,7 +782,7 @@ namespace EHelper
 
         private void ApplyLedHardwareOnly()
         {
-            if (!_isInitialized || _sleepLightActive) return;
+            if (!_isInitialized) return;
 
             if (_state.LedBrightness == 0)
             {

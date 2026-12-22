@@ -267,6 +267,30 @@
             </Setter>
         </Style>
 
+        <!-- Pencere bölümleri: seçim kutusu değil, altı çizgili sekme -->
+        <Style x:Key="TabStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="0,0,0,2">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource CardBg}"/></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource CardBg}"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="ModernBtnStyle" TargetType="Button">
             <Setter Property="Background" Value="{DynamicResource CardHoverBg}"/>
             <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
@@ -334,11 +358,13 @@
             </Grid>
 
             <!-- Sekmeler: pencere kısa kalsın diye bölümler ayrı -->
-            <UniformGrid DockPanel.Dock="Top" Rows="1" Margin="-3,0,-3,12">
-                <Button x:Name="BtnTabGeneral" Style="{StaticResource ChipStyle}" Height="28" Margin="3,0" Click="BtnTab_Click"/>
-                <Button x:Name="BtnTabKeyboard" Style="{StaticResource ChipStyle}" Height="28" Margin="3,0" Click="BtnTab_Click"/>
-                <Button x:Name="BtnTabProfiles" Style="{StaticResource ChipStyle}" Height="28" Margin="3,0" Click="BtnTab_Click"/>
+            <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1" Margin="0,-4,0,12">
+            <UniformGrid Rows="1" Margin="0,0,0,-1">
+                <Button x:Name="BtnTabGeneral" Style="{StaticResource TabStyle}" Click="BtnTab_Click"/>
+                <Button x:Name="BtnTabKeyboard" Style="{StaticResource TabStyle}" Click="BtnTab_Click"/>
+                <Button x:Name="BtnTabProfiles" Style="{StaticResource TabStyle}" Click="BtnTab_Click"/>
             </UniformGrid>
+            </Border>
 
             <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
             <StackPanel>
@@ -359,6 +385,41 @@
                         <Button x:Name="BtnPlanBalanced" Grid.Column="2" Style="{StaticResource ChipStyle}" Click="BtnPlanBalanced_Click"/>
                         <Button x:Name="BtnPlanHigh" Grid.Column="4" Style="{StaticResource ChipStyle}" Click="BtnPlanHigh_Click"/>
                     </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Hızlı bakım -->
+            <Border Background="{DynamicResource CardBg}" CornerRadius="8" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" Padding="14,10" Margin="0,0,0,8">
+                <StackPanel>
+                    <TextBlock x:Name="TxtCareSection" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="TxtCleanTemp" FontSize="11.5" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock x:Name="TxtCleanTempDesc" FontSize="10.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button x:Name="BtnCleanTemp" Grid.Column="1" MinWidth="76" VerticalAlignment="Center" Style="{StaticResource ModernBtnStyle}" Click="BtnCleanTemp_Click"/>
+                    </Grid>
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="TxtPurgeRam" FontSize="11.5" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock x:Name="TxtPurgeRamDesc" FontSize="10.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button x:Name="BtnPurgeRam" Grid.Column="1" MinWidth="76" VerticalAlignment="Center" Style="{StaticResource ModernBtnStyle}" Click="BtnPurgeRam_Click"/>
+                    </Grid>
+                    <CheckBox x:Name="ChkPauseServices" Style="{StaticResource ModernCheckBoxStyle}" Margin="0,8,0,0" Click="ChkPauseServices_Click">
+                        <StackPanel>
+                            <TextBlock x:Name="TxtPauseServices" FontSize="11.5" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="TxtPauseServicesDesc" FontSize="10.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </CheckBox>
                 </StackPanel>
             </Border>
 
@@ -432,25 +493,6 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock x:Name="TxtCopilotApp" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,10,0"/>
                         <Button x:Name="BtnCopilotApp" Grid.Column="1" Style="{StaticResource ModernBtnStyle}" Click="BtnCopilotApp_Click"/>
-                    </Grid>
-                </StackPanel>
-            </Border>
-
-            <!-- Uyku aydınlatması -->
-            <Border Background="{DynamicResource CardBg}" CornerRadius="8" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" Padding="14,10" Margin="0,0,0,8">
-                <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <CheckBox x:Name="ChkSleepLight" Style="{StaticResource ModernCheckBoxStyle}" Margin="0,0,10,0" Click="ChkSleepLight_Click">
-                            <StackPanel>
-                                <TextBlock x:Name="TxtSleepLight" FontSize="11.5" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap"/>
-                                <TextBlock x:Name="TxtSleepLightDesc" FontSize="10.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
-                            </StackPanel>
-                        </CheckBox>
-                        <Button x:Name="BtnSleepLightPreview" Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource ModernBtnStyle}" Click="BtnSleepLightPreview_Click"/>
                     </Grid>
                 </StackPanel>
             </Border>

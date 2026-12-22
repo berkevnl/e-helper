@@ -33,7 +33,7 @@ namespace EHelper.Services
             });
         }
 
-        private static void ForEachService(string filter, Action<ManagementObject> action)
+        internal static void ForEachService(string filter, Action<ManagementObject> action, string logKey = "nvidia_services")
         {
             try
             {
@@ -45,14 +45,14 @@ namespace EHelper.Services
             }
             catch (Exception ex) when (ex is ManagementException or System.Runtime.InteropServices.COMException)
             {
-                Diagnostics.Mark("nvidia_services", false, ex.Message);
+                Diagnostics.Mark(logKey, false, ex.Message);
             }
         }
 
-        private static bool Invoke(ManagementObject service, string method)
+        internal static bool Invoke(ManagementObject service, string method, string logKey = "nvidia_services")
         {
             bool ok = Convert.ToUInt32(service.InvokeMethod(method, null)) == 0;
-            Diagnostics.Mark("nvidia_services", ok, $"{method} başarısız: {service["Name"]}");
+            Diagnostics.Mark(logKey, ok, $"{method} başarısız: {service["Name"]}");
             return ok;
         }
 
