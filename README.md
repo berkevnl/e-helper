@@ -69,18 +69,37 @@ Ayarlar `%LOCALAPPDATA%\E-Helper\config.json` dosyasında saklanır.
 - **Sessiz**, **Dengeli** ve **Turbo** modları doğrudan EC'ye yazılır.
 - Her modun kendi fan eğrisi vardır. İki fan da CPU ve GPU'nun en sıcak olanına göre çalışır, böylece birlikte hızlanır.
 - **Özel fan modları:** **Özel** kartı bir eğri düzenleyici açar (CPU ve GPU için sıcaklıktan fan yüzdesine). Özel modlar profillerde yeniden kullanılabilir.
+- **Uyku:** Bilgisayar uykuya girerken fanlar EC'nin otomatik kontrolüne bırakılır, uyanınca eğri yeniden uygulanır.
 - Windows güç planı performans modundan bağımsızdır; **Ek Özellikler** veya profil üzerinden ayarlanır.
 
 ### Ekran kartı modu ve ekran
-- **Eko** (yalnız dahili), **Standart** (ikisi birlikte) ve **Ultimate** (yalnız NVIDIA, MUX). Yalnız BIOS mod bildiriyorsa görünür; Ultimate yeniden başlatma ister.
+| Mod | Çalışan ekran kartı | Bilmeniz gerekenler |
+| :--- | :--- | :--- |
+| **Eko** | Yalnız dahili | NVIDIA kapanır, HDMI çıkışı çalışmaz. HDMI kablosu takılıyken geçilmez. |
+| **Standart** | İkisi birlikte | NVIDIA gerektiğinde çalışır. Eko'dan döndükten sonra, oyuna girmeden önce yeniden başlatın; fanlar GPU sıcaklığını ancak o zaman görür. |
+| **Ultimate** | Yalnız NVIDIA (MUX) | Açarken de kapatırken de bilgisayar yeniden başlatılır. |
+
+- Bölüm yalnız BIOS ekran kartı modunu bildiriyorsa görünür.
+- Sistem diskinde BitLocker açıksa Ultimate'a geçiş ve Ultimate'tan çıkış yapılmaz; Windows kurtarma anahtarı isteyebilir.
 - Dahili ekranın yenileme hızı: **Otomatik** (şarjda en yüksek, pilde 60 Hz), 60 Hz veya en yüksek. Yalnız Windows birden fazla hız sunuyorsa görünür.
 
 ### Ek Özellikler
 - Windows güç planı: Tasarruf, Dengeli veya Yüksek performans. Pencere, o anda etkin olan planı gösterir.
-- Sistem seçenekleri: şarjda PCIe güç tasarrufunu kapatma, uykuda interneti kapatma (Modern Standby), şarjdayken kapak kapalı çalışma, Eko'da NVIDIA servislerini durdurma ve GPU uygulamalarını kapatma, pencereyi üstte tutma. Desteklenmeyen seçenek görünmez.
-- Copilot tuşu ataması: uygulama açma, performans modu, ekran alıntısı, ses, medya, klavye ışığı veya hiçbir şey.
-- Hızlı bakım: eski geçici dosyaları silme, bellek önbelleğini boşaltma, telemetri, uyumluluk taraması ve çevrimdışı harita servislerini geçici olarak duraklatma.
 - Hazır profiller: uygulama profillerini ekleyin, düzenleyin veya silin.
+- **Copilot tuşu ataması:** uygulama açma, E-Helper'ı açma, performans modu, ekran alıntısı, sesi kapatma, oynat/duraklat, klavye ışığı veya hiçbir şey. Atama yapılmadıkça tuş Windows'a bırakılır.
+
+**Sistem seçenekleri** (desteklenmeyen seçenek görünmez)
+- Şarjda PCIe güç tasarrufunu kapatma.
+- Uykuda interneti kapatma (yalnız Modern Standby kullanan cihazlarda).
+- Şarjdayken kapak kapalı çalışma. Kapak kapalıyken şarj çıkarılırsa bilgisayar uyur; E-Helper kapanınca kapak ayarı eski hâline döner.
+- Eko'da NVIDIA servislerini durdurma. Standart'a dönünce yeniden başlatılırlar.
+- Eko'ya geçerken oyun ve GPU uygulamalarını kapatma. Kapanmaları istenir, zorla kapatılmaz.
+- E-Helper'ı diğer pencerelerin üstünde tutma.
+
+**Hızlı bakım** (yalnız siz düğmeye basınca çalışır)
+- **Geçici dosyalar:** 3 günden eski geçici dosyaları siler.
+- **Bellek önbelleği:** Windows'un bekleyen belleğini boşaltır; açık uygulamalar kapanmaz.
+- **Arka plan servisleri:** Windows'un telemetri, uyumluluk taraması ve çevrimdışı harita servislerini duraklatır. **Geri aç** düğmesiyle, E-Helper kapanınca veya bilgisayar yeniden başlayınca geri gelirler.
 
 ### Canlı donanım verileri
 - İşlemci ve ekran kartı sıcaklığı, fan hızı (RPM) ve kullanım oranı.
@@ -129,7 +148,7 @@ E-Helper, Quanta ACPI/WMI EC arayüzünü kullanan **Casper Excalibur** laptopla
 **Gereksinimler**
 - Windows 10 veya 11 (64-bit).
 - Yönetici izni. Windows, ACPI WMI erişimi için bunu zorunlu tutar.
-- NVIDIA ekran kartı isteğe bağlıdır; yalnızca GPU sıcaklığı ve kullanım verileri için kullanılır.
+- NVIDIA ekran kartı isteğe bağlıdır; GPU sıcaklığı, kullanım verileri ve ekran kartı modu için gerekir.
 
 ## Nasıl Çalışır
 
@@ -148,8 +167,9 @@ E-Helper, Quanta ACPI/WMI EC arayüzünü kullanan **Casper Excalibur** laptopla
 
 - **EC köprüsü:** Komutlar `RW_GMWMI` WMI sınıfı üzerinden `SMI_STRUCT_S` paketleri olarak gönderilir.
   - `0xFA00` okuma · `0xFB00` yazma
-  - Alt fonksiyonlar: `0x0100` LED · `0x0200` CPU/GPU verileri · `0x0205` fan hızı · `0x0206` fan kontrolü · `0x0300` güç modu
+  - Alt fonksiyonlar: `0x0100` LED · `0x0200` CPU/GPU verileri · `0x0203` ekran kartı modu · `0x0205` fan hızı · `0x0206` fan kontrolü · `0x0300` güç modu
 - **NVML:** `nvml.dll` çalışma anında yüklenir. NVIDIA sürücüsü yoksa GPU değerleri atlanır.
+- **Ekran kartı modu:** BIOS modu bildirmiyorsa hiçbir şey yazılmaz. Eko'da NVIDIA aygıtı ayrıca Windows'un `pnputil` aracıyla devre dışı bırakılır.
 - **Başlangıç:** `HighestAvailable` yetkili bir zamanlanmış görev, E-Helper'ı oturum açılışında başlatır. EC açılış sırasında durumunu sıfırlayabildiği için kayıtlı ayarlar kısa bir süre sonra yeniden uygulanır.
 - **Bellek:** Panel gizlendiğinde çalışma belleği küçültülür; tepsideki bellek kullanımı düşük kalır.
 - **Gizlilik:** Otomatik yapılan tek ağ isteği, GitHub Releases API'sine yapılan güncelleme kontrolüdür. **Veri Gönder** yalnızca raporu `%LOCALAPPDATA%\E-Helper\diagnostics\` altına kaydeder ve tarayıcıda önceden doldurulmuş bir GitHub issue sayfası açar; kendiliğinden hiçbir şey yüklemez. Rapor kullanıcı adı, bilgisayar adı veya dosya yolu içermez.
@@ -178,13 +198,14 @@ Uygulama sürümü yalnızca `src/EHelper/EHelper.csproj` içinde tanımlıdır.
 src/EHelper/
 ├── Core/          Temel tipler: güç/LED enum'ları, FanCurve, IHardwareProvider, AppProfile, donanım algılama
 ├── Hardware/
-│   ├── Casper/      ACPI WMI üzerinden EC köprüsü, SMI paket yapısı, Windows güç planları
+│   ├── Casper/      ACPI WMI üzerinden EC köprüsü, SMI paket yapısı, ekran kartı modu, Windows güç planları
 │   ├── Common/      NVIDIA NVML entegrasyonu
 │   └── Simulation/  Desteklenmeyen cihazlarda kullanılan simülasyon sağlayıcısı
-├── Services/      Telemetri, profil izleyici, klavye uyku zamanlayıcısı, güncelleyici,
-│                  başlangıç görevi, dil desteği, bellek optimizasyonu
+├── Services/      Telemetri, fan eğrisi, profil izleyici, klavye uyku zamanlayıcısı, güncelleyici,
+│                  başlangıç görevi, dil desteği, bellek optimizasyonu, ekran yenileme hızı,
+│                  sistem seçenekleri, güç/kapak olayları, Copilot tuşu, hızlı bakım
 ├── Config/        Ayar modeli ve config.json kaydı
-├── UI/            Ayarlar, profil düzenleyici, renk seçici, tepsi simgesi, tema yardımcıları
+├── UI/            Ayarlar, Ek Özellikler, fan eğrisi ve profil düzenleyici, renk seçici, tepsi simgesi, tema yardımcıları
 ├── MainWindow.*   Tepsi kontrol paneli
 └── App.*          Başlatma, tek örnek kontrolü, servislerin bağlanması
 scripts/build-and-sign.ps1   Bağımsız ve framework'e bağlı exe'leri ile release ZIP'ini üretir

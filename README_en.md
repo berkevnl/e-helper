@@ -69,18 +69,37 @@ Settings are stored in `%LOCALAPPDATA%\E-Helper\config.json`.
 - **Silent**, **Balanced** and **Turbo** modes are written directly to the EC.
 - Each mode has a built-in fan curve. Both fans follow the hotter of the CPU and GPU, so they speed up together.
 - Custom fan modes: the **Custom** card opens a curve editor (temperature to fan percent, separately for CPU and GPU). Custom modes can be reused by profiles.
+- Sleep: the fans are handed back to the EC's automatic control when the computer goes to sleep, and the curve is applied again after wake.
 - The Windows power plan is independent of the performance mode. Set it in **Extras** or per profile.
 
 ### GPU mode and display
-- **Eco** (integrated only), **Standard** (both) and **Ultimate** (NVIDIA only, MUX). Shown only if the BIOS reports a mode; Ultimate needs a restart.
+| Mode | Active GPU | Good to know |
+| :--- | :--- | :--- |
+| **Eco** | Integrated only | NVIDIA is switched off and HDMI output does not work. Not available while an HDMI cable is plugged in. |
+| **Standard** | Both | NVIDIA runs when needed. After coming back from Eco, restart before gaming; only then can the fans see the GPU temperature. |
+| **Ultimate** | NVIDIA only (MUX) | The computer restarts both when you turn it on and when you turn it off. |
+
+- The section is shown only if the BIOS reports a GPU mode.
+- If BitLocker is on for the system drive, switching to or from Ultimate is refused, because Windows could ask for the recovery key.
 - Internal display refresh rate: **Auto** (highest when plugged in, 60 Hz on battery), 60 Hz or highest. Shown only if Windows offers more than one rate.
 
 ### Extras
 - Windows power plan: Power saver, Balanced or High performance. The window shows the plan that is active right now.
-- System options: PCIe power saving off when plugged in, internet off during sleep (Modern Standby), lid-closed use while plugged in, stopping NVIDIA services and closing GPU apps for Eco, keeping the window on top. Unsupported options are hidden.
-- Copilot key assignment: open an app, performance mode, screenshot, sound, media, keyboard light or nothing.
-- Quick maintenance: delete old temporary files, empty the memory cache, temporarily pause telemetry, compatibility scan and offline map services.
 - Ready profiles: add, edit or remove application profiles.
+- **Copilot key assignment:** open an app, open E-Helper, performance mode, screenshot, mute, play/pause, keyboard light or nothing. Until you assign something, the key is left to Windows.
+
+**System options** (unsupported options are hidden)
+- Turn off PCIe power saving when plugged in.
+- Turn off internet during sleep (only on devices that use Modern Standby).
+- Keep running with the lid closed while plugged in. If the charger is unplugged with the lid closed, the computer sleeps; the lid setting is restored when E-Helper closes.
+- Stop NVIDIA services in Eco. They are started again when you return to Standard.
+- Close games and GPU apps when switching to Eco. Apps are asked to close, never forced.
+- Keep E-Helper above other windows.
+
+**Quick maintenance** (runs only when you press a button)
+- **Temporary files:** deletes temporary files older than 3 days.
+- **Memory cache:** empties Windows standby memory; open apps stay open.
+- **Background services:** pauses the Windows telemetry, compatibility scan and offline map services. They come back when you press **Resume**, close E-Helper or restart the computer.
 
 ### Live telemetry
 - CPU and GPU temperature, fan speed (RPM) and usage.
@@ -129,7 +148,7 @@ E-Helper targets **Casper Excalibur** laptops that use the Quanta ACPI/WMI EC in
 **Requirements**
 - Windows 10 or 11 (64-bit).
 - Administrator rights. Windows requires them for ACPI WMI access.
-- An NVIDIA GPU is optional; it is only used for GPU temperature and usage readings.
+- An NVIDIA GPU is optional; it is needed for GPU temperature and usage readings and for the GPU mode.
 
 ## How it works
 
@@ -148,8 +167,9 @@ E-Helper targets **Casper Excalibur** laptops that use the Quanta ACPI/WMI EC in
 
 - **EC bridge:** commands are sent as `SMI_STRUCT_S` packets through the `RW_GMWMI` WMI class.
   - `0xFA00` read · `0xFB00` write
-  - Sub-functions: `0x0100` LED · `0x0200` CPU/GPU telemetry · `0x0205` fan speed · `0x0206` fan override · `0x0300` power mode
+  - Sub-functions: `0x0100` LED · `0x0200` CPU/GPU telemetry · `0x0203` GPU mode · `0x0205` fan speed · `0x0206` fan override · `0x0300` power mode
 - **NVML:** `nvml.dll` is loaded at runtime. If no NVIDIA driver is present, GPU readings are skipped.
+- **GPU mode:** nothing is written if the BIOS does not report a mode. In Eco the NVIDIA device is also disabled with the Windows `pnputil` tool.
 - **Startup:** a scheduled task with `HighestAvailable` run level starts E-Helper at logon. Saved settings are re-applied shortly afterwards, because the EC can reset its state during boot.
 - **Memory:** the working set is trimmed when the panel is hidden, keeping the tray footprint small.
 - **Privacy:** the only automatic network request is the update check against the GitHub Releases API. **Send data** only saves a report under `%LOCALAPPDATA%\E-Helper\diagnostics\` and opens a pre-filled GitHub issue page in your browser; it never uploads anything by itself. The report contains no user name, PC name or file paths.
@@ -178,13 +198,14 @@ The application version is defined once, in `src/EHelper/EHelper.csproj`.
 src/EHelper/
 ├── Core/          Domain types: power/LED enums, FanCurve, IHardwareProvider, AppProfile, hardware detection
 ├── Hardware/
-│   ├── Casper/      EC bridge over ACPI WMI, SMI packet layout
+│   ├── Casper/      EC bridge over ACPI WMI, SMI packet layout, GPU mode
 │   ├── Common/      NVIDIA NVML interop
 │   └── Simulation/  Mock provider used on unsupported machines
-├── Services/      Telemetry polling, profile watcher, keyboard idle timer, updater,
-│                  startup task, localization, memory trimming
+├── Services/      Telemetry polling, fan curve, profile watcher, keyboard idle timer, updater,
+│                  startup task, localization, memory trimming, display refresh rate,
+│                  system options, power/lid events, Copilot key, quick maintenance
 ├── Config/        Settings model and config.json persistence
-├── UI/            Settings, profile editor, color picker, tray icon, theme helpers
+├── UI/            Settings, Extras, fan curve and profile editors, color picker, tray icon, theme helpers
 ├── MainWindow.*   Tray flyout panel
 └── App.*          Startup, single-instance handling, service wiring
 scripts/build-and-sign.ps1   Builds standalone and framework-dependent binaries and the release ZIP

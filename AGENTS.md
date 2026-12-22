@@ -16,7 +16,7 @@ Okuduğunu doğrula: göreve başlarken kullanıcıya hangi belgeleri okuduğunu
 
 ## 2. Proje özeti
 
-- **Ne:** E-Helper, Casper Excalibur oyun laptopları için hafif, açık kaynak (GPL-3.0) donanım kontrol aracıdır. Güç profilleri, fan okuma/kontrolü, 3 bölgeli klavye RGB, telemetri.
+- **Ne:** E-Helper, Casper Excalibur oyun laptopları için hafif, açık kaynak (GPL-3.0) donanım kontrol aracıdır. Güç profilleri, fan okuma/kontrolü, ekran kartı modu, ekran yenileme hızı, 3 bölgeli klavye RGB, sistem seçenekleri ve hızlı bakım, donanım verileri.
 - **Felsefe:** kurulumsuz, arka plan servisi yok, **telemetri yok**, düşük RAM/CPU.
 - **Windows (`src/EHelper/`):** C# / .NET 8 (`net8.0-windows`, win-x64), WPF + WinForms (tray), `System.Management` (WMI). EC erişimi ACPI WMI SMI komutlarıyla (okuma `0xFA00`, yazma `0xFB00`), GPU için `nvml.dll`.
 - **Linux (`linux/`):** deneysel yerel port; .NET 10 / Avalonia, ayrı Excalibur WMI kernel modülü (DKMS), kurulum betikleri, kendi CI'ı.
@@ -27,9 +27,10 @@ Okuduğunu doğrula: göreve başlarken kullanıcıya hangi belgeleri okuduğunu
 src/EHelper/
   Core/        enum'lar, IHardwareProvider, algılama, telemetri modelleri
   Hardware/    Casper/ (gerçek sağlayıcı), Common/, Simulation/ (donanımsız test)
-  Services/    monitör, profil izleyici, klavye idle, güncelleme, startup, bellek, yerelleştirme
+  Services/    monitör, fan eğrisi, profil izleyici, klavye idle, güncelleme, startup, bellek, yerelleştirme,
+               ekran Hz, sistem seçenekleri (ExtraFeatures), güç/kapak olayları, Copilot tuşu, hızlı bakım
   Config/      ayarlar + kalıcılık
-  UI/          tray, ayarlar, profil/renk pencereleri
+  UI/          tray, ayarlar, Ek Özellikler, fan eğrisi, profil/renk pencereleri
   MainWindow   flyout
 linux/         Linux portu (src/, tests/, drivers/, packaging/, scripts/, docs/) — PR #2 birleşince gelir
 .github/       CI workflow'ları ve PR şablonu (Linux CI de PR #2 ile gelir)
@@ -89,6 +90,8 @@ python3 tests/test_driver.py
 
 - Yazılan her değeri uygulama içinde sınırla ve doğrula (renk, parlaklık, güç planı aralığı vb.). Mümkünse yazma sonrası geri oku.
 - Aygıt/yol adlarını kullanıcı girdisinden doğrudan yola çevirme; taranan listeyle eşleştir.
+- Ekran kartı modu (SMI `0x0203`) yalnız BIOS modu bildiriyorsa yazılır; bu kontrolü, HDMI ve BitLocker engellerini kaldırma.
+- Windows ayarını ya da servisini değiştiren özellik eski durumu geri getirebilmeli (`PowerSettingBackup`, `StoppedNvidiaServices` örnekleri).
 - Model/BIOS kontrolü tam eşleşme olmalı. Test edilmemiş modele yazma yolu açma.
 - İzin kapsamını daraltarak tasarla; verdiğin izni kaldırma yolunu da ekle.
 - Gerçek donanım davranışı için CI yeterli değildir. Donanıma etki eden değişiklikte PR'a gerçek cihaz kanıtı gerektiğini kullanıcıya hatırlat ([CONTRIBUTING.md](CONTRIBUTING.md) → "Donanım değişikliği ve test kanıtı"). Kanıt uydurma; yoksa "kanıt yok" diye yaz.
