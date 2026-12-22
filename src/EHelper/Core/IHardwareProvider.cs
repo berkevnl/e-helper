@@ -20,5 +20,9 @@ namespace EHelper.Core
         bool SetAllKeyboardLed(LedMode mode, byte brightness, byte r, byte g, byte b);
         bool SetKeyboardTripleZone(byte brightness, (byte r, byte g, byte b) left, (byte r, byte g, byte b) center, (byte r, byte g, byte b) right);
         bool TurnOffAllLights();
+        /// <summary>BIOS'un bildirdiği ekran kartı modu; cihaz mod değiştirmeyi desteklemiyorsa null.</summary>
+        GpuModeReading? GetGpuMode();
+        /// <summary>Ekran kartı modunu değiştirir. Birkaç saniye sürebilir.</summary>
+        GpuSwitchResult SetGpuMode(GpuMode mode);
     }
 }

@@ -8,7 +8,6 @@ namespace EHelper.Core
         byte MaxBrightnessLevel = 2,
         bool HasManualFanControl = false,
         int FanCount = 2,
-        bool HasGpuModeSwitch = false,
         IReadOnlyList<PowerMode>? SupportedPowerModes = null,
         IReadOnlyList<LedMode>? SupportedLedModes = null
     );

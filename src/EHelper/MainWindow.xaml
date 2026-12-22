@@ -422,6 +422,7 @@
             CornerRadius="12"
             Margin="8">
 
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
         <Grid Margin="16,14">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/> <!-- 0: Header -->
@@ -473,7 +474,8 @@
             <!-- ========================================== -->
             <!-- 3: GÜÇ SEÇENEKLERİ KARTLARI (3'lü Grid)   -->
             <!-- ========================================== -->
-            <Grid Grid.Row="3" Margin="0,0,0,14">
+            <StackPanel Grid.Row="3">
+            <Grid Margin="0,0,0,14">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="6"/>
@@ -533,6 +535,70 @@
                     </StackPanel>
                 </Button>
             </Grid>
+
+                <!-- Ekran kartı modu: yalnızca BIOS mod bildiriyorsa görünür -->
+                <StackPanel x:Name="SectionGpuMode" Margin="0,0,0,14" Visibility="Collapsed">
+                    <Grid Margin="0,0,0,8">
+                        <TextBlock x:Name="TxtHeaderGpuMode" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                        <TextBlock x:Name="TxtGpuModeCurrent" FontSize="10.5" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Right"/>
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="6"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="6"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" x:Name="BtnGpuEco" Height="32" Style="{StaticResource SegmentButtonStyle}" Click="BtnGpuEco_Click">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Viewbox Width="13" Height="13" Margin="0,0,6,0">
+                                    <Path Data="{StaticResource IconEco}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6"/>
+                                </Viewbox>
+                                <TextBlock x:Name="TxtGpuEco"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Column="2" x:Name="BtnGpuStandard" Height="32" Style="{StaticResource SegmentButtonStyle}" Click="BtnGpuStandard_Click">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Viewbox Width="13" Height="13" Margin="0,0,6,0">
+                                    <Path Data="{StaticResource IconRam}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6"/>
+                                </Viewbox>
+                                <TextBlock x:Name="TxtGpuStandard"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Column="4" x:Name="BtnGpuUltimate" Height="32" Style="{StaticResource SegmentButtonStyle}" Click="BtnGpuUltimate_Click">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Viewbox Width="13" Height="13" Margin="0,0,6,0">
+                                    <Path Data="{StaticResource IconTurbo}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                </Viewbox>
+                                <TextBlock x:Name="TxtGpuUltimate"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                    <TextBlock x:Name="TxtGpuModeStatus" FontSize="10.5" Foreground="{DynamicResource AccentAmber}"
+                               TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed"/>
+                </StackPanel>
+
+                <!-- Ekran yenileme hızı: dahili ekran birden fazla hız destekliyorsa görünür -->
+                <StackPanel x:Name="SectionDisplay" Margin="0,0,0,14" Visibility="Collapsed">
+                    <Grid Margin="0,0,0,8">
+                        <TextBlock x:Name="TxtHeaderDisplay" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                        <TextBlock x:Name="TxtDisplayCurrent" FontSize="10.5" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Right"/>
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="6"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="6"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" x:Name="BtnHzAuto" Style="{StaticResource SegmentButtonStyle}" Click="BtnHzAuto_Click"/>
+                        <Button Grid.Column="2" x:Name="BtnHzLow" Style="{StaticResource SegmentButtonStyle}" Click="BtnHzLow_Click"/>
+                        <Button Grid.Column="4" x:Name="BtnHzHigh" Style="{StaticResource SegmentButtonStyle}" Click="BtnHzHigh_Click"/>
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
 
             <!-- ========================================== -->
             <!-- 4: SİSTEM KAYNAKLARI BAŞLIĞI              -->
@@ -1063,5 +1129,6 @@
                 </StackPanel>
             </Grid>
         </Grid>
+        </ScrollViewer>
     </Border>
 </Window>

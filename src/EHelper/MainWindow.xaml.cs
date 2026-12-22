@@ -85,6 +85,7 @@ namespace EHelper
             StartHardwareSync();
 
             SubscribeTelemetry();
+            InitializeDisplaySections();
             TriggerBackgroundUpdateCheck();
         }
 
@@ -258,6 +259,8 @@ namespace EHelper
         public void PositionBottomRight()
         {
             var workArea = SystemParameters.WorkArea;
+            // Küçük ekranlarda ek bölümler taşmasın: içerik kaydırılır.
+            MaxHeight = workArea.Height - 16;
             double w = !double.IsNaN(Width) && Width > 0 ? Width : (ActualWidth > 0 ? ActualWidth : 435);
             
             if (ActualHeight <= 0)
@@ -280,6 +283,8 @@ namespace EHelper
             else
             {
                 UpdateSystemResourcesUI();
+                RefreshGpuSection();
+                RefreshDisplaySection(applyAuto: false);
                 Show();
                 PositionBottomRight();
                 Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, new Action(PositionBottomRight));
@@ -298,6 +303,7 @@ namespace EHelper
         {
             StopActiveAnimation();
             _idleWatcher?.Dispose();
+            DisposeDisplaySections();
             base.OnClosed(e);
         }
 
@@ -1294,6 +1300,8 @@ namespace EHelper
             UpdatePowerModeButtonsUI();
             UpdateLedModeButtonsUI();
             UpdateUpdateStatusUI();
+            UpdateGpuSectionUI();
+            UpdateDisplaySectionUI();
 
             TxtSleepOpt0.Text = LocalizationManager.GetSleepOptionLabel(0);
             TxtSleepOpt15.Text = LocalizationManager.GetSleepOptionLabel(15);

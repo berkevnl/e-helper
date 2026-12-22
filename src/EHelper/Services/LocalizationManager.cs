@@ -19,6 +19,60 @@ namespace EHelper.Services
         public static string PowerBalancedSub => IsTurkish ? "Günlük" : "Daily";
         public static string PowerTurboSub => IsTurkish ? "Maks. güç" : "Max power";
 
+        public static string GpuModeHeader => IsTurkish ? "EKRAN KARTI MODU" : "GPU MODE";
+        public static string GpuEco => IsTurkish ? "Eko" : "Eco";
+        public static string GpuStandard => IsTurkish ? "Standart" : "Standard";
+        public static string GpuUltimate => "Ultimate";
+        public static string GpuEcoTip => IsTurkish ? "Yalnız dahili ekran kartı; NVIDIA kapalı. HDMI çıkışı çalışmaz." : "Integrated GPU only; NVIDIA off. HDMI output will not work.";
+        public static string GpuStandardTip => IsTurkish ? "İki ekran kartı birlikte; NVIDIA gerektiğinde çalışır." : "Both GPUs; NVIDIA runs when needed.";
+        public static string GpuUltimateTip => IsTurkish ? "Yalnız NVIDIA (MUX). Yeniden başlatma gerektirir." : "NVIDIA only (MUX). Requires a restart.";
+        public static string GpuModeDescription(GpuMode mode) => mode switch
+        {
+            GpuMode.Integrated => IsTurkish ? "Yalnız iGPU" : "iGPU only",
+            GpuMode.Discrete => IsTurkish ? "Yalnız dGPU (MUX)" : "dGPU only (MUX)",
+            _ => "iGPU + dGPU"
+        };
+        public static string GpuSwitching => IsTurkish ? "Mod değiştiriliyor…" : "Switching mode…";
+
+        /// <summary>Geçişten önce sorulacak onay; onay gerekmiyorsa null.</summary>
+        public static string? GpuConfirm(GpuMode current, GpuMode target)
+        {
+            if (current == target) return null;
+            if (target == GpuMode.Discrete || current == GpuMode.Discrete)
+            {
+                return IsTurkish
+                    ? "Bu değişiklik BIOS ayarını yazar ve bilgisayarı HEMEN yeniden başlatır.\n\nAçık çalışmalarınızı kaydedin. Devam edilsin mi?"
+                    : "This writes a BIOS setting and restarts the computer NOW.\n\nSave your work first. Continue?";
+            }
+            if (target == GpuMode.Integrated)
+            {
+                return IsTurkish
+                    ? "NVIDIA ekran kartı kapatılacak. Kartı kullanan uygulamaları (oyun vb.) kapatın; HDMI çıkışı çalışmayacak.\n\nDevam edilsin mi?"
+                    : "The NVIDIA GPU will be switched off. Close apps that use it (games etc.); HDMI output will not work.\n\nContinue?";
+            }
+            return null;
+        }
+
+        public static string GpuResult(GpuSwitchResult result) => result switch
+        {
+            GpuSwitchResult.Done => "",
+            GpuSwitchResult.DoneRestartAdvised => IsTurkish ? "NVIDIA açıldı. Fanların GPU sıcaklığını görmesi için oyuna girmeden önce yeniden başlatın." : "NVIDIA is on. Restart before gaming so the fans can see the GPU temperature.",
+            GpuSwitchResult.RestartRequired => IsTurkish ? "Kaydedildi. Yeniden başlatınca geçerli olur." : "Saved. Takes effect after a restart.",
+            GpuSwitchResult.HdmiConnected => IsTurkish ? "HDMI kablosu takılı. Çıkarıp tekrar deneyin." : "HDMI cable is plugged in. Unplug it and retry.",
+            GpuSwitchResult.LeaveDiscreteFirst => IsTurkish ? "Önce Standart'ı seçip yeniden başlatın." : "Select Standard and restart first.",
+            GpuSwitchResult.RestartPending => IsTurkish ? "Başka bir mod yeniden başlatma bekliyor." : "Another mode is waiting for a restart.",
+            GpuSwitchResult.BitLockerOn => IsTurkish ? "BitLocker açık (ya da okunamadı): kurtarma anahtarı sorulabileceği için değiştirilmedi." : "BitLocker is on (or unreadable): not changed, it could ask for the recovery key.",
+            GpuSwitchResult.DeviceFailed => IsTurkish ? "NVIDIA kartı açılıp kapatılamadı." : "The NVIDIA GPU could not be switched.",
+            GpuSwitchResult.NotAccepted => IsTurkish ? "BIOS bu modu kabul etmedi." : "The BIOS did not accept this mode.",
+            _ => IsTurkish ? "Bu cihazda desteklenmiyor." : "Not supported on this device."
+        };
+
+        public static string DisplayHeader => IsTurkish ? "EKRAN" : "DISPLAY";
+        public static string RefreshAuto => IsTurkish ? "Otomatik" : "Auto";
+        public static string RefreshAutoTip(int high, int low) => IsTurkish
+            ? $"Şarjda {high} Hz, pilde {low} Hz"
+            : $"{high} Hz when plugged in, {low} Hz on battery";
+
         public static string CustomCardTitle => IsTurkish ? "Özel" : "Custom";
         public static string CustomCardSub => IsTurkish ? "Fan eğrisi" : "Fan curve";
 
