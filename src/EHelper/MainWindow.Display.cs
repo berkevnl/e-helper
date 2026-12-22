@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using Microsoft.Win32;
@@ -41,12 +42,20 @@ namespace EHelper
         {
             if (e.Mode is Microsoft.Win32.PowerModes.StatusChange or Microsoft.Win32.PowerModes.Resume)
             {
-                Dispatcher.InvokeAsync(() => RefreshDisplaySection(applyAuto: true));
+                Dispatcher.InvokeAsync(() =>
+                {
+                    RefreshDisplaySection(applyAuto: true);
+                    _extras.UpdateClamshell();
+                });
             }
         }
 
         private void OnDisplaySettingsChanged(object? sender, EventArgs e) =>
-            Dispatcher.InvokeAsync(() => RefreshDisplaySection(applyAuto: false));
+            Dispatcher.InvokeAsync(() =>
+            {
+                RefreshDisplaySection(applyAuto: false);
+                _extras.UpdateClamshell();
+            });
 
         #region GPU mode
 
@@ -64,6 +73,8 @@ namespace EHelper
             }
             _gpuReading = reading;
             UpdateGpuSectionUI();
+            // Eko'da açılışta servisler Windows ile birlikte yeniden başlamış olabilir.
+            if (probe && reading?.Mode == GpuMode.Integrated && _config.CurrentSettings.StopNvidiaServicesInEco) ApplyNvidiaServices();
         }
 
         private void UpdateGpuSectionUI()
@@ -103,7 +114,7 @@ namespace EHelper
         {
             if (_gpuBusy || _gpuReading is null) return;
 
-            string? question = LocalizationManager.GpuConfirm(_gpuReading.Mode, target);
+            string? question = LocalizationManager.GpuConfirm(_gpuReading.Mode, target, _config.CurrentSettings.CloseGpuAppsForEco);
             if (question != null &&
                 MessageBox.Show(this, question, "E-Helper", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
             {
@@ -114,10 +125,18 @@ namespace EHelper
             _gpuLastResult = null;
             UpdateGpuSectionUI();
 
+            var settings = _config.CurrentSettings;
+            bool closeApps = settings.CloseGpuAppsForEco, manageServices = settings.StopNvidiaServicesInEco;
+            string[] stopped = settings.StoppedNvidiaServices.ToArray(), nowStopped = stopped;
             GpuSwitchResult result;
             try
             {
-                result = await Task.Run(() => _bridge.SetGpuMode(target));
+                result = await Task.Run(() => SwitchGpuWithHelpers(target, closeApps, manageServices, stopped, out nowStopped));
+                if (!nowStopped.SequenceEqual(stopped))
+                {
+                    settings.StoppedNvidiaServices = nowStopped.ToList();
+                    _config.SaveSettings();
+                }
             }
             catch (Exception ex)
             {

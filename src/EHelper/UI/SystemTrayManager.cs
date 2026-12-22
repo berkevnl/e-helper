@@ -78,6 +78,11 @@ namespace EHelper.UI
             }
         }
 
+        public void ShowNotification(string text)
+        {
+            if (!_isDisposed) _notifyIcon.ShowBalloonTip(2000, "E-Helper", text, ToolTipIcon.None);
+        }
+
         public void EnsureVisible()
         {
             if (!_isDisposed && _notifyIcon != null)

@@ -71,8 +71,15 @@ Settings are stored in `%LOCALAPPDATA%\E-Helper\config.json`.
 - Custom fan modes: the **Custom** card opens a curve editor (temperature to fan percent, separately for CPU and GPU). Custom modes can be reused by profiles.
 - The Windows power plan is independent of the performance mode. Set it in **Extras** or per profile.
 
+### GPU mode and display
+- **Eco** (integrated only), **Standard** (both) and **Ultimate** (NVIDIA only, MUX). Shown only if the BIOS reports a mode; Ultimate needs a restart.
+- Internal display refresh rate: **Auto** (highest when plugged in, 60 Hz on battery), 60 Hz or highest. Shown only if Windows offers more than one rate.
+
 ### Extras
 - Windows power plan: Power saver, Balanced or High performance. The window shows the plan that is active right now.
+- System options: PCIe power saving off when plugged in, internet off during sleep (Modern Standby), lid-closed use with an external monitor, stopping NVIDIA services and closing GPU apps for Eco, keeping the window on top. Unsupported options are hidden.
+- Copilot key assignment: open an app, performance mode, screenshot, sound, media, keyboard light or nothing.
+- Sleep lighting: the keyboard pulses red while the computer sleeps (on models that keep the keyboard powered).
 - Ready profiles: add, edit or remove application profiles.
 
 ### Live telemetry

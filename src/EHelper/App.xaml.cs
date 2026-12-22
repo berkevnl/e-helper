@@ -186,6 +186,7 @@ namespace EHelper
 
                 // 6. Initialize System Tray (Notification Area Icon)
                 _trayManager = new SystemTrayManager(_mainWindow, ShutdownApp);
+                _mainWindow.NotifyUser = _trayManager.ShowNotification;
 
                 // 7. Wire up Telemetry Tooltip & Periodic Memory Optimizer
                 _monitor.TelemetryUpdated += t =>

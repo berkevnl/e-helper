@@ -11,6 +11,9 @@ namespace EHelper.Services
     /// </summary>
     public static class WindowsPowerPlanService
     {
+        /// <summary>Plan değişti. Çağıranın iş parçacığında gelir.</summary>
+        public static event Action? PlanApplied;
+
         private const string PowerSaverGuid = "a1841308-3541-4fab-bc81-f71556f20b4a";
         private const string BalancedGuid = "381b4222-f694-41f0-9685-ff5bb260df2e";
         private const string HighPerformanceGuid = "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c";
@@ -84,6 +87,7 @@ namespace EHelper.Services
                 bool ok = process.HasExited && process.ExitCode == 0;
                 FanLog.Write($"Windows power plan {plan} -> {(ok ? "ok" : "FAILED")}");
                 Diagnostics.Mark("windows_power_plan", ok, ok ? null : $"powercfg {plan} başarısız");
+                if (ok) PlanApplied?.Invoke();
                 return ok;
             }
             catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)

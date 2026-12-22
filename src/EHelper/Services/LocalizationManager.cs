@@ -35,7 +35,7 @@ namespace EHelper.Services
         public static string GpuSwitching => IsTurkish ? "Mod değiştiriliyor…" : "Switching mode…";
 
         /// <summary>Geçişten önce sorulacak onay; onay gerekmiyorsa null.</summary>
-        public static string? GpuConfirm(GpuMode current, GpuMode target)
+        public static string? GpuConfirm(GpuMode current, GpuMode target, bool closesApps)
         {
             if (current == target) return null;
             if (target == GpuMode.Discrete || current == GpuMode.Discrete)
@@ -43,6 +43,12 @@ namespace EHelper.Services
                 return IsTurkish
                     ? "Bu değişiklik BIOS ayarını yazar ve bilgisayarı HEMEN yeniden başlatır.\n\nAçık çalışmalarınızı kaydedin. Devam edilsin mi?"
                     : "This writes a BIOS setting and restarts the computer NOW.\n\nSave your work first. Continue?";
+            }
+            if (target == GpuMode.Integrated && closesApps)
+            {
+                return IsTurkish
+                    ? "NVIDIA ekran kartı kapatılacak ve onu kullanan uygulamalardan kapanmaları istenecek. Çalışmalarınızı kaydedin; HDMI çıkışı çalışmayacak.\n\nDevam edilsin mi?"
+                    : "The NVIDIA GPU will be switched off and apps using it will be asked to close. Save your work; HDMI output will not work.\n\nContinue?";
             }
             if (target == GpuMode.Integrated)
             {
@@ -65,6 +71,45 @@ namespace EHelper.Services
             GpuSwitchResult.DeviceFailed => IsTurkish ? "NVIDIA kartı açılıp kapatılamadı." : "The NVIDIA GPU could not be switched.",
             GpuSwitchResult.NotAccepted => IsTurkish ? "BIOS bu modu kabul etmedi." : "The BIOS did not accept this mode.",
             _ => IsTurkish ? "Bu cihazda desteklenmiyor." : "Not supported on this device."
+        };
+
+        public static string SystemSection => IsTurkish ? "Sistem" : "System";
+        public static string OptPcie => IsTurkish ? "Şarjda PCIe güç tasarrufunu kapat" : "Turn off PCIe power saving when plugged in";
+        public static string OptPcieDesc => IsTurkish ? "Ekran kartı ve SSD gecikmesi azalabilir; biraz daha fazla güç harcar." : "Can lower GPU and SSD latency; uses slightly more power.";
+        public static string OptStandbyNet => IsTurkish ? "Uykuda interneti kapat" : "Turn off internet during sleep";
+        public static string OptStandbyNetDesc => IsTurkish ? "Uykudayken pil tüketimini ve ısınmayı azaltır." : "Reduces battery drain and heat while asleep.";
+        public static string OptClamshell => IsTurkish ? "Kapak kapalıyken çalışmaya devam et" : "Keep running with the lid closed";
+        public static string OptClamshellDesc => IsTurkish ? "Yalnız şarjda ve harici monitör bağlıyken." : "Only when plugged in with an external monitor.";
+        public static string OptNvServices => IsTurkish ? "Eko'da NVIDIA servislerini durdur" : "Stop NVIDIA services in Eco";
+        public static string OptNvServicesDesc => IsTurkish ? "Standart'a dönünce yeniden başlatılır." : "Started again when you return to Standard.";
+        public static string OptCloseGpuApps => IsTurkish ? "Eko'ya geçerken oyun ve GPU uygulamalarını kapat" : "Close games and GPU apps when switching to Eco";
+        public static string OptCloseGpuAppsDesc => IsTurkish ? "Kapanmaları istenir, zorla kapatılmaz." : "Apps are asked to close, never forced.";
+        public static string OptTopmost => IsTurkish ? "E-Helper'ı diğer pencerelerin üstünde tut" : "Keep E-Helper above other windows";
+
+        public static string SleepLightTitle => IsTurkish ? "Uyku aydınlatması" : "Sleep lighting";
+        public static string SleepLightDesc => IsTurkish
+            ? "Bilgisayar uyurken klavye kırmızı yanıp yavaşça söner. Uykuda klavye ışığını kesen modellerde görünmez."
+            : "The keyboard pulses red while the computer sleeps. Not visible on models that cut keyboard power during sleep.";
+        public static string SleepLightPreview => IsTurkish ? "Dene" : "Preview";
+
+        public static string KeysSection => IsTurkish ? "Tuş Atamaları" : "Key Assignments";
+        public static string CopilotKeyLabel => IsTurkish ? "Copilot tuşu" : "Copilot key";
+        public static string CopilotKeyNotSeen => IsTurkish ? "Henüz algılanmadı. Klavyenizde varsa bir kez basın." : "Not detected yet. If your keyboard has one, press it once.";
+        public static string CopilotKeySeen => IsTurkish ? "Algılandı. Basınca ne yapsın?" : "Detected. What should it do?";
+        public static string CopilotChooseApp => IsTurkish ? "Uygulama seç" : "Choose app";
+        public static string CopilotAppNone => IsTurkish ? "Uygulama seçilmedi" : "No app selected";
+        public static string CopilotAppMissing => IsTurkish ? "Copilot tuşuna atanan uygulama bulunamadı." : "The app assigned to the Copilot key was not found.";
+        public static string CopilotAction(CopilotKeyAction action) => action switch
+        {
+            CopilotKeyAction.OpenApp => IsTurkish ? "Uygulama aç" : "Open app",
+            CopilotKeyAction.OpenEHelper => IsTurkish ? "E-Helper'ı aç" : "Open E-Helper",
+            CopilotKeyAction.NextPerformanceMode => IsTurkish ? "Performans modu" : "Performance mode",
+            CopilotKeyAction.Screenshot => IsTurkish ? "Ekran alıntısı" : "Screenshot",
+            CopilotKeyAction.MuteSound => IsTurkish ? "Sesi kapat/aç" : "Mute/unmute",
+            CopilotKeyAction.PlayPause => IsTurkish ? "Oynat/duraklat" : "Play/pause",
+            CopilotKeyAction.KeyboardLight => IsTurkish ? "Klavye ışığı" : "Keyboard light",
+            CopilotKeyAction.Nothing => IsTurkish ? "Hiçbir şey" : "Nothing",
+            _ => IsTurkish ? "Varsayılan" : "Default"
         };
 
         public static string DisplayHeader => IsTurkish ? "EKRAN" : "DISPLAY";

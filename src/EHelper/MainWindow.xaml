@@ -32,7 +32,8 @@
         <Geometry x:Key="IconBalanced">M4,21 L4,14 M4,10 L4,3 M12,21 L12,12 M12,8 L12,3 M20,21 L20,16 M20,12 L20,3 M1,14 L7,14 M9,8 L15,8 M17,16 L23,16</Geometry>
         <Geometry x:Key="IconTurbo">M8.5,14.5 A2.5,2.5 0 0,0 11,12 C11,10.62 10.5,10 10,9 C8.93,6.86 9.78,4.95 12,3 C12.5,5.5 14,7.9 16,9.5 C18,11.1 19,13 19,15 A7,7 0 1,1 5,15 C5,13.85 5.43,12.7 6,12 A2.5,2.5 0 0,0 8.5,14.5 Z</Geometry>
         <Geometry x:Key="IconFanMini">M12,12 A2.5,2.5 0 1,0 12,9.5 A2.5,2.5 0 0,0 12,12 M12,9.5 C12,5 15,3 17,4 C19,5 17,9 12,9.5 M14.5,12 C19,12 21,15 20,17 C19,19 15,17 14.5,12 M12,14.5 C12,19 9,21 7,20 C5,19 7,15 12,14.5 M9.5,12 C5,12 3,9 4,7 C5,5 9,7 9.5,12</Geometry>
-        <Geometry x:Key="IconRam">M4,4 L20,4 L20,20 L4,20 Z M9,9 L15,9 L15,15 L9,15 Z M9,1 L9,4 M15,1 L15,4 M9,20 L9,23 M15,20 L15,23 M1,9 L4,9 M1,15 L4,15 M20,9 L23,9 M20,15 L23,15</Geometry>
+        <Geometry x:Key="IconChip">M4,4 L20,4 L20,20 L4,20 Z M9,9 L15,9 L15,15 L9,15 Z M9,1 L9,4 M15,1 L15,4 M9,20 L9,23 M15,20 L15,23 M1,9 L4,9 M1,15 L4,15 M20,9 L23,9 M20,15 L23,15</Geometry>
+        <Geometry x:Key="IconRam">M2,6 L22,6 L22,9.5 A1.5,1.5 0 0,0 22,12.5 L22,17 L2,17 L2,12.5 A1.5,1.5 0 0,0 2,9.5 Z M7,9.5 L7,13 M12,9.5 L12,13 M17,9.5 L17,13 M5,17 L5,20 M9.7,17 L9.7,20 M14.3,17 L14.3,20 M19,17 L19,20</Geometry>
         <Geometry x:Key="IconDisk">M4,6 C4,4.9 4.9,4 6,4 L18,4 C19.1,4 20,4.9 20,6 L20,18 C20,19.1 19.1,20 18,20 L6,20 C4.9,20 4,19.1 4,18 Z M4,14 L20,14 M16,17 A1,1 0 1,0 16,15 A1,1 0 0,0 16,17</Geometry>
         <Geometry x:Key="IconKeyboard">M2,6 C2,4.9 2.9,4 4,4 L20,4 C21.1,4 22,4.9 22,6 L22,18 C22,19.1 21.1,20 20,20 L4,20 C2.9,20 2,19.1 2,18 Z M6,8 L8,8 M11,8 L13,8 M16,8 L18,8 M6,12 L8,12 M16,12 L18,12 M10,12 L14,12 M6,16 L18,16</Geometry>
         <Geometry x:Key="IconPalette">M12,2 C6.5,2 2,6.5 2,12 C2,17.5 6.5,22 12,22 C13.1,22 14,21.1 14,20 C14,19.5 13.8,19 13.5,18.6 C13.2,18.2 13,17.6 13,17 C13,15.9 13.9,15 15,15 L17,15 C19.8,15 22,12.8 22,10 C22,5.6 17.5,2 12,2 Z M6.5,11.5 C5.7,11.5 5,10.8 5,10 C5,9.2 5.7,8.5 6.5,8.5 C7.3,8.5 8,9.2 8,10 C8,10.8 7.3,11.5 6.5,11.5 Z M9.5,7.5 C8.7,7.5 8,6.8 8,6 C8,5.2 8.7,4.5 9.5,4.5 C10.3,4.5 11,5.2 11,6 C11,6.8 10.3,7.5 9.5,7.5 Z M14.5,7.5 C13.7,7.5 13,6.8 13,6 C13,5.2 13.7,4.5 14.5,4.5 C15.3,4.5 16,5.2 16,6 C16,6.8 15.3,7.5 14.5,7.5 Z M17.5,11.5 C16.7,11.5 16,10.8 16,10 C16,9.2 16.7,8.5 17.5,8.5 C18.3,8.5 19,9.2 19,10 C19,10.8 18.3,11.5 17.5,11.5 Z</Geometry>
@@ -561,7 +562,7 @@
                         <Button Grid.Column="2" x:Name="BtnGpuStandard" Height="32" Style="{StaticResource SegmentButtonStyle}" Click="BtnGpuStandard_Click">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Viewbox Width="13" Height="13" Margin="0,0,6,0">
-                                    <Path Data="{StaticResource IconRam}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6"/>
+                                    <Path Data="{StaticResource IconChip}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6"/>
                                 </Viewbox>
                                 <TextBlock x:Name="TxtGpuStandard"/>
                             </StackPanel>

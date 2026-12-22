@@ -71,8 +71,15 @@ Ayarlar `%LOCALAPPDATA%\E-Helper\config.json` dosyasında saklanır.
 - **Özel fan modları:** **Özel** kartı bir eğri düzenleyici açar (CPU ve GPU için sıcaklıktan fan yüzdesine). Özel modlar profillerde yeniden kullanılabilir.
 - Windows güç planı performans modundan bağımsızdır; **Ek Özellikler** veya profil üzerinden ayarlanır.
 
+### Ekran kartı modu ve ekran
+- **Eko** (yalnız dahili), **Standart** (ikisi birlikte) ve **Ultimate** (yalnız NVIDIA, MUX). Yalnız BIOS mod bildiriyorsa görünür; Ultimate yeniden başlatma ister.
+- Dahili ekranın yenileme hızı: **Otomatik** (şarjda en yüksek, pilde 60 Hz), 60 Hz veya en yüksek. Yalnız Windows birden fazla hız sunuyorsa görünür.
+
 ### Ek Özellikler
 - Windows güç planı: Tasarruf, Dengeli veya Yüksek performans. Pencere, o anda etkin olan planı gösterir.
+- Sistem seçenekleri: şarjda PCIe güç tasarrufunu kapatma, uykuda interneti kapatma (Modern Standby), harici monitörle kapak kapalı çalışma, Eko'da NVIDIA servislerini durdurma ve GPU uygulamalarını kapatma, pencereyi üstte tutma. Desteklenmeyen seçenek görünmez.
+- Copilot tuşu ataması: uygulama açma, performans modu, ekran alıntısı, ses, medya, klavye ışığı veya hiçbir şey.
+- Uyku aydınlatması: bilgisayar uyurken klavye kırmızı yanıp söner (uykuda klavyeye güç veren modellerde).
 - Hazır profiller: uygulama profillerini ekleyin, düzenleyin veya silin.
 
 ### Canlı donanım verileri

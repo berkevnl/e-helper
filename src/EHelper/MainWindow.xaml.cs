@@ -61,6 +61,7 @@ namespace EHelper
             {
                 Dispatcher.InvokeAsync(() =>
                 {
+                    if (_sleepLightActive) return; // uyanınca doğru durum yeniden yazılır
                     if (isIdle)
                     {
                         // Keyboard sleep: turn off backlight without clearing user settings
@@ -85,6 +86,7 @@ namespace EHelper
             StartHardwareSync();
 
             SubscribeTelemetry();
+            InitializeExtras();
             InitializeDisplaySections();
             TriggerBackgroundUpdateCheck();
         }
@@ -304,6 +306,7 @@ namespace EHelper
             StopActiveAnimation();
             _idleWatcher?.Dispose();
             DisposeDisplaySections();
+            DisposeExtras();
             base.OnClosed(e);
         }
 
@@ -424,10 +427,14 @@ namespace EHelper
         /// <summary>Ek Özellikler penceresini ana pencerenin soluna açar. Profil işlemleri o pencere içinde yapılır.</summary>
         private void BtnExtras_Click(object sender, RoutedEventArgs e)
         {
-            var extras = new ExtrasWindow(_config, _isDarkTheme, _config.CurrentSettings.ThemeAccentColor, ApplyWindowsPowerPlan)
+            var extras = new ExtrasWindow(_config, _isDarkTheme, _config.CurrentSettings.ThemeAccentColor, ApplyWindowsPowerPlan, _extras)
             {
                 Owner = this
             };
+            extras.ShowGpuOptions = _gpuReading is not null;
+            extras.TopmostChanged += () => Topmost = _config.CurrentSettings.KeepWindowOnTop;
+            extras.NvidiaServicesChanged += ApplyNvidiaServices;
+            extras.SleepLightPreviewRequested += PreviewSleepLight;
             PositionToLeftOf(extras);
             extras.ShowDialog();
         }
@@ -776,7 +783,7 @@ namespace EHelper
 
         private void ApplyLedHardwareOnly()
         {
-            if (!_isInitialized) return;
+            if (!_isInitialized || _sleepLightActive) return;
 
             if (_state.LedBrightness == 0)
             {

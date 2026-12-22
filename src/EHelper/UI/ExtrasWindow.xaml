@@ -17,6 +17,107 @@
 
     <Window.Resources>
         <!-- Tema anahtarları ThemeHelper tarafından çalışma zamanında doldurulur -->
+        <!-- Modern ScrollBar Thumb Style -->
+        <Style x:Key="ModernScrollBarThumb" TargetType="{x:Type Thumb}">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Thumb}">
+                        <Rectangle x:Name="thumbRect" RadiusX="3" RadiusY="3" Fill="{DynamicResource CardBorder}" Margin="1,0"/>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="thumbRect" Property="Fill" Value="{DynamicResource CardActiveBorder}"/>
+                            </Trigger>
+                            <Trigger Property="IsDragging" Value="True">
+                                <Setter TargetName="thumbRect" Property="Fill" Value="{DynamicResource CardActiveBorder}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Modern Sleek ScrollBar Style -->
+        <Style TargetType="{x:Type ScrollBar}">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="Width" Value="6"/>
+            <Setter Property="MinWidth" Value="6"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ScrollBar}">
+                        <Grid Background="Transparent">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb Style="{StaticResource ModernScrollBarThumb}"/>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Modern Checkbox Style (Pixel-Perfect Solid Fill) -->
+        <Style x:Key="ModernCheckBoxStyle" TargetType="CheckBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="UseLayoutRounding" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Border Background="Transparent" Padding="2" SnapsToDevicePixels="True" UseLayoutRounding="True">
+                            <Grid SnapsToDevicePixels="True" UseLayoutRounding="True">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                
+                                <!-- Checkbox Square: Solid 18x18 with matching background and border on checked -->
+                                <Border x:Name="box" Grid.Column="0" Width="18" Height="18" 
+                                        CornerRadius="4" 
+                                        Background="{DynamicResource CardHoverBg}" 
+                                        BorderBrush="{DynamicResource CardBorder}" 
+                                        BorderThickness="1"
+                                        SnapsToDevicePixels="True"
+                                        UseLayoutRounding="True"
+                                        VerticalAlignment="Center" Margin="0,0,10,0">
+                                    <Viewbox Width="10" Height="8" HorizontalAlignment="Center" VerticalAlignment="Center" SnapsToDevicePixels="True">
+                                        <Path x:Name="checkMark" Data="M2,7 L5.5,10.5 L12,2.5" 
+                                              Stroke="{DynamicResource CheckFg}" 
+                                              StrokeThickness="2" 
+                                              StrokeStartLineCap="Round" 
+                                              StrokeEndLineCap="Round"
+                                              StrokeLineJoin="Round"
+                                              SnapsToDevicePixels="True"
+                                              Visibility="Collapsed"/>
+                                    </Viewbox>
+                                </Border>
+
+                                <ContentPresenter Grid.Column="1" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="box" Property="Background" Value="{DynamicResource CardActiveBorder}"/>
+                                <Setter TargetName="box" Property="BorderBrush" Value="{DynamicResource CardActiveBorder}"/>
+                                <Setter TargetName="box" Property="BorderThickness" Value="1"/>
+                                <Setter TargetName="checkMark" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="box" Property="BorderBrush" Value="{DynamicResource CardActiveBorder}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="CloseBtnStyle" TargetType="Button">
             <Setter Property="Width" Value="24"/>
             <Setter Property="Height" Value="24"/>
@@ -121,8 +222,8 @@
     </Window.Resources>
 
     <Border Background="{DynamicResource WindowBg}" CornerRadius="10" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" Padding="18">
-        <StackPanel>
-            <Grid Margin="0,0,0,14">
+        <DockPanel>
+            <Grid DockPanel.Dock="Top" Margin="0,0,0,14">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
@@ -133,6 +234,8 @@
                 </Button>
             </Grid>
 
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel Margin="0,0,8,0">
             <!-- Windows güç planı -->
             <Border Background="{DynamicResource CardBg}" CornerRadius="8" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" Padding="14,12" Margin="0,0,0,12">
                 <StackPanel>
@@ -152,6 +255,87 @@
                 </StackPanel>
             </Border>
 
+            <!-- Sistem: desteklenmeyen seçenek gizlenir -->
+            <Border Background="{DynamicResource CardBg}" CornerRadius="8" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" Padding="14,12" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock x:Name="TxtSystemSection" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,2"/>
+                    <StackPanel>
+                        <CheckBox x:Name="ChkPcie" Style="{StaticResource ModernCheckBoxStyle}" Margin="0,8,0,0" Click="SystemOption_Click">
+                            <StackPanel>
+                                <TextBlock x:Name="TxtPcie" FontSize="11.5" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtPcieDesc" FontSize="10.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </CheckBox>
+                        <CheckBox x:Name="ChkStandbyNet" Style="{StaticResource ModernCheckBoxStyle}" Margin="0,8,0,0" Click="SystemOption_Click">
+                            <StackPanel>
+                                <TextBlock x:Name="TxtStandbyNet" FontSize="11.5" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtStandbyNetDesc" FontSize="10.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </CheckBox>
+                        <CheckBox x:Name="ChkClamshell" Style="{StaticResource ModernCheckBoxStyle}" Margin="0,8,0,0" Click="SystemOption_Click">
+                            <StackPanel>
+                                <TextBlock x:Name="TxtClamshell" FontSize="11.5" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtClamshellDesc" FontSize="10.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </CheckBox>
+                        <CheckBox x:Name="ChkNvServices" Style="{StaticResource ModernCheckBoxStyle}" Margin="0,8,0,0" Click="SystemOption_Click">
+                            <StackPanel>
+                                <TextBlock x:Name="TxtNvServices" FontSize="11.5" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtNvServicesDesc" FontSize="10.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </CheckBox>
+                        <CheckBox x:Name="ChkCloseGpuApps" Style="{StaticResource ModernCheckBoxStyle}" Margin="0,8,0,0" Click="SystemOption_Click">
+                            <StackPanel>
+                                <TextBlock x:Name="TxtCloseGpuApps" FontSize="11.5" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtCloseGpuAppsDesc" FontSize="10.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </CheckBox>
+                        <CheckBox x:Name="ChkTopmost" Style="{StaticResource ModernCheckBoxStyle}" Margin="0,8,0,0" Click="SystemOption_Click">
+                            <StackPanel>
+                                <TextBlock x:Name="TxtTopmost" FontSize="11.5" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </CheckBox>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Tuş atamaları -->
+            <Border Background="{DynamicResource CardBg}" CornerRadius="8" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" Padding="14,12" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock x:Name="TxtKeysSection" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,8"/>
+                    <TextBlock x:Name="TxtCopilotKey" FontSize="11.5" Foreground="{DynamicResource TextPrimary}"/>
+                    <TextBlock x:Name="TxtCopilotStatus" FontSize="10.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,8" TextWrapping="Wrap"/>
+                    <UniformGrid x:Name="PnlCopilotActions" Columns="3" Margin="-3,-3,-3,-3"/>
+                    <Grid x:Name="PnlCopilotApp" Margin="0,10,0,0" Visibility="Collapsed">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="TxtCopilotApp" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,10,0"/>
+                        <Button x:Name="BtnCopilotApp" Grid.Column="1" Style="{StaticResource ModernBtnStyle}" Click="BtnCopilotApp_Click"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Uyku aydınlatması -->
+            <Border Background="{DynamicResource CardBg}" CornerRadius="8" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" Padding="14,12" Margin="0,0,0,12">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <CheckBox x:Name="ChkSleepLight" Style="{StaticResource ModernCheckBoxStyle}" Margin="0,0,10,0" Click="ChkSleepLight_Click">
+                            <StackPanel>
+                                <TextBlock x:Name="TxtSleepLight" FontSize="11.5" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtSleepLightDesc" FontSize="10.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </CheckBox>
+                        <Button x:Name="BtnSleepLightPreview" Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource ModernBtnStyle}" Click="BtnSleepLightPreview_Click"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
             <!-- Hazır profiller (Ayarlar'dan taşındı) -->
             <Border Background="{DynamicResource CardBg}" CornerRadius="8" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" Padding="14,12">
                 <StackPanel>
@@ -166,12 +350,11 @@
                         </StackPanel>
                         <Button x:Name="BtnAddProfile" Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource ModernBtnStyle}" Click="BtnAddProfile_Click"/>
                     </Grid>
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="420">
-                        <StackPanel x:Name="PnlProfilesList"/>
-                    </ScrollViewer>
+                    <StackPanel x:Name="PnlProfilesList"/>
                 </StackPanel>
             </Border>
-
-        </StackPanel>
+            </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
     </Border>
 </Window>
