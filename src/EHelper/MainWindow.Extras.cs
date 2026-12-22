@@ -111,6 +111,7 @@ namespace EHelper
 
         private void OnSuspending()
         {
+            _fanCurve.Pause();
             if (!_config.CurrentSettings.SleepLighting) return;
             // Windows bu çağrıyı bekler: yazma, uyku başlamadan biter.
             Dispatcher.Invoke(ShowSleepLight, DispatcherPriority.Send, CancellationToken.None, TimeSpan.FromMilliseconds(1800));
@@ -138,7 +139,13 @@ namespace EHelper
             }
         }
 
-        private void OnResumed() => Dispatcher.InvokeAsync(async () =>
+        private void OnResumed()
+        {
+            _fanCurve.Resume();
+            Dispatcher.InvokeAsync(RestoreLightAfterResume);
+        }
+
+        private async void RestoreLightAfterResume()
         {
             if (!_sleepLightActive) return;
             RestoreAfterSleepLight();
@@ -146,7 +153,7 @@ namespace EHelper
             int version = _sleepLightVersion;
             await Task.Delay(2000);
             if (version == _sleepLightVersion && !_idleWatcher.IsSleeping) ApplyLedHardwareOnly();
-        });
+        }
 
         private void ShowSleepLight()
         {
