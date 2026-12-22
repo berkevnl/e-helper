@@ -25,8 +25,7 @@ namespace EHelper.Hardware.Simulation
             HasBrightnessControl: true,
             MaxBrightnessLevel: 2,
             HasManualFanControl: true,
-            FanCount: 2,
-            HasGpuModeSwitch: false
+            FanCount: 2
         );
 
         public HardwareTelemetry GetTelemetry()
@@ -76,6 +75,17 @@ namespace EHelper.Hardware.Simulation
         public bool SetKeyboardTripleZone(byte brightness, (byte r, byte g, byte b) left, (byte r, byte g, byte b) center, (byte r, byte g, byte b) right) => true;
 
         public bool TurnOffAllLights() => true;
+
+        private GpuMode _gpuMode = GpuMode.Hybrid;
+
+        // Simülasyon: hiçbir aygıta dokunmaz, yeniden başlatma istemez.
+        public GpuModeReading? GetGpuMode() => new(_gpuMode, false);
+
+        public GpuSwitchResult SetGpuMode(GpuMode mode)
+        {
+            _gpuMode = mode;
+            return GpuSwitchResult.Done;
+        }
 
         public void Dispose() { }
     }

@@ -22,7 +22,7 @@ namespace EHelper.UI
 {
     /// <summary>
     /// Özel fan eğrisi editörü. CPU ve GPU eğrileri ayrı sekmelerde; noktalar sürüklenerek hem sıcaklık hem yüzde
-    /// ayarlanır. Komşu noktaların sırası korunur. Sonuç <see cref="Result"/> ve <see cref="CurveEnabled"/> olarak döner.
+    /// ayarlanır. Komşu noktaların sırası korunur. Sonuç <see cref="Result"/> olarak döner.
     /// </summary>
     public partial class FanCurveEditorWindow : Window
     {
@@ -37,19 +37,12 @@ namespace EHelper.UI
         private readonly Polyline _gpuLine = new();
         private bool _showCpu = true;
         private int _dragIndex = -1;
-        private bool _curveEnabled;
         private PowerMode _basePower;
 
         /// <summary>Kaydedilen eğri (güç limiti dahil); iptalde null.</summary>
         public FanCurveData? Result { get; private set; }
 
-        /// <summary>Kaydedilirken seçili olan "fan eğrisi kontrolü" durumu.</summary>
-        public bool CurveEnabled => _curveEnabled;
-
-        /// <param name="showToggle">
-        /// false ise "fan eğrisi kontrolü" anahtarı gizlenir (profil içinden açıldığında; açma/kapama profilde değil genel ayardadır).
-        /// </param>
-        public FanCurveEditorWindow(FanCurveData data, bool curveEnabled, bool isDark, string? accentHex, bool showToggle = true)
+        public FanCurveEditorWindow(FanCurveData data, bool isDark, string? accentHex)
         {
             InitializeComponent();
 
@@ -59,14 +52,7 @@ namespace EHelper.UI
 
             _cpu = (FanCurvePoint[])data.Cpu.Clone();
             _gpu = (FanCurvePoint[])data.Gpu.Clone();
-            _curveEnabled = curveEnabled;
             _basePower = data.BasePowerMode;
-
-            if (!showToggle)
-            {
-                TxtControlLabel.Visibility = Visibility.Collapsed;
-                BtnCurveToggle.Visibility = Visibility.Collapsed;
-            }
 
             BuildPlot();
             ApplyText();
@@ -82,7 +68,6 @@ namespace EHelper.UI
             BtnTabCpu.Content = LocalizationManager.CurveTabCpu;
             BtnTabGpu.Content = LocalizationManager.CurveTabGpu;
             BtnReset.Content = LocalizationManager.CurveReset;
-            TxtControlLabel.Text = LocalizationManager.ExtrasFanControlLabel;
             BtnCancel.Content = LocalizationManager.Cancel;
             BtnSave.Content = LocalizationManager.Save;
             TxtBaseLabel.Text = LocalizationManager.CustomBaseLabel;
@@ -117,11 +102,6 @@ namespace EHelper.UI
                 AddLabel($"{t}°C", x - 14, PlotBottom + 4, textBrush);
             }
 
-            _gpuLine.StrokeThickness = 1.5;
-            _gpuLine.Opacity = 0.35;
-            _cpuLine.StrokeThickness = 2.5;
-            _gpuLine.Stroke = (Brush)FindResource("AccentColor");
-            _cpuLine.Stroke = (Brush)FindResource("AccentColor");
             Plot.Children.Add(_gpuLine);
             Plot.Children.Add(_cpuLine);
 
@@ -144,6 +124,8 @@ namespace EHelper.UI
                     Plot.CaptureMouse();
                     e.Handled = true;
                 };
+                handle.MouseEnter += (_, _) => { if (_dragIndex < 0) HighlightHandle(index, on: true); };
+                handle.MouseLeave += (_, _) => { if (_dragIndex < 0) HighlightHandle(index, on: false); };
                 _handles[i] = handle;
                 Plot.Children.Add(handle);
             }
@@ -157,6 +139,27 @@ namespace EHelper.UI
             Plot.Children.Add(tb);
         }
 
+        /// <summary>Düzenlenen eğri kalın ve vurgulu; diğer fanınki yalnız karşılaştırma için kesik ve soluk.</summary>
+        private void StyleLine(Polyline line, bool active)
+        {
+            line.Stroke = (Brush)FindResource(active ? "AccentColor" : "TextMuted");
+            line.StrokeThickness = active ? 2.5 : 1.5;
+            line.StrokeDashArray = active ? null : new DoubleCollection { 4, 3 };
+        }
+
+        /// <summary>Üzerine gelinen nokta dolar ve değerini gösterir: tutulabileceği belli olsun.</summary>
+        private void HighlightHandle(int index, bool on)
+        {
+            _handles[index].Fill = on ? (Brush)FindResource("AccentColor") : Brushes.White;
+            ShowReadout(on ? LocalizationManager.PointReadout(index, Active[index].TempC, Active[index].Percent) : "");
+        }
+
+        private void ShowReadout(string text)
+        {
+            TxtReadout.Text = text;
+            TxtHint.Visibility = text.Length == 0 ? Visibility.Visible : Visibility.Hidden;
+        }
+
         private FanCurvePoint[] Active => _showCpu ? _cpu : _gpu;
 
         private void Refresh()
@@ -166,9 +169,9 @@ namespace EHelper.UI
             var (activeLine, inactiveLine) = _showCpu ? (_cpuLine, _gpuLine) : (_gpuLine, _cpuLine);
 
             activeLine.Points = LinePoints(active);
-            activeLine.Opacity = 1;
+            StyleLine(activeLine, active: true);
             inactiveLine.Points = LinePoints(inactive);
-            inactiveLine.Opacity = 0.35;
+            StyleLine(inactiveLine, active: false);
 
             for (int i = 0; i < _handles.Length; i++)
             {
@@ -178,23 +181,11 @@ namespace EHelper.UI
                 Canvas.SetTop(h, YOf(active[i].Percent) - HandleSize / 2);
             }
 
-            BtnTabCpu.Background = (Brush)FindResource(_showCpu ? "AccentColor" : "CardHoverBg");
-            BtnTabGpu.Background = (Brush)FindResource(!_showCpu ? "AccentColor" : "CardHoverBg");
-            BtnTabCpu.Foreground = (Brush)FindResource(_showCpu ? "WindowBg" : "TextSecondary");
-            BtnTabGpu.Foreground = (Brush)FindResource(!_showCpu ? "WindowBg" : "TextSecondary");
-
-            BtnCurveToggle.Content = _curveEnabled ? LocalizationManager.ExtrasOn : LocalizationManager.ExtrasOff;
-            BtnCurveToggle.Foreground = (Brush)FindResource(_curveEnabled ? "AccentColor" : "TextSecondary");
-
-            SetBaseChip(BtnBaseSilent, _basePower == PowerMode.Silent);
-            SetBaseChip(BtnBaseBalanced, _basePower == PowerMode.Balanced);
-            SetBaseChip(BtnBaseTurbo, _basePower == PowerMode.Turbo);
-        }
-
-        private void SetBaseChip(Button button, bool selected)
-        {
-            button.Background = (Brush)FindResource(selected ? "AccentColor" : "CardHoverBg");
-            button.Foreground = (Brush)FindResource(selected ? "WindowBg" : "TextSecondary");
+            ChipHelper.SetTabSelected(BtnTabCpu, _showCpu);
+            ChipHelper.SetTabSelected(BtnTabGpu, !_showCpu);
+            ChipHelper.SetSelected(BtnBaseSilent, _basePower == PowerMode.Silent);
+            ChipHelper.SetSelected(BtnBaseBalanced, _basePower == PowerMode.Balanced);
+            ChipHelper.SetSelected(BtnBaseTurbo, _basePower == PowerMode.Turbo);
         }
 
         private void BtnBase_Click(object sender, RoutedEventArgs e)
@@ -237,16 +228,17 @@ namespace EHelper.UI
             int percent = (int)Math.Round(Math.Clamp(PercentOf(pos.Y), 0, 100));
 
             pts[i] = new FanCurvePoint((byte)temp, (byte)percent);
-            TxtReadout.Text = LocalizationManager.PointReadout(i, temp, percent);
+            ShowReadout(LocalizationManager.PointReadout(i, temp, percent));
             Refresh();
         }
 
         private void Plot_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
             if (_dragIndex < 0) return;
+            int released = _dragIndex;
             _dragIndex = -1;
             Plot.ReleaseMouseCapture();
-            TxtReadout.Text = "";
+            HighlightHandle(released, on: _handles[released].IsMouseOver);
         }
 
         #endregion
@@ -262,12 +254,6 @@ namespace EHelper.UI
             Array.Copy(d.Cpu, _cpu, _cpu.Length);
             Array.Copy(d.Gpu, _gpu, _gpu.Length);
             TxtError.Text = "";
-            Refresh();
-        }
-
-        private void BtnCurveToggle_Click(object sender, RoutedEventArgs e)
-        {
-            _curveEnabled = !_curveEnabled;
             Refresh();
         }
 

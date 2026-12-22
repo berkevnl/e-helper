@@ -24,6 +24,7 @@ namespace EHelper.Hardware.Casper
 
         public const ushort SUB_LED = 0x0100;
         public const ushort SUB_CPU_GPU_TELEMETRY = 0x0200;
+        public const ushort SUB_GPU_MODE = 0x0203;
         public const ushort SUB_FAN_SPEED = 0x0205;
         public const ushort SUB_FAN_OVERRIDE = 0x0206;
         public const ushort SUB_SYS_FAN_TELEMETRY = 0x0207;

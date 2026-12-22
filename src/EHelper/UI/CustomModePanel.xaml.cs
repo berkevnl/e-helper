@@ -41,7 +41,7 @@ namespace EHelper.UI
             BtnNew.Content = LocalizationManager.CustomModeNewBtn;
             BtnEdit.Content = LocalizationManager.CustomModeEditBtn;
             BtnDelete.Content = LocalizationManager.CustomModeDeleteBtn;
-            TxtNewName.ToolTip = LocalizationManager.CustomModeNameHint;
+            TxtNamePlaceholder.Text = LocalizationManager.CustomModeNameHint;
 
             Selected = _modes.FirstOrDefault(m => m.Id == selectedId);
             Render();
@@ -55,7 +55,7 @@ namespace EHelper.UI
                 var chip = new Button
                 {
                     Content = $"{mode.Name}  ·  {LocalizationManager.GetPowerModeName(mode.Curve.BasePowerMode)}",
-                    Style = (Style)FindResource("ChipStyle"),
+                    Style = (Style)FindResource("OptionBtnStyle"),
                     Margin = new Thickness(0, 0, 6, 6),
                 };
                 ChipHelper.SetSelected(chip, Selected?.Id == mode.Id);
@@ -118,15 +118,11 @@ namespace EHelper.UI
         private FanCurveData? OpenEditor(FanCurveData start)
         {
             var owner = Window.GetWindow(this);
-            var editor = new FanCurveEditorWindow(start.Clone(), true, _isDark, _accentHex, showToggle: false)
+            var editor = new FanCurveEditorWindow(start.Clone(), _isDark, _accentHex)
             {
                 Owner = owner,
             };
-            if (owner != null)
-            {
-                editor.Left = Math.Max(0, owner.Left - 572);
-                editor.Top = owner.Top;
-            }
+            WindowPlacement.AttachBeside(editor);
             return editor.ShowDialog() == true ? editor.Result : null;
         }
     }

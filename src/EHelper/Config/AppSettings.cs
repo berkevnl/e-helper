@@ -38,6 +38,25 @@ namespace EHelper.Config
         public int PollingIntervalSeconds { get; set; } = 3;
         public int KeyboardIdleTimeoutSeconds { get; set; } = 0; // 0: Off/Disabled, 15, 30, 45, 60, 300
         public bool IsDarkTheme { get; set; } = true;
+        /// <summary>Ekran Hz "Otomatik": şarjda en yüksek, pilde 60 Hz.</summary>
+        public bool AutoRefreshRate { get; set; }
+
+        // Ek Özellikler: sistem seçenekleri (hepsi varsayılan kapalı; pencere eskisi gibi üstte kalır)
+        public bool DisablePciePowerSaving { get; set; }
+        public bool DisableStandbyNetwork { get; set; }
+        public bool ClamshellMode { get; set; }
+        public bool StopNvidiaServicesInEco { get; set; }
+        public bool CloseGpuAppsForEco { get; set; }
+        public bool KeepWindowOnTop { get; set; } = true;
+        /// <summary>Değiştirilen Windows güç ayarlarının önceki değerleri ("ayar|plan|ac/dc").</summary>
+        public Dictionary<string, uint> PowerSettingBackup { get; set; } = new();
+        /// <summary>Eko'da durdurulan ve Standart'a dönünce yeniden başlatılacak NVIDIA servisleri.</summary>
+        public List<string> StoppedNvidiaServices { get; set; } = new();
+
+        public CopilotKeyAction CopilotKeyAction { get; set; } = CopilotKeyAction.WindowsDefault;
+        public string? CopilotKeyAppPath { get; set; }
+        /// <summary>Bu cihazda Copilot tuşuna en az bir kez basıldı.</summary>
+        public bool CopilotKeySeen { get; set; }
         public string Language { get; set; } = "TR";
         public string ThemeAccentColor { get; set; } = "#22D3EE";
         public List<AppProfile> Profiles { get; set; } = new();

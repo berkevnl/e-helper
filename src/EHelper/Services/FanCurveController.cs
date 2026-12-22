@@ -27,6 +27,7 @@ namespace EHelper.Services
         private bool _manualFailLogged;
         private FanCurve _curve;
         private bool _manualEnabled;
+        private bool _paused;
         private int _lastCpu = -1;
         private int _lastGpu = -1;
         private int _writtenCpu = -1;
@@ -168,15 +169,42 @@ namespace EHelper.Services
             }
         }
 
+        /// <summary>
+        /// Uykuya girerken fanları EC'nin otomatiğine bırakır: uygulama uyurken sıcaklığı izleyemez, fan son sabit
+        /// değerde kalmamalı. <see cref="Resume"/> çağrılana kadar donanıma yazılmaz.
+        /// </summary>
+        public void Pause()
+        {
+            lock (_lock)
+            {
+                _paused = true;
+                Stop("sleep");
+            }
+        }
+
+        /// <summary>
+        /// Uyanınca denetimi geri alır. EC hedefleri sıfırlamış olabilir; ilk telemetri turunda eğri yeniden yazılır.
+        /// </summary>
+        public void Resume()
+        {
+            lock (_lock)
+            {
+                _paused = false;
+                _lastTelemetry = null; // uyku öncesinin sıcaklığı geçersiz
+            }
+        }
+
         /// <summary>Fanları otomatik moda döndürür. Uygulama kapanırken çağrılmalı.</summary>
-        public void Stop()
+        public void Stop() => Stop("app exit");
+
+        private void Stop(string reason)
         {
             lock (_lock)
             {
                 if (_manualEnabled)
                 {
                     _hardware.ResetFansToAuto();
-                    FanLog.Write("ResetFansToAuto (app exit)");
+                    FanLog.Write($"ResetFansToAuto ({reason})");
                 }
                 _manualEnabled = false;
                 _writtenCpu = -1;
@@ -188,7 +216,7 @@ namespace EHelper.Services
 
         private void EnsureManualMode()
         {
-            if (_manualEnabled) return;
+            if (_manualEnabled || _paused) return;
             bool ok = _hardware.SetManualFanControl(true);
             // Başarısızlık her telemetri turunda tekrarlanır; günlüğe yalnızca ilk denemede yaz.
             if (ok || !_manualFailLogged)

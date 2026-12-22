@@ -27,16 +27,17 @@ namespace EHelper.Hardware.Casper
             HasBrightnessControl: true,
             MaxBrightnessLevel: 2,
             HasManualFanControl: true,
-            FanCount: 2,
-            HasGpuModeSwitch: false
+            FanCount: 2
         );
 
         private EcFanDriver? _ecFan;
         private string _ecFanReason = "";
+        private readonly CasperGpuSwitcher _gpuSwitcher;
 
         public ExcaliburBridge(string detectedModel)
         {
             DeviceModel = detectedModel;
+            _gpuSwitcher = new CasperGpuSwitcher(GetGpuMode, mode => WriteSmi(ExcaliburSmiHelper.SUB_GPU_MODE, (uint)mode));
             InitializeWmi();
             OpenEcFan();
         }
@@ -393,6 +394,16 @@ namespace EHelper.Hardware.Casper
         }
 
         public bool TurnOffAllLights() => SetAllKeyboardZones(LedMode.Off, 0, 0, 0, 0);
+
+        public GpuModeReading? GetGpuMode()
+        {
+            var smi = new SMI_STRUCT_S { a0 = ExcaliburSmiHelper.CMD_READ, a1 = ExcaliburSmiHelper.SUB_GPU_MODE };
+            // Desteklemeyen BIOS isteği aynen döndürür (a2 = 0).
+            if (!PerformSmi(ref smi) || smi.a1 != ExcaliburSmiHelper.SUB_GPU_MODE || smi.a2 is < 1 or > 3) return null;
+            return new GpuModeReading((GpuMode)smi.a2, smi.a3 == 1);
+        }
+
+        public GpuSwitchResult SetGpuMode(GpuMode mode) => _gpuSwitcher.Switch(mode);
 
         public void Dispose()
         {

@@ -18,7 +18,8 @@ using SolidColorBrush = System.Windows.Media.SolidColorBrush;
 namespace EHelper.UI
 {
     /// <summary>
-    /// Ek Özellikler: Windows güç planı (performans modundan bağımsız) ve hazır uygulama profilleri.
+    /// Ek Özellikler: Windows güç planı (performans modundan bağımsız), hızlı bakım, sistem seçenekleri,
+    /// tuş ataması ve hazır uygulama profilleri.
     /// Sol tarafta, ayarlar penceresi gibi açılır.
     /// </summary>
     public partial class ExtrasWindow : Window
@@ -32,9 +33,10 @@ namespace EHelper.UI
         private readonly string _accentHex;
 
 
-        public ExtrasWindow(ConfigManager config, bool isDark, string? accentHex, Action<WindowsPowerPlan> applyPowerPlan)
+        public ExtrasWindow(ConfigManager config, bool isDark, string? accentHex, Action<WindowsPowerPlan> applyPowerPlan, ExtraFeatures features)
         {
             InitializeComponent();
+            _features = features ?? throw new ArgumentNullException(nameof(features));
             _config = config ?? throw new ArgumentNullException(nameof(config));
             _applyPowerPlan = applyPowerPlan ?? throw new ArgumentNullException(nameof(applyPowerPlan));
             _isDark = isDark;
@@ -42,10 +44,12 @@ namespace EHelper.UI
 
             var accent = ThemeHelper.ApplyBasePalette(Resources, isDark, accentHex);
             ThemeHelper.Set(Resources, "AccentCyan", accent);
+            ThemeHelper.Set(Resources, "CheckFg", isDark ? ThemeHelper.Rgb(20, 21, 27) : ThemeHelper.Rgb(255, 255, 255));
             ThemeHelper.PublishToApplication(Resources);
 
             ApplyText();
             RefreshPlan();
+            InitializeFeatures();
             RenderProfilesList();
         }
 
@@ -124,23 +128,10 @@ namespace EHelper.UI
             RenderProfilesList();
         }
 
-        /// <summary>Profil penceresini Ek Özellikler'in üstüne, ortada ve ekran içinde kalacak şekilde yerleştirir.</summary>
         private void PlaceProfileWindow(Window win)
         {
             win.Owner = this;
-            win.WindowStartupLocation = WindowStartupLocation.Manual;
-            double width = 540;
-            win.Left = Math.Max(SystemParameters.WorkArea.Left, Left + (ActualWidth - width) / 2);
-
-            // Üst kenarı Ek Özellikler'le hizala; pencere yüksekliği ölçüldükten sonra ekranın altından taşmayacak şekilde sınırla.
-            double desiredTop = Top;
-            win.Top = desiredTop;
-            win.Loaded += (_, _) =>
-            {
-                var work = SystemParameters.WorkArea;
-                double maxTop = work.Bottom - win.ActualHeight - 8;
-                win.Top = Math.Max(work.Top + 8, Math.Min(desiredTop, maxTop));
-            };
+            WindowPlacement.AttachOver(win);
         }
 
         /// <summary>Kart üstünde gösterilen performans modu metni. Özel profil, seçtiği özel modun adını gösterir.</summary>

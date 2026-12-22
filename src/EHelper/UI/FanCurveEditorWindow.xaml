@@ -15,60 +15,43 @@
         MouseLeftButtonDown="Window_MouseLeftButtonDown">
 
     <Window.Resources>
-        <Style x:Key="ToggleChipStyle" TargetType="Button">
-            <Setter Property="Background" Value="{DynamicResource CardHoverBg}"/>
-            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Height" Value="28"/>
-            <Setter Property="MinWidth" Value="64"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="FontSize" Value="11"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="6" Padding="10,0">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="b" Property="Opacity" Value="0.85"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+        <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary Source="Buttons.xaml"/>
+        </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
     </Window.Resources>
 
     <Border Background="{DynamicResource WindowBg}" CornerRadius="10" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" Padding="18">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
         <StackPanel>
-            <Grid Margin="0,0,0,4">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <TextBlock x:Name="TxtEditorTitle" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <Button x:Name="BtnTabCpu" Style="{StaticResource ToggleChipStyle}" Click="BtnTabCpu_Click" Margin="0,0,6,0"/>
-                    <Button x:Name="BtnTabGpu" Style="{StaticResource ToggleChipStyle}" Click="BtnTabGpu_Click"/>
-                </StackPanel>
-            </Grid>
-            <TextBlock x:Name="TxtEditorDesc" FontSize="10.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,12" TextWrapping="Wrap"/>
+            <TextBlock x:Name="TxtEditorTitle" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
+            <TextBlock x:Name="TxtEditorDesc" FontSize="10.5" Foreground="{DynamicResource TextMuted}" Margin="0,4,0,4" TextWrapping="Wrap"/>
+
+            <!-- Hangi fanın eğrisi düzenleniyor -->
+            <Border BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1" Margin="0,0,0,10">
+                <UniformGrid Rows="1" Margin="0,0,0,-1">
+                    <Button x:Name="BtnTabCpu" Style="{StaticResource TabStyle}" Click="BtnTabCpu_Click"/>
+                    <Button x:Name="BtnTabGpu" Style="{StaticResource TabStyle}" Click="BtnTabGpu_Click"/>
+                </UniformGrid>
+            </Border>
 
             <Border Background="{DynamicResource CardBg}" CornerRadius="8" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" Padding="6">
                 <Canvas x:Name="Plot" Width="520" Height="300" Background="Transparent"
                         MouseMove="Plot_MouseMove" MouseLeftButtonUp="Plot_MouseLeftButtonUp"/>
             </Border>
 
-            <TextBlock x:Name="TxtReadout" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentColor}" Margin="2,10,0,2" Height="18"/>
-            <TextBlock x:Name="TxtHint" FontSize="10.5" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="2,0,0,14"/>
+            <!-- Aynı yerde: noktanın üzerindeyken değeri, değilken ipucu -->
+            <Grid Margin="2,8,0,12" Height="18">
+                <TextBlock x:Name="TxtReadout" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentColor}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="TxtHint" FontSize="10.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </Grid>
 
             <!-- Güç limiti: bu fan profilinin temel performans modu -->
             <Grid Margin="0,0,0,14">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="12"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="6"/>
                     <ColumnDefinition Width="*"/>
@@ -76,29 +59,19 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
                 <TextBlock x:Name="TxtBaseLabel" Grid.Column="0" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
-                <Button x:Name="BtnBaseSilent" Grid.Column="2" Style="{StaticResource ToggleChipStyle}" Click="BtnBase_Click" Tag="2"/>
-                <Button x:Name="BtnBaseBalanced" Grid.Column="4" Style="{StaticResource ToggleChipStyle}" Click="BtnBase_Click" Tag="1"/>
-                <Button x:Name="BtnBaseTurbo" Grid.Column="6" Style="{StaticResource ToggleChipStyle}" Click="BtnBase_Click" Tag="0"/>
+                <Button x:Name="BtnBaseSilent" Grid.Column="2" Style="{StaticResource OptionBtnStyle}" Click="BtnBase_Click" Tag="2"/>
+                <Button x:Name="BtnBaseBalanced" Grid.Column="4" Style="{StaticResource OptionBtnStyle}" Click="BtnBase_Click" Tag="1"/>
+                <Button x:Name="BtnBaseTurbo" Grid.Column="6" Style="{StaticResource OptionBtnStyle}" Click="BtnBase_Click" Tag="0"/>
             </Grid>
 
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="8"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <Button x:Name="BtnReset" Grid.Column="0" Style="{StaticResource ToggleChipStyle}" Click="BtnReset_Click"/>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
-                    <TextBlock x:Name="TxtControlLabel" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <Button x:Name="BtnCurveToggle" Style="{StaticResource ToggleChipStyle}" Click="BtnCurveToggle_Click" MinWidth="80"/>
-                </StackPanel>
-                <Button x:Name="BtnCancel" IsCancel="True" Grid.Column="3" Style="{StaticResource ToggleChipStyle}" Click="BtnCancel_Click" MinWidth="90"/>
-                <Button x:Name="BtnSave" IsDefault="True" Grid.Column="5" Style="{StaticResource ToggleChipStyle}" Click="BtnSave_Click" MinWidth="100" Foreground="{DynamicResource AccentColor}"/>
-            </Grid>
+            <Rectangle Height="1" Fill="{DynamicResource CardBorder}" Margin="0,0,0,12"/>
+            <DockPanel LastChildFill="False">
+                <Button x:Name="BtnReset" DockPanel.Dock="Left" Style="{StaticResource ActionBtnStyle}" Click="BtnReset_Click"/>
+                <Button x:Name="BtnSave" IsDefault="True" DockPanel.Dock="Right" Style="{StaticResource PrimaryBtnStyle}" Click="BtnSave_Click" MinWidth="110"/>
+                <Button x:Name="BtnCancel" IsCancel="True" DockPanel.Dock="Right" Style="{StaticResource ActionBtnStyle}" Click="BtnCancel_Click" MinWidth="90" Margin="0,0,8,0"/>
+            </DockPanel>
             <TextBlock x:Name="TxtError" Text="" FontSize="10.5" Foreground="#F87171" Margin="2,8,0,0" TextWrapping="Wrap"/>
         </StackPanel>
+        </ScrollViewer>
     </Border>
 </Window>

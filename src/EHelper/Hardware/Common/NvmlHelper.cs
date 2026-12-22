@@ -36,10 +36,81 @@ namespace EHelper.Hardware.Common
         private static bool _dllMissing;
         private static int _initRetryCount;
         private static string _cachedGpuName = "";
+        private static bool _suspended;
+        private static readonly object _gate = new();
+
+        [DllImport("nvml.dll", EntryPoint = "nvmlShutdown")]
+        private static extern int nvmlShutdown();
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct NvmlProcessInfo
+        {
+            public uint Pid;
+            public ulong UsedGpuMemory;
+            public uint GpuInstanceId;
+            public uint ComputeInstanceId;
+        }
+
+        [DllImport("nvml.dll", EntryPoint = "nvmlDeviceGetGraphicsRunningProcesses_v3")]
+        private static extern int nvmlDeviceGetGraphicsRunningProcesses(IntPtr device, ref uint count, [Out] NvmlProcessInfo[] infos);
+
+        /// <summary>NVIDIA kartında grafik bağlamı olan süreçler; okunamazsa boş.</summary>
+        public static int[] GetGraphicsProcessIds()
+        {
+            lock (_gate)
+            {
+                ReadGpuMetrics(); // gerekirse NVML'i açar
+                if (!_initialized || _deviceHandle == IntPtr.Zero) return Array.Empty<int>();
+                try
+                {
+                    var infos = new NvmlProcessInfo[256];
+                    uint count = (uint)infos.Length;
+                    if (nvmlDeviceGetGraphicsRunningProcesses(_deviceHandle, ref count, infos) != 0) return Array.Empty<int>();
+                    return infos.Take((int)count).Select(i => (int)i.Pid).Distinct().ToArray();
+                }
+                catch (EntryPointNotFoundException)
+                {
+                    return Array.Empty<int>(); // eski sürücü
+                }
+            }
+        }
+
+        /// <summary>NVIDIA kartı kapatılmadan önce NVML'i bırakır; <see cref="Resume"/> çağrılana kadar açılmaz.</summary>
+        public static void Suspend()
+        {
+            lock (_gate)
+            {
+                _suspended = true;
+                if (_initialized)
+                {
+                    try { nvmlShutdown(); }
+                    catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException) { }
+                }
+                _initialized = false;
+                _deviceHandle = IntPtr.Zero;
+            }
+        }
+
+        public static void Resume()
+        {
+            lock (_gate)
+            {
+                _suspended = false;
+                _initRetryCount = 0;
+            }
+        }
 
         public static (uint Temp, uint FanPercent, uint GpuUsagePercent, string GpuName) GetGpuMetrics()
         {
-            if (_dllMissing) return (0, 0, 0, _cachedGpuName);
+            lock (_gate)
+            {
+                return ReadGpuMetrics();
+            }
+        }
+
+        private static (uint Temp, uint FanPercent, uint GpuUsagePercent, string GpuName) ReadGpuMetrics()
+        {
+            if (_dllMissing || _suspended) return (0, 0, 0, _cachedGpuName);
 
             try
             {

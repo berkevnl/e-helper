@@ -19,6 +19,127 @@ namespace EHelper.Services
         public static string PowerBalancedSub => IsTurkish ? "Günlük" : "Daily";
         public static string PowerTurboSub => IsTurkish ? "Maks. güç" : "Max power";
 
+        public static string GpuModeHeader => IsTurkish ? "Ekran kartı" : "GPU mode";
+        public static string GpuEco => IsTurkish ? "Eko" : "Eco";
+        public static string GpuStandard => IsTurkish ? "Standart" : "Standard";
+        public static string GpuUltimate => "Ultimate";
+        public static string GpuEcoTip => IsTurkish ? "Yalnız dahili ekran kartı; NVIDIA kapalı. HDMI çıkışı çalışmaz." : "Integrated GPU only; NVIDIA off. HDMI output will not work.";
+        public static string GpuStandardTip => IsTurkish ? "İki ekran kartı birlikte; NVIDIA gerektiğinde çalışır." : "Both GPUs; NVIDIA runs when needed.";
+        public static string GpuUltimateTip => IsTurkish ? "Yalnız NVIDIA (MUX). Yeniden başlatma gerektirir." : "NVIDIA only (MUX). Requires a restart.";
+        public static string GpuModeDescription(GpuMode mode) => mode switch
+        {
+            GpuMode.Integrated => IsTurkish ? "Yalnız iGPU" : "iGPU only",
+            GpuMode.Discrete => IsTurkish ? "Yalnız dGPU" : "dGPU only",
+            _ => "iGPU + dGPU"
+        };
+        public static string GpuSwitching => IsTurkish ? "Mod değiştiriliyor…" : "Switching mode…";
+
+        /// <summary>Geçişten önce sorulacak onay; onay gerekmiyorsa null.</summary>
+        public static string? GpuConfirm(GpuMode current, GpuMode target, bool closesApps)
+        {
+            if (current == target) return null;
+            if (target == GpuMode.Discrete || current == GpuMode.Discrete)
+            {
+                return IsTurkish
+                    ? "Bu değişiklik BIOS ayarını yazar ve bilgisayarı HEMEN yeniden başlatır.\n\nAçık çalışmalarınızı kaydedin. Devam edilsin mi?"
+                    : "This writes a BIOS setting and restarts the computer NOW.\n\nSave your work first. Continue?";
+            }
+            if (target == GpuMode.Integrated && closesApps)
+            {
+                return IsTurkish
+                    ? "NVIDIA ekran kartı kapatılacak ve onu kullanan uygulamalardan kapanmaları istenecek. Çalışmalarınızı kaydedin; HDMI çıkışı çalışmayacak.\n\nDevam edilsin mi?"
+                    : "The NVIDIA GPU will be switched off and apps using it will be asked to close. Save your work; HDMI output will not work.\n\nContinue?";
+            }
+            if (target == GpuMode.Integrated)
+            {
+                return IsTurkish
+                    ? "NVIDIA ekran kartı kapatılacak. Kartı kullanan uygulamaları (oyun vb.) kapatın; HDMI çıkışı çalışmayacak.\n\nDevam edilsin mi?"
+                    : "The NVIDIA GPU will be switched off. Close apps that use it (games etc.); HDMI output will not work.\n\nContinue?";
+            }
+            return null;
+        }
+
+        public static string GpuResult(GpuSwitchResult result) => result switch
+        {
+            GpuSwitchResult.Done => "",
+            GpuSwitchResult.DoneRestartAdvised => IsTurkish ? "NVIDIA açıldı. Fanların GPU sıcaklığını görmesi için oyuna girmeden önce yeniden başlatın." : "NVIDIA is on. Restart before gaming so the fans can see the GPU temperature.",
+            GpuSwitchResult.RestartRequired => IsTurkish ? "Kaydedildi. Yeniden başlatınca geçerli olur." : "Saved. Takes effect after a restart.",
+            GpuSwitchResult.HdmiConnected => IsTurkish ? "HDMI kablosu takılı. Çıkarıp tekrar deneyin." : "HDMI cable is plugged in. Unplug it and retry.",
+            GpuSwitchResult.LeaveDiscreteFirst => IsTurkish ? "Önce Standart'ı seçip yeniden başlatın." : "Select Standard and restart first.",
+            GpuSwitchResult.RestartPending => IsTurkish ? "Başka bir mod yeniden başlatma bekliyor." : "Another mode is waiting for a restart.",
+            GpuSwitchResult.BitLockerOn => IsTurkish ? "BitLocker açık (ya da okunamadı): kurtarma anahtarı sorulabileceği için değiştirilmedi." : "BitLocker is on (or unreadable): not changed, it could ask for the recovery key.",
+            GpuSwitchResult.DeviceFailed => IsTurkish ? "NVIDIA kartı açılıp kapatılamadı." : "The NVIDIA GPU could not be switched.",
+            GpuSwitchResult.NotAccepted => IsTurkish ? "BIOS bu modu kabul etmedi." : "The BIOS did not accept this mode.",
+            _ => IsTurkish ? "Bu cihazda desteklenmiyor." : "Not supported on this device."
+        };
+
+        public static string SystemSection => IsTurkish ? "Sistem" : "System";
+        public static string OptPcie => IsTurkish ? "Şarjda PCIe güç tasarrufunu kapat" : "Turn off PCIe power saving when plugged in";
+        public static string OptPcieDesc => IsTurkish ? "Ekran kartı ve SSD gecikmesi azalabilir; biraz daha fazla güç harcar." : "Can lower GPU and SSD latency; uses slightly more power.";
+        public static string OptStandbyNet => IsTurkish ? "Uykuda interneti kapat" : "Turn off internet during sleep";
+        public static string OptStandbyNetDesc => IsTurkish ? "Uykudayken pil tüketimini ve ısınmayı azaltır." : "Reduces battery drain and heat while asleep.";
+        public static string OptClamshell => IsTurkish ? "Kapak kapalıyken çalışmaya devam et" : "Keep running with the lid closed";
+        public static string OptClamshellDesc => IsTurkish ? "Yalnız şarja takılıyken. Şarj çıkarılırsa uyur." : "Only while plugged in. Sleeps if unplugged.";
+        public static string OptNvServices => IsTurkish ? "Eko'da NVIDIA servislerini durdur" : "Stop NVIDIA services in Eco";
+        public static string OptNvServicesDesc => IsTurkish ? "Standart'a dönünce yeniden başlatılır." : "Started again when you return to Standard.";
+        public static string OptCloseGpuApps => IsTurkish ? "Eko'ya geçerken oyun ve GPU uygulamalarını kapat" : "Close games and GPU apps when switching to Eco";
+        public static string OptCloseGpuAppsDesc => IsTurkish ? "Kapanmaları istenir, zorla kapatılmaz." : "Apps are asked to close, never forced.";
+        public static string OptTopmost => IsTurkish ? "E-Helper'ı diğer pencerelerin üstünde tut" : "Keep E-Helper above other windows";
+
+        public static string CareSection => IsTurkish ? "Hızlı bakım" : "Quick maintenance";
+        public static string CareTemp => IsTurkish ? "Geçici dosyalar" : "Temporary files";
+        public static string CareTempDesc => IsTurkish ? "3 günden eski geçici dosyaları siler, diskte yer açar." : "Deletes temporary files older than 3 days to free disk space.";
+        public static string CareTempButton => IsTurkish ? "Temizle" : "Clean";
+        public static string CareRam => IsTurkish ? "Bellek önbelleği" : "Memory cache";
+        public static string CareRamDesc => IsTurkish ? "RAM doluyken oyun öncesi boşaltmak takılmayı azaltabilir. Uygulamalar kapanmaz." : "When RAM is full, emptying it before a game can reduce stutter. Apps stay open.";
+        public static string CareRamButton => IsTurkish ? "Boşalt" : "Empty";
+        public static string CareServices => IsTurkish ? "Arka plan servisleri" : "Background services";
+        public static string CareServicesDesc => IsTurkish
+            ? "Telemetri, uyumluluk taraması ve çevrimdışı harita servisleri durur; günlük kullanım etkilenmez. E-Helper kapanınca geri gelir."
+            : "Stops telemetry, compatibility scans and offline maps; everyday use is not affected. Restored when E-Helper closes.";
+        public static string CareServicesPause => IsTurkish ? "Duraklat" : "Pause";
+        public static string CareServicesResume => IsTurkish ? "Geri aç" : "Resume";
+        public static string CareServicesPaused => IsTurkish ? "Duraklatıldı. E-Helper kapanınca kendiliğinden geri gelir." : "Paused. Restored automatically when E-Helper closes.";
+        public static string CareServicesNone => IsTurkish ? "Durdurulacak çalışan servis yok." : "No running service to stop.";
+        public static string CareWorking => IsTurkish ? "Çalışıyor…" : "Working…";
+        public static string CareFailed => IsTurkish ? "Yapılamadı." : "Could not be done.";
+        public static string CareFreed(long bytes)
+        {
+            double mb = bytes / (1024.0 * 1024);
+            if (mb < 1) return IsTurkish ? "Zaten temiz." : "Already clean.";
+            string size = mb >= 1024 ? $"{mb / 1024:F1} GB" : $"{mb:F0} MB";
+            return IsTurkish ? $"{size} boşaltıldı." : $"{size} freed.";
+        }
+
+        public static string KeysSection => IsTurkish ? "Tuş Atamaları" : "Key Assignments";
+        public static string CopilotKeyLabel => IsTurkish ? "Copilot tuşu" : "Copilot key";
+        public static string CopilotKeyNotSeen => IsTurkish ? "Henüz algılanmadı. Klavyenizde varsa bir kez basın." : "Not detected yet. If your keyboard has one, press it once.";
+        public static string CopilotKeySeen => IsTurkish ? "Algılandı" : "Detected";
+        public static string CopilotChooseApp => IsTurkish ? "Uygulama seç" : "Choose app";
+        public static string CopilotAppNone => IsTurkish ? "Uygulama seçilmedi" : "No app selected";
+        public static string CopilotAppMissing => IsTurkish ? "Copilot tuşuna atanan uygulama bulunamadı." : "The app assigned to the Copilot key was not found.";
+        public static string CopilotAction(CopilotKeyAction action) => action switch
+        {
+            CopilotKeyAction.OpenApp => IsTurkish ? "Uygulama aç" : "Open app",
+            CopilotKeyAction.OpenEHelper => IsTurkish ? "E-Helper'ı aç" : "Open E-Helper",
+            CopilotKeyAction.NextPerformanceMode => IsTurkish ? "Performans modu" : "Performance mode",
+            CopilotKeyAction.Screenshot => IsTurkish ? "Ekran alıntısı" : "Screenshot",
+            CopilotKeyAction.MuteSound => IsTurkish ? "Sesi kapat/aç" : "Mute/unmute",
+            CopilotKeyAction.PlayPause => IsTurkish ? "Oynat/duraklat" : "Play/pause",
+            CopilotKeyAction.KeyboardLight => IsTurkish ? "Klavye ışığı" : "Keyboard light",
+            CopilotKeyAction.Nothing => IsTurkish ? "Hiçbir şey" : "Nothing",
+            _ => IsTurkish ? "Windows varsayılanı" : "Windows default"
+        };
+        public static string TabGeneral => IsTurkish ? "Genel" : "General";
+        public static string TabKeyboard => IsTurkish ? "Klavye" : "Keyboard";
+        public static string TabProfiles => IsTurkish ? "Profiller" : "Profiles";
+
+        public static string DisplayHeader => IsTurkish ? "Ekran" : "Display";
+        public static string RefreshAuto => IsTurkish ? "Otomatik" : "Auto";
+        public static string RefreshAutoTip(int high, int low) => IsTurkish
+            ? $"Şarjda {high} Hz, pilde {low} Hz"
+            : $"{high} Hz when plugged in, {low} Hz on battery";
+
         public static string CustomCardTitle => IsTurkish ? "Özel" : "Custom";
         public static string CustomCardSub => IsTurkish ? "Fan eğrisi" : "Fan curve";
 
@@ -93,12 +214,12 @@ namespace EHelper.Services
             _ => "—",
         };
 
-        public static string CurveReset => IsTurkish ? "Sıfırla" : "Reset";
+        public static string CurveReset => IsTurkish ? "Varsayılana dön" : "Restore defaults";
         public static string CurveHint => IsTurkish
-            ? "Noktaları sürükleyin. Sıcaklık ve yüzde birlikte ayarlanır; sıralama korunur."
-            : "Drag the points. Temperature and percent can both be adjusted; order is kept.";
-        public static string CurveTabCpu => "CPU";
-        public static string CurveTabGpu => "GPU";
+            ? "Noktaları sürükleyin. Kesik çizgi diğer fanın eğrisidir."
+            : "Drag the points. The dashed line is the other fan's curve.";
+        public static string CurveTabCpu => IsTurkish ? "CPU fanı" : "CPU fan";
+        public static string CurveTabGpu => IsTurkish ? "GPU fanı" : "GPU fan";
         public static string FanModeLinked => IsTurkish ? "Moda bağlı" : "Mode-linked";
         public static string FanCustomShort => IsTurkish ? "Özel eğri" : "Custom curve";
         public static string PointReadout(int index, int temp, int percent) => IsTurkish
@@ -121,8 +242,8 @@ namespace EHelper.Services
         public static string GpuCardHeader => IsTurkish ? "EKRAN KARTI" : "GPU";
         public static string UsageLabel => IsTurkish ? "Kullanım" : "Usage";
         public static string FanLabel => IsTurkish ? "Fan" : "Fan";
-        public static string RamBellek => IsTurkish ? "RAM (Bellek)" : "RAM (Memory)";
-        public static string SsdDepolama => IsTurkish ? "SSD (Depolama)" : "SSD (Storage)";
+        public static string RamBellek => "RAM";
+        public static string SsdDepolama => "SSD";
 
         public static string RgbKeyboardHeader => IsTurkish ? "RGB Klavye Aydınlatma" : "RGB Keyboard Lighting";
         public static string BrightnessSliderTitle => IsTurkish ? "Parlaklık" : "Brightness";
