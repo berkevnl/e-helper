@@ -228,8 +228,8 @@ namespace EHelper.Services
 
         public static string CustomEditorTitle => IsTurkish ? "Özel Fan Eğrisi" : "Custom Fan Curve";
         public static string CustomEditorDesc => IsTurkish
-            ? "Her sıcaklık noktasında fan yüzdesi (0–100)."
-            : "Fan percentage (0–100) at each temperature point.";
+            ? $"Her sıcaklık noktasında fan yüzdesi ({FanCurveData.MinPercent}–100). Fanlar durmasın diye en az %{FanCurveData.MinPercent}."
+            : $"Fan percentage ({FanCurveData.MinPercent}–100) at each temperature point. The {FanCurveData.MinPercent}% minimum keeps the fans spinning.";
         public static string CustomEditorTemp => IsTurkish ? "Sıcaklık" : "Temperature";
         public static string CustomEditorCpu => IsTurkish ? "CPU fanı %" : "CPU fan %";
         public static string CustomEditorGpu => IsTurkish ? "GPU fanı %" : "GPU fan %";
