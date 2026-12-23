@@ -1,0 +1,96 @@
+# Tag (vX.Y.Z) gelince release dosyalarını derler, SignPath ayarlıysa imzalatır ve TASLAK release açar.
+# Taslağı yayınlamak maintainer'ın işidir. İmza için gerekenler (SignPath onayından sonra):
+#   Variables: SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG, SIGNPATH_SIGNING_POLICY_SLUG
+#   Secret:    SIGNPATH_API_TOKEN
+name: Release
+on:
+  push:
+    tags: ['v*.*.*']
+  pull_request:
+    paths: ['.github/workflows/release.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: '8.0.x'
+      - name: Read version and compare with the tag
+        id: version
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content src/EHelper/EHelper.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Tag $env:GITHUB_REF_NAME, EHelper.csproj ise $version diyor."
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - name: Publish single-file exe
+        run: dotnet publish src/EHelper/EHelper.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishReadyToRun=false -o out
+      - name: Check exe metadata
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $info = (Get-Item out/E-Helper.exe).VersionInfo
+          $info | Format-List ProductName, FileVersion, ProductVersion
+          if ($info.FileVersion -ne "$env:VERSION.0") { throw "Beklenmeyen dosya sürümü: $($info.FileVersion)" }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        id: upload
+        with:
+          name: unsigned
+          path: out/E-Helper.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: windows-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download unsigned exe
+        if: vars.SIGNPATH_ORGANIZATION_ID == ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: unsigned
+          path: out
+      - name: Sign with SignPath (waits for manual approval)
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ needs.build.outputs.artifact-id }}
+          wait-for-completion-timeout-in-seconds: 14400
+          output-artifact-directory: out
+      - name: Verify signature
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        shell: pwsh
+        run: |
+          $signature = Get-AuthenticodeSignature out/E-Helper.exe
+          $signature | Format-List Status, StatusMessage, SignerCertificate
+          if ($signature.Status -ne 'Valid') { throw 'İmza geçerli değil.' }
+      - name: Create draft release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          $zip = "E-Helper-v$env:VERSION-win-x64.zip"
+          Compress-Archive -Path out/E-Helper.exe -DestinationPath $zip
+          Get-FileHash $zip, out/E-Helper.exe | Format-List
+          gh release create "v$env:VERSION" $zip out/E-Helper.exe --draft --verify-tag --title "E-Helper v$env:VERSION" --notes 'Sürüm notları eklenecek.'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
