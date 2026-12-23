@@ -19,11 +19,14 @@ namespace EHelper.Services
         // Sensör okunamadığında (0 °C) güvenli tarafta kalmak için kullanılan değer.
         private const int UnknownTempFallback = 100;
 
+        // Sıcaklık bu kadar tur üst üste okunamazsa fanlar EC'nin otomatiğine bırakılır (varsayılan 3 sn ile ~9 sn).
+        private const int UnavailableTicksToRelease = 3;
+
         private readonly IHardwareProvider _hardware;
         private readonly object _lock = new();
 
         private bool _enabled;
-        private bool _unavailableLogged;
+        private int _unavailableTicks;
         private bool _manualFailLogged;
         private FanCurve _curve;
         private bool _manualEnabled;
@@ -76,7 +79,8 @@ namespace EHelper.Services
         /// </summary>
         private void ResetAndApplyNow()
         {
-            EnsureManualMode();
+            // Sıcaklık okunamıyorken mod değişirse fanlar EC'de kalır.
+            if (_unavailableTicks < UnavailableTicksToRelease) EnsureManualMode();
             _lastCpu = -1;
             _lastGpu = -1;
             if (_manualEnabled && _lastTelemetry is { IsAvailable: true } t)
@@ -101,17 +105,19 @@ namespace EHelper.Services
 
             if (!telemetry.IsAvailable)
             {
-                if (!_unavailableLogged)
+                lock (_lock)
                 {
-                    FanLog.Write("Telemetry unavailable, fan curve skipped");
-                    _unavailableLogged = true;
+                    // Sıcaklık bilinmeden fan son hızında bırakılmaz; ölçüm dönünce eğri yeniden devralır.
+                    if (++_unavailableTicks == 1) FanLog.Write("Telemetry unavailable, fan curve skipped");
+                    if (_unavailableTicks == UnavailableTicksToRelease) Stop("telemetry lost");
+                    _lastTelemetry = null;
                 }
                 return;
             }
-            _unavailableLogged = false;
 
             lock (_lock)
             {
+                _unavailableTicks = 0;
                 EnsureManualMode();
                 if (!_manualEnabled) return;
                 _lastTelemetry = telemetry;
@@ -129,9 +135,9 @@ namespace EHelper.Services
             int gpuTarget;
             if (_curve.SharedTemp)
             {
-                // Ortak mod: iki fan da en sıcak bileşenin eğrisini izler (sensörü 0 olan hariç).
+                // Ortak mod: iki fan da en sıcak bileşenin eğrisini izler. GPU uyuyorsa 0 okunur ve sayılmaz; CPU okunamazsa tam hız.
                 int hottest = Math.Max(cpuTemp, gpuTemp);
-                int shared = hottest == 0
+                int shared = cpuTemp == 0
                     ? UnknownTempFallback
                     : FanCurve.Evaluate(_curve.Cpu, hottest);
                 cpuTarget = shared;

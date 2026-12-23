@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
+using EHelper.Core;
 
 namespace EHelper.Config
 {
@@ -31,21 +32,58 @@ namespace EHelper.Config
                 {
                     if (File.Exists(ConfigFilePath))
                     {
-                        string json = File.ReadAllText(ConfigFilePath);
+                        string json = ReadWithRetry(ConfigFilePath);
                         var settings = JsonSerializer.Deserialize<AppSettings>(json, JsonOptions);
                         if (settings != null)
                         {
-                            return settings;
+                            return Normalize(settings);
                         }
                     }
                 }
                 catch (Exception ex)
                 {
                     Debug.WriteLine($"[ConfigManager] Load config failed: {ex.Message}");
+                    // Varsayılanlar ilk kayıtta dosyanın üstüne yazılır; profiller kurtarılabilsin diye bozuk hâli saklanır.
+                    try { File.Copy(ConfigFilePath, ConfigFilePath + ".bad", overwrite: true); }
+                    catch (Exception copyEx) when (copyEx is IOException or UnauthorizedAccessException) { }
                 }
 
                 return new AppSettings();
             }
+        }
+
+        /// <summary>Dosya kısa süre kilitli olabilir (yedekleme, virüs taraması); hemen vazgeçip ayarları sıfırlamaz.</summary>
+        private static string ReadWithRetry(string path)
+        {
+            for (int attempt = 1; ; attempt++)
+            {
+                try { return File.ReadAllText(path); }
+                catch (IOException) when (attempt < 5) { System.Threading.Thread.Sleep(100); }
+            }
+        }
+
+        /// <summary>Elle düzenlenmiş dosyadaki boş listeleri ve geçersiz fan eğrilerini kullanılabilir değerlere çevirir.</summary>
+        internal static AppSettings Normalize(AppSettings s)
+        {
+            s.Profiles ??= new();
+            s.CustomFanModes ??= new();
+            s.PowerSettingBackup ??= new();
+            s.StoppedNvidiaServices ??= new();
+            s.Profiles.RemoveAll(p => p is null);
+            s.CustomFanModes.RemoveAll(m => m is null);
+
+            if (s.CustomFanCurve?.IsValid() == false) s.CustomFanCurve = FanCurveData.Default();
+            foreach (var profile in s.Profiles)
+            {
+                profile.Name ??= "";
+                profile.ProcessName ??= "";
+                if (profile.CustomFanCurve?.IsValid() == false) profile.CustomFanCurve = FanCurveData.Default();
+            }
+            foreach (var mode in s.CustomFanModes)
+            {
+                if (mode.Curve?.IsValid() != true) mode.Curve = FanCurveData.Default();
+            }
+            return s;
         }
 
         public void SaveSettings(AppSettings? settings = null)

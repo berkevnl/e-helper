@@ -6,6 +6,7 @@ using System.Linq;
 using System.Management;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using EHelper.Config;
 using EHelper.Hardware.Common;
 
@@ -40,6 +41,7 @@ namespace EHelper.Services
         /// </summary>
         public static void Mark(string feature, bool ok, string? error = null)
         {
+            error = Scrub(error);
             lock (_lock)
             {
                 var (okCount, failCount, lastError) = _status.TryGetValue(feature, out var s) ? s : (0, 0, null);
@@ -54,6 +56,29 @@ namespace EHelper.Services
             }
         }
 
+        private static readonly Regex PathPattern = new(@"(?:\b[A-Za-z]:\\|\\\\)[^\r\n""<>|]*");
+        private static readonly Regex? NamePattern = BuildNamePattern();
+
+        private static Regex? BuildNamePattern()
+        {
+            var names = new[] { Environment.UserName, Environment.MachineName }
+                // Hesap adı marka adıysa cihaz modeli rapordan silinmesin.
+                .Where(n => n.Length > 2 && !n.Equals("Casper", StringComparison.OrdinalIgnoreCase) && !n.Equals("Excalibur", StringComparison.OrdinalIgnoreCase))
+                .Select(Regex.Escape).ToArray();
+            return names.Length == 0 ? null : new Regex($@"(?<!\w)(?:{string.Join("|", names)})(?!\w)", RegexOptions.IgnoreCase);
+        }
+
+        /// <summary>
+        /// Dosya yollarını, kullanıcı ve bilgisayar adını çıkarır. Hata metinleri herkese açık Issue sayfasına
+        /// taşınabilir; Windows'un kendi hata iletileri de yol içerebilir.
+        /// </summary>
+        internal static string? Scrub(string? text)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+            text = PathPattern.Replace(text, "<yol>");
+            return NamePattern?.Replace(text, "<ad>") ?? text;
+        }
+
         /// <summary>Bir olayı yerel günlüğe ekler.</summary>
         public static void Record(string eventName, IDictionary<string, object?>? fields = null)
         {
@@ -66,7 +91,7 @@ namespace EHelper.Services
                 };
                 if (fields is not null)
                 {
-                    foreach (var kv in fields) entry[kv.Key] = kv.Value;
+                    foreach (var kv in fields) entry[kv.Key] = kv.Value is string text ? Scrub(text) : kv.Value;
                 }
                 string line = JsonSerializer.Serialize(entry);
 
@@ -236,7 +261,7 @@ namespace EHelper.Services
                     if (!File.Exists(_eventsPath)) return lines;
                     var all = File.ReadAllLines(_eventsPath, Encoding.UTF8);
                     int start = Math.Max(0, all.Length - ReportEventLines);
-                    for (int i = start; i < all.Length; i++) lines.Add(all[i]);
+                    for (int i = start; i < all.Length; i++) lines.Add(Scrub(all[i])!);
                 }
             }
             catch

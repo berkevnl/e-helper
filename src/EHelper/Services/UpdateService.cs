@@ -5,6 +5,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
@@ -19,6 +20,8 @@ namespace EHelper.Services
         public string CurrentVersion { get; set; } = "";
         public string LatestVersion { get; set; } = "";
         public string? DownloadUrl { get; set; }
+        /// <summary>GitHub'ın yayın dosyası için bildirdiği SHA-256 (küçük harf onaltılık); bildirilmediyse null.</summary>
+        public string? Sha256 { get; set; }
         public string? ReleaseNotes { get; set; }
         public string? ErrorMessage { get; set; }
     }
@@ -78,6 +81,7 @@ namespace EHelper.Services
 
                 string? zipUrl = null;
                 string? exeUrl = null;
+                string? zipHash = null, exeHash = null;
 
                 if (root.TryGetProperty("assets", out var assetsProp) && assetsProp.ValueKind == JsonValueKind.Array)
                 {
@@ -88,6 +92,7 @@ namespace EHelper.Services
                         {
                             string name = nameProp.GetString() ?? "";
                             string assetUrl = urlProp.GetString() ?? "";
+                            string? hash = asset.TryGetProperty("digest", out var digestProp) ? ParseDigest(digestProp.GetString()) : null;
 
                             if (name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
                             {
@@ -95,11 +100,13 @@ namespace EHelper.Services
                                 if (zipUrl == null || name.Contains("win-x64", StringComparison.OrdinalIgnoreCase))
                                 {
                                     zipUrl = assetUrl;
+                                    zipHash = hash;
                                 }
                             }
                             else if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && exeUrl == null)
                             {
                                 exeUrl = assetUrl;
+                                exeHash = hash;
                             }
                         }
                     }
@@ -107,6 +114,7 @@ namespace EHelper.Services
 
                 // Strictly prioritize zip package (~64 MB) over the uncompressed exe (~160 MB)
                 result.DownloadUrl = !string.IsNullOrEmpty(zipUrl) ? zipUrl : exeUrl;
+                result.Sha256 = !string.IsNullOrEmpty(zipUrl) ? zipHash : exeHash;
             }
             catch (Exception ex)
             {
@@ -121,10 +129,15 @@ namespace EHelper.Services
         /// extracts the updated executable, triggers a robust self-replacement batch script,
         /// and cleanly exits immediately so the updated application launches seamlessly.
         /// </summary>
-        public static async Task<bool> DownloadAndRestartAsync(string downloadUrl, IProgress<(long bytesDownloaded, long? totalBytes, double percentage)>? progress = null)
+        public static async Task<bool> DownloadAndRestartAsync(string downloadUrl, string? sha256, IProgress<(long bytesDownloaded, long? totalBytes, double percentage)>? progress = null)
         {
-            if (string.IsNullOrWhiteSpace(downloadUrl)) return false;
+            if (sha256 is null || !IsTrustedDownload(downloadUrl))
+            {
+                Diagnostics.Mark("update", false, "indirme adresi ya da SHA-256 bilgisi geçersiz");
+                return false;
+            }
 
+            string? updateWorkDir = null;
             try
             {
                 string currentExePath = Environment.ProcessPath ?? Process.GetCurrentProcess().MainModule?.FileName ?? "";
@@ -133,8 +146,7 @@ namespace EHelper.Services
                     currentExePath = Path.Combine(AppContext.BaseDirectory, "E-Helper.exe");
                 }
 
-                string updateWorkDir = Path.Combine(Path.GetTempPath(), "EHelperUpdate_" + Guid.NewGuid().ToString("N"));
-                Directory.CreateDirectory(updateWorkDir);
+                updateWorkDir = ProtectedFolder.Create();
 
                 bool isZip = downloadUrl.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) || downloadUrl.Contains(".zip?", StringComparison.OrdinalIgnoreCase);
                 string downloadedFilePath = Path.Combine(updateWorkDir, "package" + (isZip ? ".zip" : ".exe"));
@@ -175,6 +187,13 @@ namespace EHelper.Services
                     }
                 }
 
+                if (!MatchesHash(downloadedFilePath, sha256))
+                {
+                    Diagnostics.Mark("update", false, "indirilen dosyanın SHA-256 değeri yayındakiyle aynı değil");
+                    ProtectedFolder.Delete(updateWorkDir);
+                    return false;
+                }
+
                 string newExePath = "";
 
                 if (isZip)
@@ -197,6 +216,7 @@ namespace EHelper.Services
 
                 if (string.IsNullOrEmpty(newExePath) || !File.Exists(newExePath))
                 {
+                    ProtectedFolder.Delete(updateWorkDir);
                     return false;
                 }
 
@@ -204,73 +224,11 @@ namespace EHelper.Services
                 int currentPid = Process.GetCurrentProcess().Id;
                 string scriptPath = Path.Combine(updateWorkDir, "update.bat");
 
-                string batContent = $@"@echo off
-chcp 65001 >nul
+                File.WriteAllText(scriptPath, BuildUpdateScript(currentPid, currentExePath, newExePath, updateWorkDir));
 
-set ""PID={currentPid}""
-set ""OLD_EXE={currentExePath}""
-set ""NEW_EXE={newExePath}""
-set ""WORK_DIR={updateWorkDir}""
+                var psi = UpdateScriptStartInfo(scriptPath);
 
-:: 1. Wait for process to exit
-set /a WAIT_COUNT=0
-:wait_proc
-tasklist /fi ""PID eq %PID%"" 2>nul | find ""%PID%"" >nul
-if not errorlevel 1 (
-    set /a WAIT_COUNT+=1
-    if %WAIT_COUNT% geq 4 (
-        taskkill /f /pid %PID% >nul 2>&1
-    )
-    timeout /t 1 /nobreak >nul
-    if %WAIT_COUNT% leq 12 goto wait_proc
-)
-
-:: Safety pause for OS file handle release
-timeout /t 1 /nobreak >nul
-
-:: 2. Robust copy retry loop (up to 30 attempts)
-set /a COPY_COUNT=0
-:copy_loop
-copy /y ""%NEW_EXE%"" ""%OLD_EXE%"" >nul 2>&1
-if not errorlevel 1 goto copy_success
-
-del /f /q ""%OLD_EXE%.old"" >nul 2>&1
-move /y ""%OLD_EXE%"" ""%OLD_EXE%.old"" >nul 2>&1
-copy /y ""%NEW_EXE%"" ""%OLD_EXE%"" >nul 2>&1
-if not errorlevel 1 goto copy_success
-
-set /a COPY_COUNT+=1
-if %COPY_COUNT% leq 30 (
-    timeout /t 1 /nobreak >nul
-    goto copy_loop
-)
-
-:copy_success
-:: Launch the updated application
-if exist ""%OLD_EXE%"" (
-    start """" ""%OLD_EXE%""
-) else (
-    start """" ""%NEW_EXE%""
-)
-
-:: Delay and cleanup
-timeout /t 3 /nobreak >nul
-del /f /q ""%OLD_EXE%.old"" >nul 2>&1
-rmdir /s /q ""%WORK_DIR%"" >nul 2>&1
-";
-
-                File.WriteAllText(scriptPath, batContent);
-
-                var psi = new ProcessStartInfo
-                {
-                    FileName = "cmd.exe",
-                    Arguments = $"/c \"\"{scriptPath}\"\"",
-                    CreateNoWindow = true,
-                    UseShellExecute = true,
-                    WorkingDirectory = Path.GetDirectoryName(currentExePath) ?? AppContext.BaseDirectory
-                };
-
-                Process.Start(psi);
+                using var updater = Process.Start(psi);
 
                 // Gracefully shut down current application and terminate immediately
                 Application.Current.Dispatcher.Invoke(() =>
@@ -297,10 +255,100 @@ rmdir /s /q ""%WORK_DIR%"" >nul 2>&1
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"Update failed: {ex.Message}");
+                Diagnostics.Mark("update", false, ex.Message);
+                if (updateWorkDir is not null) ProtectedFolder.Delete(updateWorkDir);
                 return false;
             }
         }
+
+        #region Güvenlik
+
+        /// <summary>"sha256:..." biçimindeki değeri çözer; başka bir şeyse null.</summary>
+        internal static string? ParseDigest(string? digest)
+        {
+            const string prefix = "sha256:";
+            if (digest is null || !digest.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return null;
+            string hash = digest[prefix.Length..].Trim().ToLowerInvariant();
+            return hash.Length == 64 && hash.All(char.IsAsciiHexDigit) ? hash : null;
+        }
+
+        /// <summary>Yalnız bu deponun GitHub yayın dosyaları indirilir.</summary>
+        internal static bool IsTrustedDownload(string? url) =>
+            Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps && uri.IsDefaultPort &&
+            uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase) &&
+            uri.AbsolutePath.StartsWith($"/{GitHubRepo}/releases/download/", StringComparison.OrdinalIgnoreCase);
+
+        internal static bool MatchesHash(string path, string sha256)
+        {
+            using var stream = File.OpenRead(path);
+            return Convert.ToHexString(SHA256.HashData(stream)).Equals(sha256, StringComparison.OrdinalIgnoreCase);
+        }
+
+        #endregion
+
+        /// <summary>
+        /// Uygulamanın kapanmasını bekleyip dosyayı değiştiren betik. Yeni dosya önce yanına kopyalanır, eskisi
+        /// yedeklenir; değiştirme tamamlanmazsa yedek geri konur, böylece uygulama hiçbir durumda silinmiş kalmaz.
+        /// </summary>
+        internal static string BuildUpdateScript(int pid, string oldExe, string newExe, string workDir)
+        {
+            static string Escape(string path) => path.Replace("%", "%%");
+            return $@"@echo off
+chcp 65001 >nul
+
+set ""PID={pid}""
+set ""OLD_EXE={Escape(oldExe)}""
+set ""APP_DIR={Escape(Path.GetDirectoryName(oldExe) ?? "")}""
+set ""NEW_EXE={Escape(newExe)}""
+set ""WORK_DIR={Escape(workDir)}""
+
+:: 1. Wait for process to exit; it hands the fans back and restarts paused services first
+set /a WAIT_COUNT=0
+:wait_proc
+tasklist /fi ""PID eq %PID%"" 2>nul | find ""%PID%"" >nul
+if errorlevel 1 goto exited
+set /a WAIT_COUNT+=1
+if %WAIT_COUNT% geq 15 taskkill /f /pid %PID% >nul 2>&1
+ping -n 2 127.0.0.1 >nul
+if %WAIT_COUNT% leq 20 goto wait_proc
+
+:exited
+:: 2. Copy next to the old file, then swap; put the old one back if the swap fails
+set /a COPY_COUNT=0
+:copy_loop
+copy /y ""%NEW_EXE%"" ""%OLD_EXE%.new"" >nul 2>&1
+if errorlevel 1 goto retry
+if exist ""%OLD_EXE%"" move /y ""%OLD_EXE%"" ""%OLD_EXE%.old"" >nul 2>&1
+if exist ""%OLD_EXE%"" goto retry
+move /y ""%OLD_EXE%.new"" ""%OLD_EXE%"" >nul 2>&1
+if exist ""%OLD_EXE%"" goto launch
+move /y ""%OLD_EXE%.old"" ""%OLD_EXE%"" >nul 2>&1
+
+:retry
+set /a COPY_COUNT+=1
+ping -n 2 127.0.0.1 >nul
+if %COPY_COUNT% leq 30 goto copy_loop
+
+:launch
+start """" /d ""%APP_DIR%"" ""%OLD_EXE%""
+ping -n 4 127.0.0.1 >nul
+if exist ""%OLD_EXE%"" del /f /q ""%OLD_EXE%.old"" ""%OLD_EXE%.new"" >nul 2>&1
+rmdir /s /q ""%WORK_DIR%"" >nul 2>&1
+";
+        }
+
+        /// <summary>
+        /// cmd.exe tam yoluyla ve System32 içinde başlar: betikteki tasklist, find gibi adlar önce çalışma klasöründe
+        /// aranır, uygulamanın klasörüne konmuş sahte bir dosya çalışmamalı.
+        /// </summary>
+        internal static ProcessStartInfo UpdateScriptStartInfo(string scriptPath) => new()
+        {
+            FileName = Path.Combine(Environment.SystemDirectory, "cmd.exe"),
+            Arguments = $"/d /c \"\"{scriptPath}\"\"",
+            CreateNoWindow = true,
+            UseShellExecute = false,
+            WorkingDirectory = Environment.SystemDirectory
+        };
 
         public static async Task CheckForUpdatesAsync(bool isEnglish, Window? owner = null)
         {
@@ -343,10 +391,11 @@ rmdir /s /q ""%WORK_DIR%"" >nul 2>&1
 
                 if (result == MessageBoxResult.Yes && !string.IsNullOrEmpty(check.DownloadUrl))
                 {
-                    bool started = await DownloadAndRestartAsync(check.DownloadUrl);
+                    bool started = await DownloadAndRestartAsync(check.DownloadUrl, check.Sha256);
                     if (!started)
                     {
-                        Process.Start(new ProcessStartInfo(check.DownloadUrl) { UseShellExecute = true });
+                        // Doğrulanamayan dosya doğrudan indirtilmez; yayın sayfası açılır.
+                        Process.Start(new ProcessStartInfo($"https://github.com/{GitHubRepo}/releases/latest") { UseShellExecute = true });
                     }
                 }
             }

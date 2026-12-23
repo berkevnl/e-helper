@@ -34,6 +34,8 @@ namespace EHelper
             // Global Exception Handling with file logging
             AppDomain.CurrentDomain.UnhandledException += (s, args) =>
             {
+                // Süreç kapanıyor: hata penceresi açık beklerken fanlar son sabit hızda kalmasın.
+                try { _fanCurve?.Pause(); } catch { }
                 if (args.ExceptionObject is Exception ex)
                 {
                     LogCrash("AppDomain.UnhandledException", ex);

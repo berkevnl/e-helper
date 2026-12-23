@@ -84,7 +84,7 @@ namespace EHelper.Services
                 // Priority B: Foreground did not match, keep the current profile while its app is still running
                 // (e.g. user Alt-Tabbed to desktop or browser)
                 if (matchedProfile == null && _currentActiveProfileId != null && !string.IsNullOrEmpty(_activeProcessName) &&
-                    IsActiveProcessStillRunning())
+                    profiles.Any(p => p.Id == _currentActiveProfileId) && IsActiveProcessStillRunning())
                 {
                     return;
                 }
@@ -167,7 +167,8 @@ namespace EHelper.Services
                 try
                 {
                     using var proc = Process.GetProcessById((int)_activeProcessPid);
-                    if (!proc.HasExited) return true;
+                    // Windows kapanan uygulamanın PID'ini başka bir uygulamaya verebilir.
+                    if (!proc.HasExited && string.Equals(proc.ProcessName, _activeProcessName, StringComparison.OrdinalIgnoreCase)) return true;
                 }
                 catch { }
             }

@@ -38,7 +38,11 @@ namespace EHelper.Services
 
             try
             {
-                TelemetryUpdated?.Invoke(_provider.GetTelemetry());
+                HardwareTelemetry telemetry;
+                try { telemetry = _provider.GetTelemetry(); }
+                // Okuma hata verse de haber verilir: fan denetleyicisi fanları son hızında bırakmamalı.
+                catch { telemetry = new HardwareTelemetry(0, 0, 0, 0, IsAvailable: false); }
+                TelemetryUpdated?.Invoke(telemetry);
             }
             catch
             {
