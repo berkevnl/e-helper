@@ -102,9 +102,9 @@ namespace EHelper.Services
             }
         }
 
-        private static bool CreateTaskViaXml(string exePath, string workDir)
+        internal static bool CreateTaskViaXml(string exePath, string workDir, string taskName = TaskName)
         {
-            string tempXml = Path.Combine(Path.GetTempPath(), $"ehelper_task_{Guid.NewGuid():N}.xml");
+            string? folder = null;
             try
             {
                 string xmlContent = $@"<?xml version=""1.0"" encoding=""UTF-16""?>
@@ -154,8 +154,11 @@ namespace EHelper.Services
   </Actions>
 </Task>";
 
+                // Görev en yüksek yetkiyle çalışır; tanımı okunmadan önce başka bir program değiştirememeli.
+                folder = ProtectedFolder.Create();
+                string tempXml = Path.Combine(folder, "task.xml");
                 File.WriteAllText(tempXml, xmlContent, System.Text.Encoding.Unicode);
-                int exitCode = RunHiddenProcess(SchTasksPath, $"/create /tn \"{TaskName}\" /xml \"{tempXml}\" /f");
+                int exitCode = RunHiddenProcess(SchTasksPath, $"/create /tn \"{taskName}\" /xml \"{tempXml}\" /f");
                 return exitCode == 0;
             }
             catch (Exception ex)
@@ -165,14 +168,7 @@ namespace EHelper.Services
             }
             finally
             {
-                try
-                {
-                    if (File.Exists(tempXml))
-                    {
-                        File.Delete(tempXml);
-                    }
-                }
-                catch { }
+                if (folder is not null) ProtectedFolder.Delete(folder);
             }
         }
 
