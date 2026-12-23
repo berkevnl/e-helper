@@ -1402,7 +1402,7 @@ namespace EHelper
                     }
                 });
 
-                bool success = await UpdateService.DownloadAndRestartAsync(_latestUpdateResult.DownloadUrl, progress);
+                bool success = await UpdateService.DownloadAndRestartAsync(_latestUpdateResult.DownloadUrl, _latestUpdateResult.Sha256, progress);
                 if (!success)
                 {
                     _isUpdating = false;
