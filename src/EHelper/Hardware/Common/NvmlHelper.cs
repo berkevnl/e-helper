@@ -6,15 +6,19 @@ namespace EHelper.Hardware.Common
 {
     public static class NvmlHelper
     {
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         [DllImport("nvml.dll", EntryPoint = "nvmlInit_v2")]
         private static extern int nvmlInit();
 
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         [DllImport("nvml.dll", EntryPoint = "nvmlDeviceGetHandleByIndex_v2")]
         private static extern int nvmlDeviceGetHandleByIndex(uint index, out IntPtr device);
 
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         [DllImport("nvml.dll", EntryPoint = "nvmlDeviceGetTemperature")]
         private static extern int nvmlDeviceGetTemperature(IntPtr device, int sensorType, out uint temp);
 
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         [DllImport("nvml.dll", EntryPoint = "nvmlDeviceGetFanSpeed")]
         private static extern int nvmlDeviceGetFanSpeed(IntPtr device, out uint fanSpeed);
 
@@ -25,9 +29,11 @@ namespace EHelper.Hardware.Common
             public uint Memory;
         }
 
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         [DllImport("nvml.dll", EntryPoint = "nvmlDeviceGetUtilizationRates")]
         private static extern int nvmlDeviceGetUtilizationRates(IntPtr device, ref NvmlUtilization utilization);
 
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         [DllImport("nvml.dll", EntryPoint = "nvmlDeviceGetName")]
         private static extern int nvmlDeviceGetName(IntPtr device, StringBuilder name, uint length);
 
@@ -39,6 +45,7 @@ namespace EHelper.Hardware.Common
         private static bool _suspended;
         private static readonly object _gate = new();
 
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         [DllImport("nvml.dll", EntryPoint = "nvmlShutdown")]
         private static extern int nvmlShutdown();
 
@@ -51,6 +58,7 @@ namespace EHelper.Hardware.Common
             public uint ComputeInstanceId;
         }
 
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         [DllImport("nvml.dll", EntryPoint = "nvmlDeviceGetGraphicsRunningProcesses_v3")]
         private static extern int nvmlDeviceGetGraphicsRunningProcesses(IntPtr device, ref uint count, [Out] NvmlProcessInfo[] infos);
 

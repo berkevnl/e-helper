@@ -11,6 +11,9 @@ namespace EHelper.Services
     /// </summary>
     public static class WindowsPowerPlanService
     {
+        // Tam yol: yalnız ad verilirse Windows önce uygulamanın kendi klasörüne bakar; oraya konmuş sahte bir dosya yönetici olarak çalışırdı.
+        private static readonly string PowerCfgPath = System.IO.Path.Combine(Environment.SystemDirectory, "powercfg.exe");
+
         private const string PowerSaverGuid = "a1841308-3541-4fab-bc81-f71556f20b4a";
         private const string BalancedGuid = "381b4222-f694-41f0-9685-ff5bb260df2e";
         private const string HighPerformanceGuid = "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c";
@@ -26,7 +29,7 @@ namespace EHelper.Services
             {
                 using var process = Process.Start(new ProcessStartInfo
                 {
-                    FileName = "powercfg",
+                    FileName = PowerCfgPath,
                     Arguments = "/getactivescheme",
                     UseShellExecute = false,
                     CreateNoWindow = true,
@@ -73,7 +76,7 @@ namespace EHelper.Services
             {
                 using var process = Process.Start(new ProcessStartInfo
                 {
-                    FileName = "powercfg",
+                    FileName = PowerCfgPath,
                     Arguments = $"/setactive {guid}",
                     UseShellExecute = false,
                     CreateNoWindow = true,

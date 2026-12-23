@@ -8,6 +8,8 @@ namespace EHelper.Services
     public static class StartupManager
     {
         private const string TaskName = "E-Helper";
+        // Tam yol: uygulama klasörüne konmuş sahte bir schtasks.exe yönetici olarak çalışmasın.
+        private static readonly string SchTasksPath = Path.Combine(Environment.SystemDirectory, "schtasks.exe");
         private const string RunRegistryKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         private const string AppName = "E-Helper";
 
@@ -16,7 +18,7 @@ namespace EHelper.Services
             try
             {
                 // 1. Primary check: Windows Task Scheduler (required for elevated apps)
-                int exitCode = RunHiddenProcess("schtasks.exe", $"/query /tn \"{TaskName}\"");
+                int exitCode = RunHiddenProcess(SchTasksPath, $"/query /tn \"{TaskName}\"");
                 if (exitCode == 0)
                 {
                     return true;
@@ -59,7 +61,7 @@ namespace EHelper.Services
                     {
                         // Fallback to schtasks command line if XML creation fails
                         string taskArgs = $"/create /tn \"{TaskName}\" /tr \"\\\"{exePath}\\\" --autostart\" /sc onlogon /rl highest /f";
-                        RunHiddenProcess("schtasks.exe", taskArgs);
+                        RunHiddenProcess(SchTasksPath, taskArgs);
                     }
 
                     // Enforce battery & execution limits via Schedule.Service COM API as extra assurance
@@ -79,7 +81,7 @@ namespace EHelper.Services
                 else
                 {
                     // 1. Remove Windows Task Scheduler task
-                    int taskResult = RunHiddenProcess("schtasks.exe", $"/delete /tn \"{TaskName}\" /f");
+                    int taskResult = RunHiddenProcess(SchTasksPath, $"/delete /tn \"{TaskName}\" /f");
                     Debug.WriteLine($"[StartupManager] schtasks delete exit code: {taskResult}");
 
                     // 2. Remove from HKCU Run
@@ -145,15 +147,15 @@ namespace EHelper.Services
   </Settings>
   <Actions Context=""Author"">
     <Exec>
-      <Command>{exePath}</Command>
+      <Command>{System.Security.SecurityElement.Escape(exePath)}</Command>
       <Arguments>--autostart</Arguments>
-      <WorkingDirectory>{workDir}</WorkingDirectory>
+      <WorkingDirectory>{System.Security.SecurityElement.Escape(workDir)}</WorkingDirectory>
     </Exec>
   </Actions>
 </Task>";
 
                 File.WriteAllText(tempXml, xmlContent, System.Text.Encoding.Unicode);
-                int exitCode = RunHiddenProcess("schtasks.exe", $"/create /tn \"{TaskName}\" /xml \"{tempXml}\" /f");
+                int exitCode = RunHiddenProcess(SchTasksPath, $"/create /tn \"{TaskName}\" /xml \"{tempXml}\" /f");
                 return exitCode == 0;
             }
             catch (Exception ex)
