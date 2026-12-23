@@ -212,6 +212,28 @@ src/EHelper/
 scripts/build-and-sign.ps1   Bağımsız ve framework'e bağlı exe'leri ile release ZIP'ini üretir
 ```
 
+## Kaldırma
+
+1. **Ayarlar**'dan Windows ile başlatmayı kapatın, sonra tepsi simgesinden uygulamadan çıkın.
+2. `E-Helper.exe` dosyasını ve ayarların tutulduğu `%LOCALAPPDATA%\E-Helper` klasörünü silin.
+
+PawnIO ayrı bir programdır; Windows'un uygulama listesinden kaldırılır.
+
+## Kod İmzalama Politikası (Code signing policy)
+
+> [!NOTE]
+> SignPath Foundation başvurusu hazırlanıyor. Bugüne kadarki sürümler **imzasızdır**; aşağıdakiler başvuru onaylanınca geçerli olacak.
+
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+- **Geliştirenler ve inceleyenler:** [berkevnl](https://github.com/berkevnl), [yYusufAk](https://github.com/yYusufAk)
+- **İmza onayı:** [berkevnl](https://github.com/berkevnl)
+- Yalnızca bu depodaki kaynak koddan GitHub Actions'ın derlediği dosyalar imzalanır. Her sürüm elle onaylanır.
+
+### Gizlilik politikası
+
+E-Helper kişisel veri toplamaz ve telemetri göndermez. Kendiliğinden yaptığı tek ağ isteği, GitHub Releases API'sine yapılan güncelleme kontrolüdür; GitHub bu istekte IP adresinizi ve uygulama sürümünü görür ([GitHub gizlilik bildirimi](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement)). Bunun dışında, siz istemedikçe hiçbir bilgi başka bir sisteme aktarılmaz.
+
 ## Katkıda Bulunma
 
 Hata bildirimleri ve pull request'ler memnuniyetle karşılanır. Donanımla ilgili bir sorun bildirirken lütfen tam Excalibur modelinizi ve BIOS sürümünüzü belirtin.
