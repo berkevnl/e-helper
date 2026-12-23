@@ -54,6 +54,8 @@
     <EmbeddedResource Include="Assets\tray.ico" />
     <EmbeddedResource Include="Assets\logo.png" />
     <EmbeddedResource Include="Assets\tray.png" />
+    <EmbeddedResource Include="Assets\pawnio\LpcACPIEC.bin" LogicalName="LpcACPIEC.bin" />
+    <EmbeddedResource Include="Assets\pawnio\LICENSE.txt" LogicalName="PawnIO.Modules-LICENSE.txt" />
   </ItemGroup>
 
 </Project>

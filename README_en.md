@@ -52,7 +52,7 @@ Inspired by [G-Helper](https://github.com/seerge/g-helper).
 ## 📦 Installation
 
 1. Download `E-Helper-vX.Y.Z-win-x64.zip` from the **[latest release](https://github.com/berkevnl/E-Helper/releases/latest)**.
-2. Extract it to a permanent folder, for example `C:\Tools\E-Helper`. Keep the `pawnio` folder next to `E-Helper.exe`.
+2. Extract it to a permanent folder, for example `C:\Tools\E-Helper`.
 3. Install **[PawnIO](https://pawnio.eu/)** (provides `PawnIOLib.dll`). It is required for EC fan control. Without it E-Helper still runs, but fan control stays disabled.
 4. Run `E-Helper.exe` **as administrator**.
 5. E-Helper appears in the system tray next to the clock. Click the icon to open the panel.
@@ -61,7 +61,7 @@ Inspired by [G-Helper](https://github.com/seerge/g-helper).
 Settings are stored in `%LOCALAPPDATA%\E-Helper\config.json`.
 
 > [!TIP]
-> The release also contains the uncompressed `E-Helper.exe` (~155 MB). The ZIP package (~63 MB) contains the same self-contained application plus the `pawnio` module folder, and downloads faster. Use the ZIP if you want EC fan control; the standalone exe does not include the `pawnio` folder.
+> The release also contains the uncompressed `E-Helper.exe` (~155 MB). The ZIP package (~63 MB) contains the same self-contained application and downloads faster. The EC module for fan control is inside the exe in both; no separate `pawnio` folder is needed.
 
 ## Features
 
