@@ -119,7 +119,7 @@ namespace EHelper.UI
         private void BtnAddProfile_Click(object sender, RoutedEventArgs e)
         {
             var profile = new AppProfile();
-            var win = new ProfileEditWindow(profile, isNew: true, _isDark, _accentHex, _config.CurrentSettings.CustomFanModes);
+            var win = new ProfileEditWindow(profile, isNew: true, _isDark, _accentHex, _config.CurrentSettings.CustomFanModes, _config.CurrentSettings.Profiles);
             PlaceProfileWindow(win);
             if (win.ShowDialog() != true) return;
 
@@ -247,7 +247,7 @@ namespace EHelper.UI
             var btnEdit = CreateIconButton(EditIconData, LocalizationManager.EditProfileTooltip, new Thickness(0, 0, 4, 0));
             btnEdit.Click += (s, e) =>
             {
-                var editWin = new ProfileEditWindow(p, isNew: false, _isDark, _accentHex, _config.CurrentSettings.CustomFanModes);
+                var editWin = new ProfileEditWindow(p, isNew: false, _isDark, _accentHex, _config.CurrentSettings.CustomFanModes, _config.CurrentSettings.Profiles);
                 PlaceProfileWindow(editWin);
                 if (editWin.ShowDialog() == true)
                 {

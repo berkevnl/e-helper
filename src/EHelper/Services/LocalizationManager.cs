@@ -327,6 +327,9 @@ namespace EHelper.Services
         public static string CapturedSettingsLabel => IsTurkish ? "Seçilen Donanım Ayarları:" : "Captured Hardware Settings:";
         public static string ProfileNameRequired => IsTurkish ? "Lütfen profil adı girin." : "Please enter a profile name.";
         public static string ProfileAppRequired => IsTurkish ? "Lütfen bir uygulama (.exe) seçin." : "Please select an application (.exe).";
+        public static string ProfileAppDuplicate(string name) => IsTurkish
+            ? $"Bu uygulamanın zaten bir profili var: \"{name}\". Yeni profil eklemek yerine onu düzenleyin."
+            : $"This application already has a profile: \"{name}\". Edit that one instead of adding another.";
 
         public static string GetPowerModeName(PowerMode mode) => mode switch
         {

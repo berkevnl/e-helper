@@ -124,6 +124,7 @@ Ayarlar `%LOCALAPPDATA%\E-Helper\config.json` dosyasında saklanır.
 
 ### Uygulama profilleri
 - Herhangi bir oyun ya da uygulamaya (`.exe`) güç modu (veya özel fan modu), Windows güç planı ve aydınlatma ayarı bağlanabilir.
+- Her uygulamanın tek profili olabilir.
 - Uygulama çalışırken profil otomatik uygulanır; uygulama kapandığında kendi ayarlarınıza geri dönülür.
 - Uygulama, çalışan işlemler listesinden seçilebilir ya da exe dosyasına göz atılarak eklenebilir.
 

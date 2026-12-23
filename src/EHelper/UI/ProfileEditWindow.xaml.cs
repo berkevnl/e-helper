@@ -39,6 +39,7 @@ namespace EHelper.UI
         private readonly bool _isDark;
         private readonly string _accentHex;
         private readonly List<CustomFanMode> _customModes;
+        private readonly IReadOnlyList<AppProfile> _allProfiles;
         private string? _browsedAppPath;
 
         private bool _useCustom;
@@ -49,7 +50,8 @@ namespace EHelper.UI
         private int _speed;
 
         /// <param name="customModes">Ayarlardaki özel fan modu listesi. Profil penceresinden oluşturulan modlar bu listeye eklenir.</param>
-        public ProfileEditWindow(AppProfile profile, bool isNew, bool isDark, string accentHex, List<CustomFanMode> customModes)
+        /// <param name="allProfiles">Kayıtlı profiller; aynı uygulamaya ikinci profil kaydedilmesini engellemek için.</param>
+        public ProfileEditWindow(AppProfile profile, bool isNew, bool isDark, string accentHex, List<CustomFanMode> customModes, IReadOnlyList<AppProfile> allProfiles)
         {
             InitializeComponent();
             _profile = profile ?? throw new ArgumentNullException(nameof(profile));
@@ -57,6 +59,7 @@ namespace EHelper.UI
             _isDark = isDark;
             _accentHex = accentHex;
             _customModes = customModes;
+            _allProfiles = allProfiles;
 
             MaxHeight = SystemParameters.WorkArea.Height - 16; // Ekrandan taşmasın; içerik kaydırılır
             ApplyTheme(isDark, accentHex);
@@ -278,6 +281,14 @@ namespace EHelper.UI
                 return;
             }
 
+            // Profil izleyici yalnızca listedeki ilk eşleşmeyi uygular; ikinci profil hiç çalışmazdı.
+            var existing = _allProfiles.FirstOrDefault(p => p.Id != _profile.Id && SameApp(p.ProcessName, exe));
+            if (existing != null)
+            {
+                MessageBox.Show(this, LocalizationManager.ProfileAppDuplicate(existing.Name), "E-Helper", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
             var selectedMode = CustomPanel.Selected;
             if (_useCustom && selectedMode is null)
             {
@@ -303,6 +314,10 @@ namespace EHelper.UI
             DialogResult = true;
             Close();
         }
+
+        /// <summary>Profil izleyiciyle aynı karşılaştırma: .exe uzantısı ve büyük/küçük harf önemsizdir.</summary>
+        private static bool SameApp(string a, string b) => string.Equals(
+            Path.GetFileNameWithoutExtension(a).Trim(), Path.GetFileNameWithoutExtension(b).Trim(), StringComparison.OrdinalIgnoreCase);
 
         private void BtnCancel_Click(object sender, RoutedEventArgs e)
         {

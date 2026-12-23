@@ -124,6 +124,7 @@ Settings are stored in `%LOCALAPPDATA%\E-Helper\config.json`.
 
 ### Application profiles
 - Bind a power mode (or a custom fan mode), a Windows power plan and a lighting setup to any game or application (`.exe`).
+- Each application can have one profile.
 - The profile is applied while the application is running; your own settings are restored when it closes.
 - Pick the application from the list of running processes, or browse for its executable.
 
