@@ -52,7 +52,7 @@
 ## 📦 Kurulum
 
 1. **[Son sürüm](https://github.com/berkevnl/E-Helper/releases/latest)** sayfasından `E-Helper-vX.Y.Z-win-x64.zip` dosyasını indirin.
-2. Kalıcı bir klasöre çıkarın, örneğin `C:\Tools\E-Helper`. `pawnio` klasörünü `E-Helper.exe` ile aynı yerde bırakın.
+2. Kalıcı bir klasöre çıkarın, örneğin `C:\Tools\E-Helper`.
 3. **[PawnIO](https://pawnio.eu/)** sürücüsünü kurun (`PawnIOLib.dll` sağlar). EC fan kontrolü için gereklidir. Kurulu değilse E-Helper yine çalışır, ancak fan kontrolü kapalı kalır.
 4. `E-Helper.exe` dosyasını **yönetici olarak** çalıştırın.
 5. Uygulama saatin yanındaki sistem tepsisine yerleşir. Paneli açmak için simgeye tıklayın.
@@ -61,7 +61,7 @@
 Ayarlar `%LOCALAPPDATA%\E-Helper\config.json` dosyasında saklanır.
 
 > [!TIP]
-> Release sayfasında sıkıştırılmamış `E-Helper.exe` (~155 MB) dosyası da bulunur. ZIP paketi (~63 MB) aynı uygulamayı ve `pawnio` modül klasörünü içerir, daha hızlı iner. EC fan kontrolü için ZIP'i kullanın; tek başına exe `pawnio` klasörünü içermez.
+> Release sayfasında sıkıştırılmamış `E-Helper.exe` (~155 MB) dosyası da bulunur. ZIP paketi (~63 MB) aynı uygulamayı içerir ve daha hızlı iner. Fan kontrolünün EC modülü ikisinde de exe'nin içindedir; ayrı bir `pawnio` klasörü gerekmez.
 
 ## Özellikler
 

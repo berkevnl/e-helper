@@ -11,14 +11,14 @@ namespace EHelper.Hardware.Casper
     /// <summary>
     /// Casper Excalibur'un gömülü denetleyicisine (EC) PawnIO sürücüsü üzerinden erişir.
     /// Fan hedeflerini yalnızca iki register'a yazar: CPU fanı 0x2C, GPU fanı 0x2D (yüzde 0–100, 0xFF = EC otomatik).
-    /// Gereksinimler: PawnIO kurulu (C:\Program Files\PawnIO\PawnIOLib.dll) ve uygulamanın yanındaki
-    /// pawnio\LpcACPIEC.bin modülü. Bunlardan biri yoksa <see cref="TryOpen"/> null döner ve fanlara hiç dokunulmaz.
+    /// Gereksinim: PawnIO kurulu olmalı (C:\Program Files\PawnIO\PawnIOLib.dll); LpcACPIEC modülü exe'nin içindedir.
+    /// PawnIO yoksa <see cref="TryOpen"/> null döner ve fanlara hiç dokunulmaz.
     /// Yaklaşım, ExcaliburReimagined'ın (MIT) doğrudan EC yolunu izler; yalnızca fan katmanı alınmıştır.
     /// </summary>
     public sealed class EcFanDriver : IDisposable
     {
         private const string PawnIoLibPath = @"C:\Program Files\PawnIO\PawnIOLib.dll";
-        private const string ModuleRelativePath = "pawnio\\LpcACPIEC.bin";
+        private const string ModuleResource = "LpcACPIEC.bin";
 
         // ACPI EC standart portları ve komutları
         private const ushort DataPort = 0x62;
@@ -68,20 +68,13 @@ namespace EHelper.Hardware.Casper
                     return null;
                 }
 
-                string modulePath = Path.Combine(AppContext.BaseDirectory, ModuleRelativePath);
-                if (!File.Exists(modulePath))
-                {
-                    reason = $"EC modülü bulunamadı: {modulePath}";
-                    return null;
-                }
-
                 if (pawnio_open(out var handle) < 0)
                 {
                     reason = "PawnIO açılamadı (yönetici olarak çalıştırın).";
                     return null;
                 }
 
-                byte[] blob = File.ReadAllBytes(modulePath);
+                byte[] blob = ReadModule();
                 if (pawnio_load(handle, blob, (nuint)blob.Length) < 0)
                 {
                     pawnio_close(handle);
@@ -100,6 +93,15 @@ namespace EHelper.Hardware.Casper
                 reason = ex.Message;
             }
             return null;
+        }
+
+        private static byte[] ReadModule()
+        {
+            using var stream = typeof(EcFanDriver).Assembly.GetManifestResourceStream(ModuleResource)
+                ?? throw new IOException("LpcACPIEC modülü uygulamanın içinde bulunamadı.");
+            using var buffer = new MemoryStream();
+            stream.CopyTo(buffer);
+            return buffer.ToArray();
         }
 
         /// <summary>Bir EC register'ını okur (yalnızca okuma).</summary>
