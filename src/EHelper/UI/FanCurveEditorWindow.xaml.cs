@@ -134,7 +134,9 @@ namespace EHelper.UI
         private void AddLabel(string text, double x, double y, Brush brush)
         {
             var tb = new TextBlock { Text = text, FontSize = 10, Foreground = brush };
-            Canvas.SetLeft(tb, x);
+            // En sağdaki etiket (100°C) çizim alanından taşıp kesilmesin.
+            tb.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
+            Canvas.SetLeft(tb, Math.Min(x, PlotRight + 2 - tb.DesiredSize.Width));
             Canvas.SetTop(tb, y);
             Plot.Children.Add(tb);
         }
