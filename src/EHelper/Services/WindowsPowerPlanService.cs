@@ -60,6 +60,56 @@ namespace EHelper.Services
             }
         }
 
+        /// <summary>Etkin planın GUID'i (tanınmayan özel planlar dahil); okunamazsa null.</summary>
+        public static string? GetActiveGuid()
+        {
+            string? guid = null;
+            try
+            {
+                using var process = Process.Start(new ProcessStartInfo
+                {
+                    FileName = PowerCfgPath,
+                    Arguments = "/getactivescheme",
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardOutput = true,
+                });
+                if (process is null) return null;
+                var match = Regex.Match(process.StandardOutput.ReadToEnd(), "[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}");
+                if (match.Success) guid = match.Value;
+                process.WaitForExit(5000);
+            }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+            {
+                FanLog.Write($"Windows power plan query failed: {ex.Message}");
+            }
+            return guid;
+        }
+
+        /// <summary><see cref="GetActiveGuid"/> ile alınmış planı yeniden etkinleştirir.</summary>
+        public static bool ActivateGuid(string guid)
+        {
+            if (!Guid.TryParse(guid, out var parsed)) return false;
+            try
+            {
+                using var process = Process.Start(new ProcessStartInfo
+                {
+                    FileName = PowerCfgPath,
+                    Arguments = $"/setactive {parsed}",
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                });
+                bool ok = process is not null && process.WaitForExit(5000) && process.ExitCode == 0;
+                FanLog.Write($"Windows power plan restored -> {(ok ? "ok" : "FAILED")}");
+                return ok;
+            }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+            {
+                FanLog.Write($"Windows power plan restore failed: {ex.Message}");
+                return false;
+            }
+        }
+
         /// <summary>Planı etkinleştirir. <see cref="WindowsPowerPlan.Unchanged"/> ise hiçbir şey yapmaz ve true döner.</summary>
         public static bool Apply(WindowsPowerPlan plan)
         {

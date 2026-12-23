@@ -138,7 +138,8 @@ namespace EHelper
 
         /// <summary>
         /// Pushes the saved power mode and lighting to the EC. Runs after <see cref="_isInitialized"/> is set,
-        /// otherwise ApplyLedSettings() would skip the immediate push.
+        /// otherwise ApplyLedHardwareOnly() would skip the immediate push.
+        /// Nothing is saved here: a profile may already be active, and its colors must not become the user's own.
         /// </summary>
         private void StartHardwareSync()
         {
@@ -150,7 +151,7 @@ namespace EHelper
                     // Uygulama açılırken genel Windows güç planı (ayarlarda seçiliyse) uygulanır; performans modundan bağımsızdır.
                     WindowsPowerPlanService.Apply(_config.CurrentSettings.PowerPlan);
                     PushPowerModeToHardware();
-                    ApplyLedSettings();
+                    ApplyLedHardwareOnly();
                 }
                 catch { }
             });
@@ -166,11 +167,11 @@ namespace EHelper
                     await Dispatcher.InvokeAsync(() =>
                     {
                         PushPowerModeToHardware();
-                        ApplyLedSettings();
+                        ApplyLedHardwareOnly();
                     });
 
                     await System.Threading.Tasks.Task.Delay(3500);
-                    await Dispatcher.InvokeAsync(ApplyLedSettings);
+                    await Dispatcher.InvokeAsync(ApplyLedHardwareOnly);
                 }
                 catch { }
             });
@@ -324,6 +325,7 @@ namespace EHelper
         protected override void OnClosed(EventArgs e)
         {
             StopActiveAnimation();
+            RestorePlanBeforeProfile(); // profil etkinken çıkılırsa plan geride kalmasın
             _idleWatcher?.Dispose();
             DisposeDisplaySections();
             DisposeExtras();
@@ -462,6 +464,9 @@ namespace EHelper
         private void ApplyWindowsPowerPlan(WindowsPowerPlan plan)
         {
             _state.PowerPlan = plan;
+            // Profil çalışırken elle seçilen plan, uygulama kapanınca eskisiyle değiştirilmez.
+            _planBeforeProfile = null;
+            if (_snapshotBeforeProfile != null) _snapshotBeforeProfile.PowerPlan = plan;
             WindowsPowerPlanService.Apply(plan);
             Diagnostics.Record("windows_power_plan", new Dictionary<string, object?> { ["plan"] = plan.ToString() });
         }
@@ -1161,12 +1166,34 @@ namespace EHelper
             }
 
             PushPowerModeToHardware();
-            if (_state.PowerPlan != WindowsPowerPlan.Unchanged) WindowsPowerPlanService.Apply(_state.PowerPlan);
+            ApplyProfilePlan(profile.PowerPlan);
             UpdatePowerModeButtonsUI();
             UpdateFanProfileUI();
             RefreshLightingUI();
             ApplyLedHardwareOnly();
             UpdateModelStatus();
+        }
+
+        /// <summary>Profil bir Windows planı seçtiyse, ondan önce etkin olan planın GUID'i.</summary>
+        private string? _planBeforeProfile;
+
+        /// <summary>Profilin planını uygular. "Değiştirme" seçiliyse önceki profilin planı da geride kalmaz.</summary>
+        private void ApplyProfilePlan(WindowsPowerPlan plan)
+        {
+            if (plan == WindowsPowerPlan.Unchanged)
+            {
+                RestorePlanBeforeProfile();
+                return;
+            }
+            _planBeforeProfile ??= WindowsPowerPlanService.GetActiveGuid();
+            WindowsPowerPlanService.Apply(plan);
+        }
+
+        private void RestorePlanBeforeProfile()
+        {
+            if (_planBeforeProfile is not { } guid) return;
+            _planBeforeProfile = null;
+            WindowsPowerPlanService.ActivateGuid(guid);
         }
 
         public void RestoreDefaultSettings()
@@ -1185,7 +1212,7 @@ namespace EHelper
 
             s.CopyLightingTo(_state);
             PushPowerModeToHardware();
-            if (_state.PowerPlan != WindowsPowerPlan.Unchanged) WindowsPowerPlanService.Apply(_state.PowerPlan);
+            RestorePlanBeforeProfile();
             UpdateFanProfileUI();
             _config.CurrentSettings.PowerMode = _state.PowerMode;
             UpdatePowerModeButtonsUI();
