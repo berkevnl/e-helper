@@ -242,8 +242,8 @@ namespace EHelper.Services
         public static string GpuCardHeader => IsTurkish ? "EKRAN KARTI" : "GPU";
         public static string UsageLabel => IsTurkish ? "Kullanım" : "Usage";
         public static string FanLabel => IsTurkish ? "Fan" : "Fan";
-        public static string RamBellek => "RAM";
-        public static string SsdDepolama => "SSD";
+        public static string RamBellek => IsTurkish ? "RAM (Bellek)" : "RAM (Memory)";
+        public static string SsdDepolama => IsTurkish ? "SSD (Depolama)" : "SSD (Storage)";
 
         public static string RgbKeyboardHeader => IsTurkish ? "RGB Klavye Aydınlatma" : "RGB Keyboard Lighting";
         public static string BrightnessSliderTitle => IsTurkish ? "Parlaklık" : "Brightness";

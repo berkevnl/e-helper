@@ -241,14 +241,14 @@ namespace EHelper
 
                 // RAM metrics
                 SetTextIfChanged(TxtRamPercent, $"{metrics.RamPercent}%");
-                SetTextIfChanged(TxtRamUsage, $"{metrics.RamUsedGb:F1} / {metrics.RamTotalGb:F0} GB");
+                SetTextIfChanged(TxtRamUsage, $"•  {metrics.RamUsedGb:F1} / {metrics.RamTotalGb:F0} GB");
                 PbRamUsage.Value = metrics.RamPercent;
 
                 // SSD metrics
                 SetTextIfChanged(TxtSsdPercent, $"{metrics.SsdPercent}%");
                 string ssdText = metrics.SsdTotalGb >= 1000 
-                    ? $"{metrics.SsdUsedGb / 1024.0:F1} / {metrics.SsdTotalGb / 1024.0:F1} TB" 
-                    : $"{metrics.SsdUsedGb:F0} / {metrics.SsdTotalGb:F0} GB";
+                    ? $"•  {metrics.SsdUsedGb / 1024.0:F1} / {metrics.SsdTotalGb / 1024.0:F1} TB" 
+                    : $"•  {metrics.SsdUsedGb:F0} / {metrics.SsdTotalGb:F0} GB";
                 SetTextIfChanged(TxtSsdUsage, ssdText);
                 PbSsdUsage.Value = metrics.SsdPercent;
             }
