@@ -50,8 +50,8 @@ namespace EHelper.UI
             ThemeHelper.Set(Resources, "AccentCyan", accent);
             ThemeHelper.PublishToApplication(Resources);
 
-            _cpu = (FanCurvePoint[])data.Cpu.Clone();
-            _gpu = (FanCurvePoint[])data.Gpu.Clone();
+            _cpu = FanCurveData.WithMinPercent(data.Cpu);
+            _gpu = FanCurveData.WithMinPercent(data.Gpu);
             _basePower = data.BasePowerMode;
 
             BuildPlot();
@@ -134,7 +134,9 @@ namespace EHelper.UI
         private void AddLabel(string text, double x, double y, Brush brush)
         {
             var tb = new TextBlock { Text = text, FontSize = 10, Foreground = brush };
-            Canvas.SetLeft(tb, x);
+            // En sağdaki etiket (100°C) çizim alanından taşıp kesilmesin.
+            tb.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
+            Canvas.SetLeft(tb, Math.Min(x, PlotRight + 2 - tb.DesiredSize.Width));
             Canvas.SetTop(tb, y);
             Plot.Children.Add(tb);
         }
@@ -225,7 +227,7 @@ namespace EHelper.UI
 
             int temp = (int)Math.Round(TempOf(pos.X));
             temp = Math.Clamp(temp, minTemp, Math.Max(minTemp, maxTemp));
-            int percent = (int)Math.Round(Math.Clamp(PercentOf(pos.Y), 0, 100));
+            int percent = (int)Math.Round(Math.Clamp(PercentOf(pos.Y), FanCurveData.MinPercent, 100));
 
             pts[i] = new FanCurvePoint((byte)temp, (byte)percent);
             ShowReadout(LocalizationManager.PointReadout(i, temp, percent));

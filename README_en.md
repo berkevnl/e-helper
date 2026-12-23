@@ -68,7 +68,7 @@ Settings are stored in `%LOCALAPPDATA%\E-Helper\config.json`.
 ### Power modes
 - **Silent**, **Balanced** and **Turbo** modes are written directly to the EC.
 - Each mode has a built-in fan curve. Both fans follow the hotter of the CPU and GPU, so they speed up together.
-- Custom fan modes: the **Custom** card opens a curve editor (temperature to fan percent, separately for CPU and GPU). Custom modes can be reused by profiles.
+- Custom fan modes: the **Custom** card opens a curve editor (temperature to fan percent, separately for CPU and GPU). The minimum is 20%, so the fans never stop. Custom modes can be reused by profiles.
 - Sleep: the fans are handed back to the EC's automatic control when the computer goes to sleep, and the curve is applied again after wake.
 - The Windows power plan is independent of the performance mode. Set it in **Extras** or per profile.
 
@@ -124,6 +124,7 @@ Settings are stored in `%LOCALAPPDATA%\E-Helper\config.json`.
 
 ### Application profiles
 - Bind a power mode (or a custom fan mode), a Windows power plan and a lighting setup to any game or application (`.exe`).
+- Each application can have one profile.
 - The profile is applied while the application is running; your own settings are restored when it closes.
 - Pick the application from the list of running processes, or browse for its executable.
 

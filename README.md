@@ -68,7 +68,7 @@ Ayarlar `%LOCALAPPDATA%\E-Helper\config.json` dosyasında saklanır.
 ### Güç modları
 - **Sessiz**, **Dengeli** ve **Turbo** modları doğrudan EC'ye yazılır.
 - Her modun kendi fan eğrisi vardır. İki fan da CPU ve GPU'nun en sıcak olanına göre çalışır, böylece birlikte hızlanır.
-- **Özel fan modları:** **Özel** kartı bir eğri düzenleyici açar (CPU ve GPU için sıcaklıktan fan yüzdesine). Özel modlar profillerde yeniden kullanılabilir.
+- **Özel fan modları:** **Özel** kartı bir eğri düzenleyici açar (CPU ve GPU için sıcaklıktan fan yüzdesine). Fanlar durmasın diye en düşük değer %20'dir. Özel modlar profillerde yeniden kullanılabilir.
 - **Uyku:** Bilgisayar uykuya girerken fanlar EC'nin otomatik kontrolüne bırakılır, uyanınca eğri yeniden uygulanır.
 - Windows güç planı performans modundan bağımsızdır; **Ek Özellikler** veya profil üzerinden ayarlanır.
 
@@ -124,6 +124,7 @@ Ayarlar `%LOCALAPPDATA%\E-Helper\config.json` dosyasında saklanır.
 
 ### Uygulama profilleri
 - Herhangi bir oyun ya da uygulamaya (`.exe`) güç modu (veya özel fan modu), Windows güç planı ve aydınlatma ayarı bağlanabilir.
+- Her uygulamanın tek profili olabilir.
 - Uygulama çalışırken profil otomatik uygulanır; uygulama kapandığında kendi ayarlarınıza geri dönülür.
 - Uygulama, çalışan işlemler listesinden seçilebilir ya da exe dosyasına göz atılarak eklenebilir.
 

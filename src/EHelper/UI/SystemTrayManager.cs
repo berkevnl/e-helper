@@ -58,7 +58,6 @@ namespace EHelper.UI
             {
                 if (e.Button == MouseButtons.Left) ToggleFlyout();
             };
-            _notifyIcon.DoubleClick += (s, e) => ToggleFlyout();
         }
 
         private void ToggleFlyout() => _mainWindow.Dispatcher.Invoke(_mainWindow.ToggleFlyout);

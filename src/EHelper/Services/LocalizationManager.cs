@@ -228,8 +228,8 @@ namespace EHelper.Services
 
         public static string CustomEditorTitle => IsTurkish ? "Özel Fan Eğrisi" : "Custom Fan Curve";
         public static string CustomEditorDesc => IsTurkish
-            ? "Her sıcaklık noktasında fan yüzdesi (0–100)."
-            : "Fan percentage (0–100) at each temperature point.";
+            ? $"Her sıcaklık noktasında fan yüzdesi ({FanCurveData.MinPercent}–100). Fanlar durmasın diye en az %{FanCurveData.MinPercent}."
+            : $"Fan percentage ({FanCurveData.MinPercent}–100) at each temperature point. The {FanCurveData.MinPercent}% minimum keeps the fans spinning.";
         public static string CustomEditorTemp => IsTurkish ? "Sıcaklık" : "Temperature";
         public static string CustomEditorCpu => IsTurkish ? "CPU fanı %" : "CPU fan %";
         public static string CustomEditorGpu => IsTurkish ? "GPU fanı %" : "GPU fan %";
@@ -242,8 +242,8 @@ namespace EHelper.Services
         public static string GpuCardHeader => IsTurkish ? "EKRAN KARTI" : "GPU";
         public static string UsageLabel => IsTurkish ? "Kullanım" : "Usage";
         public static string FanLabel => IsTurkish ? "Fan" : "Fan";
-        public static string RamBellek => "RAM";
-        public static string SsdDepolama => "SSD";
+        public static string RamBellek => IsTurkish ? "RAM (Bellek)" : "RAM (Memory)";
+        public static string SsdDepolama => IsTurkish ? "SSD (Depolama)" : "SSD (Storage)";
 
         public static string RgbKeyboardHeader => IsTurkish ? "RGB Klavye Aydınlatma" : "RGB Keyboard Lighting";
         public static string BrightnessSliderTitle => IsTurkish ? "Parlaklık" : "Brightness";
@@ -327,6 +327,9 @@ namespace EHelper.Services
         public static string CapturedSettingsLabel => IsTurkish ? "Seçilen Donanım Ayarları:" : "Captured Hardware Settings:";
         public static string ProfileNameRequired => IsTurkish ? "Lütfen profil adı girin." : "Please enter a profile name.";
         public static string ProfileAppRequired => IsTurkish ? "Lütfen bir uygulama (.exe) seçin." : "Please select an application (.exe).";
+        public static string ProfileAppDuplicate(string name) => IsTurkish
+            ? $"Bu uygulamanın zaten bir profili var: \"{name}\". Yeni profil eklemek yerine onu düzenleyin."
+            : $"This application already has a profile: \"{name}\". Edit that one instead of adding another.";
 
         public static string GetPowerModeName(PowerMode mode) => mode switch
         {

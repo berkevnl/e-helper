@@ -164,7 +164,7 @@
 
         <!-- Power Card Button Style -->
         <Style x:Key="PowerCardButtonStyle" TargetType="Button">
-            <Setter Property="Height" Value="60"/>
+            <Setter Property="Height" Value="68"/>
             <Setter Property="Background" Value="{DynamicResource CardBg}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
             <Setter Property="BorderThickness" Value="1"/>
@@ -442,7 +442,7 @@
             <!-- ========================================== -->
             <!-- 0: HEADER (Title, Version Pill, Window Ctrls) -->
             <!-- ========================================== -->
-            <Grid Grid.Row="0" Margin="0,0,0,10">
+            <Grid Grid.Row="0" Margin="0,0,0,14">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
@@ -476,7 +476,7 @@
             <!-- 3: GÜÇ SEÇENEKLERİ KARTLARI (3'lü Grid)   -->
             <!-- ========================================== -->
             <StackPanel Grid.Row="3">
-            <Grid Margin="0,0,0,10">
+            <Grid Margin="0,0,0,14">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="6"/>
@@ -489,7 +489,7 @@
 
                 <Button x:Name="BtnPowerOffice" Grid.Column="0" Click="BtnPowerOffice_Click" Style="{StaticResource PowerCardButtonStyle}">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Viewbox Width="17" Height="17" Margin="0,0,0,3">
+                        <Viewbox Width="17" Height="17" Margin="0,0,0,5">
                             <Path x:Name="IconPowerOffice" Data="{StaticResource IconEco}" Stroke="{DynamicResource TextMuted}" StrokeThickness="1.6"/>
                         </Viewbox>
                         <TextBlock x:Name="TxtPowerOfficeTitle" Text="Sessiz" FontSize="11.5" FontWeight="SemiBold" 
@@ -501,7 +501,7 @@
 
                 <Button x:Name="BtnPowerGaming" Grid.Column="2" Click="BtnPowerGaming_Click" Style="{StaticResource PowerCardButtonStyle}">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Viewbox Width="17" Height="17" Margin="0,0,0,3">
+                        <Viewbox Width="17" Height="17" Margin="0,0,0,5">
                             <Path x:Name="IconPowerGaming" Data="{StaticResource IconBalanced}" Stroke="{DynamicResource TextMuted}" StrokeThickness="1.6"/>
                         </Viewbox>
                         <TextBlock x:Name="TxtPowerGamingTitle" Text="Dengeli" FontSize="11.5" FontWeight="SemiBold" 
@@ -513,7 +513,7 @@
 
                 <Button x:Name="BtnPowerTurbo" Grid.Column="4" Click="BtnPowerTurbo_Click" Style="{StaticResource PowerCardButtonStyle}">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Viewbox Width="17" Height="17" Margin="0,0,0,3">
+                        <Viewbox Width="17" Height="17" Margin="0,0,0,5">
                             <Path x:Name="IconPowerTurbo" Data="{StaticResource IconTurbo}" Fill="{DynamicResource TextMuted}"/>
                         </Viewbox>
                         <TextBlock x:Name="TxtPowerTurboTitle" Text="Turbo" FontSize="11.5" FontWeight="SemiBold" 
@@ -526,7 +526,7 @@
                 <!-- Özel: mod gibi görünür; tıklanınca fan eğrisi düzenleyicisi açılır (güç modunu değiştirmez) -->
                 <Button x:Name="BtnPowerCustom" Grid.Column="6" Click="BtnPowerCustom_Click" Style="{StaticResource PowerCardButtonStyle}" ToolTip="Özel fan eğrisi">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Viewbox Width="17" Height="17" Margin="0,0,0,3">
+                        <Viewbox Width="17" Height="17" Margin="0,0,0,5">
                             <TextBlock Text="⚙" FontSize="16" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center"/>
                         </Viewbox>
                         <TextBlock x:Name="TxtPowerCustomTitle" Text="Özel" FontSize="11.5" FontWeight="SemiBold"
@@ -624,7 +624,7 @@
 
                 <!-- CPU CARD (İŞLEMCİ) -->
                 <Border Grid.Column="0" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" 
-                        BorderThickness="1" CornerRadius="8" Padding="12,8">
+                        BorderThickness="1" CornerRadius="8" Padding="12,10">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -643,9 +643,9 @@
                         </Grid>
 
                         <!-- Row 1: Large Temp (left) | Usage (right) -->
-                        <Grid Grid.Row="1" Margin="0,3,0,4">
+                        <Grid Grid.Row="1" Margin="0,6,0,8">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock x:Name="TxtCpuTemp" Text="68" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
+                                <TextBlock x:Name="TxtCpuTemp" Text="68" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
                                 <TextBlock Text="°C" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="2,4,0,0" VerticalAlignment="Top"/>
                             </StackPanel>
 
@@ -673,7 +673,7 @@
 
                 <!-- GPU CARD (EKRAN KARTI) -->
                 <Border Grid.Column="2" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" 
-                        BorderThickness="1" CornerRadius="8" Padding="12,8">
+                        BorderThickness="1" CornerRadius="8" Padding="12,10">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -692,9 +692,9 @@
                         </Grid>
 
                         <!-- Row 1: Large Temp (left) | Usage (right) -->
-                        <Grid Grid.Row="1" Margin="0,3,0,4">
+                        <Grid Grid.Row="1" Margin="0,6,0,8">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock x:Name="TxtGpuTemp" Text="72" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
+                                <TextBlock x:Name="TxtGpuTemp" Text="72" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
                                 <TextBlock Text="°C" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="2,4,0,0" VerticalAlignment="Top"/>
                             </StackPanel>
 
@@ -724,50 +724,58 @@
             <!-- ========================================== -->
             <!-- 6: RAM & SSD KARTI (Kombine Tek Kart)      -->
             <!-- ========================================== -->
-            <Border Grid.Row="6" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
-                    BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="0,0,0,8">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="18"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0">
-                        <Grid Margin="0,0,0,5">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Viewbox Width="12" Height="12" Margin="0,0,5,0" VerticalAlignment="Center">
-                                    <Path x:Name="IconRamPath" Data="{StaticResource IconRam}" Stroke="{DynamicResource AccentColor}" StrokeThickness="1.5"/>
-                                </Viewbox>
-                                <TextBlock x:Name="TxtRamLabel" Text="RAM" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}"/>
-                                <TextBlock x:Name="TxtRamUsage" FontSize="10" Foreground="{DynamicResource TextMuted}" Margin="6,0,0,0" VerticalAlignment="Center"/>
-                            </StackPanel>
-                            <TextBlock x:Name="TxtRamPercent" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentColor}" HorizontalAlignment="Right"/>
-                        </Grid>
-                        <ProgressBar x:Name="PbRamUsage" Maximum="100" Foreground="{DynamicResource AccentColor}" Height="5"
-                                     Style="{StaticResource ModernProgressBarStyle}"/>
-                    </StackPanel>
-                    <StackPanel Grid.Column="2">
-                        <Grid Margin="0,0,0,5">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Viewbox Width="12" Height="12" Margin="0,0,5,0" VerticalAlignment="Center">
-                                    <Path x:Name="IconDiskPath" Data="{StaticResource IconDisk}" Stroke="{DynamicResource AccentColor}" StrokeThickness="1.5"/>
-                                </Viewbox>
-                                <TextBlock x:Name="TxtSsdLabel" Text="SSD" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}"/>
-                                <TextBlock x:Name="TxtSsdUsage" FontSize="10" Foreground="{DynamicResource TextMuted}" Margin="6,0,0,0" VerticalAlignment="Center"/>
-                            </StackPanel>
-                            <TextBlock x:Name="TxtSsdPercent" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentColor}" HorizontalAlignment="Right"/>
-                        </Grid>
-                        <ProgressBar x:Name="PbSsdUsage" Maximum="100" Foreground="{DynamicResource AccentColor}" Height="5"
-                                     Style="{StaticResource ModernProgressBarStyle}"/>
-                    </StackPanel>
-                </Grid>
+            <Border Grid.Row="6" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" 
+                    BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,12">
+                <StackPanel>
+                    <!-- Row 1: RAM Header -->
+                    <Grid Margin="0,0,0,4">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Viewbox Width="13" Height="13" Margin="0,0,6,0" VerticalAlignment="Center">
+                                <Path x:Name="IconRamPath" Data="{StaticResource IconRam}" Stroke="{DynamicResource AccentColor}" StrokeThickness="1.5"/>
+                            </Viewbox>
+                            <TextBlock x:Name="TxtRamLabel" Text="RAM (Bellek)" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock x:Name="TxtRamPercent" Text="54%" FontSize="11" FontWeight="Bold" 
+                                       Foreground="{DynamicResource AccentColor}" Margin="0,0,4,0"/>
+                            <TextBlock x:Name="TxtRamUsage" Text="•  17.2 / 32 GB" FontSize="11" 
+                                       Foreground="{DynamicResource TextMuted}" TextWrapping="NoWrap"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <ProgressBar x:Name="PbRamUsage" Value="54" Maximum="100" 
+                                 Foreground="{DynamicResource AccentColor}"
+                                 Style="{StaticResource ModernProgressBarStyle}" Margin="0,0,0,9"/>
+
+                    <!-- Row 2: SSD Header -->
+                    <Grid Margin="0,0,0,4">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Viewbox Width="13" Height="13" Margin="0,0,6,0" VerticalAlignment="Center">
+                                <Path x:Name="IconDiskPath" Data="{StaticResource IconDisk}" Stroke="{DynamicResource AccentColor}" StrokeThickness="1.5"/>
+                            </Viewbox>
+                            <TextBlock x:Name="TxtSsdLabel" Text="SSD (Depolama)" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock x:Name="TxtSsdPercent" Text="62%" FontSize="11" FontWeight="Bold" 
+                                       Foreground="{DynamicResource AccentColor}" Margin="0,0,4,0"/>
+                            <TextBlock x:Name="TxtSsdUsage" Text="•  1.2 / 2.0 TB" FontSize="11" 
+                                       Foreground="{DynamicResource TextMuted}" TextWrapping="NoWrap"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <ProgressBar x:Name="PbSsdUsage" Value="62" Maximum="100" 
+                                 Foreground="{DynamicResource AccentColor}"
+                                 Style="{StaticResource ModernProgressBarStyle}"/>
+                </StackPanel>
             </Border>
 
             <!-- ========================================== -->
             <!-- 7: RGB KLAVYE AYDINLATMA KARTI             -->
             <!-- ========================================== -->
             <Border Grid.Row="7" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" 
-                    BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="0,0,0,8">
+                    BorderThickness="1" CornerRadius="8" Padding="12,11" Margin="0,0,0,10">
                 <StackPanel>
                     <!-- Header -->
                     <Grid Margin="0,0,0,9">
@@ -1025,7 +1033,7 @@
             <!-- ========================================== -->
             <!-- 8: EK ÖZELLİKLER butonu (açılınca sol tarafta ayrı pencere) -->
             <Button Grid.Row="8" x:Name="BtnExtras" Click="BtnExtras_Click" Cursor="Hand"
-                    Style="{StaticResource SegmentButtonStyle}" Height="30" Margin="0,0,0,8" Padding="12,0"
+                    Style="{StaticResource SegmentButtonStyle}" Height="34" Margin="0,0,0,14" Padding="12,0"
                     HorizontalContentAlignment="Stretch">
                 <Grid>
                     <Grid.ColumnDefinitions>

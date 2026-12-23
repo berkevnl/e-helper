@@ -241,14 +241,14 @@ namespace EHelper
 
                 // RAM metrics
                 SetTextIfChanged(TxtRamPercent, $"{metrics.RamPercent}%");
-                SetTextIfChanged(TxtRamUsage, $"{metrics.RamUsedGb:F1} / {metrics.RamTotalGb:F0} GB");
+                SetTextIfChanged(TxtRamUsage, $"•  {metrics.RamUsedGb:F1} / {metrics.RamTotalGb:F0} GB");
                 PbRamUsage.Value = metrics.RamPercent;
 
                 // SSD metrics
                 SetTextIfChanged(TxtSsdPercent, $"{metrics.SsdPercent}%");
                 string ssdText = metrics.SsdTotalGb >= 1000 
-                    ? $"{metrics.SsdUsedGb / 1024.0:F1} / {metrics.SsdTotalGb / 1024.0:F1} TB" 
-                    : $"{metrics.SsdUsedGb:F0} / {metrics.SsdTotalGb:F0} GB";
+                    ? $"•  {metrics.SsdUsedGb / 1024.0:F1} / {metrics.SsdTotalGb / 1024.0:F1} TB" 
+                    : $"•  {metrics.SsdUsedGb:F0} / {metrics.SsdTotalGb:F0} GB";
                 SetTextIfChanged(TxtSsdUsage, ssdText);
                 PbSsdUsage.Value = metrics.SsdPercent;
             }
@@ -274,30 +274,51 @@ namespace EHelper
             Top = Math.Max(workArea.Top + 8, workArea.Bottom - h - 8);
         }
 
+        private bool _toggling;
+        private long _openedAt;
+
+        /// <summary>
+        /// Pencereyi açar ya da gizler. Pencere yaratılırken Windows bekleyen tıklamaları işleyebilir; iç içe ikinci bir
+        /// Show() hata verir, bu yüzden yok sayılır. Açılıştan hemen sonraki tıklamalar da pencereyi geri kapatmaz.
+        /// </summary>
         public void ToggleFlyout()
         {
-            if (IsVisible)
+            if (_toggling) return;
+            _toggling = true;
+            try
             {
-                Hide();
-                System.Threading.Tasks.Task.Run(() => MemoryOptimizer.TrimMemory());
+                if (!IsVisible) OpenFlyout();
+                else if (Environment.TickCount64 - _openedAt > System.Windows.Forms.SystemInformation.DoubleClickTime) HideFlyout();
             }
-            else
+            finally
             {
-                UpdateSystemResourcesUI();
-                RefreshGpuSection();
-                RefreshDisplaySection(applyAuto: false);
-                Show();
-                PositionBottomRight();
-                Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, new Action(PositionBottomRight));
-                Activate();
-                Focus();
+                _toggling = false;
+            }
+        }
 
-                System.Threading.Tasks.Task.Run(async () =>
-                {
-                    await System.Threading.Tasks.Task.Delay(300);
-                    MemoryOptimizer.TrimMemory();
-                });
-            }
+        private void HideFlyout()
+        {
+            Hide();
+            System.Threading.Tasks.Task.Run(() => MemoryOptimizer.TrimMemory());
+        }
+
+        private void OpenFlyout()
+        {
+            UpdateSystemResourcesUI();
+            RefreshGpuSection();
+            RefreshDisplaySection(applyAuto: false);
+            Show();
+            PositionBottomRight();
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, new Action(PositionBottomRight));
+            Activate();
+            Focus();
+            _openedAt = Environment.TickCount64;
+
+            System.Threading.Tasks.Task.Run(async () =>
+            {
+                await System.Threading.Tasks.Task.Delay(300);
+                MemoryOptimizer.TrimMemory();
+            });
         }
 
         protected override void OnClosed(EventArgs e)
