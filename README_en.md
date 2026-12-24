@@ -219,18 +219,11 @@ scripts/build-and-sign.ps1   Builds standalone and framework-dependent binaries 
 
 PawnIO is a separate program; remove it from the Windows app list.
 
-## Code signing policy
+## Code signing
 
-> [!NOTE]
-> The SignPath Foundation application is being prepared. Releases so far are **unsigned**; the following applies once the application is approved.
+E-Helper releases are currently **unsigned**.
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
-
-- **Committers and reviewers:** [berkevnl](https://github.com/berkevnl), [yYusufAk](https://github.com/yYusufAk)
-- **Approver:** [berkevnl](https://github.com/berkevnl)
-- Only files built by GitHub Actions from the source code in this repository are signed. Every release is approved manually.
-
-### Privacy policy
+## Privacy
 
 E-Helper collects no personal data and sends no telemetry. The only network request it makes on its own is the update check against the GitHub Releases API; GitHub sees your IP address and the app version in that request ([GitHub privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement)). Otherwise, this program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
 

@@ -219,18 +219,11 @@ scripts/build-and-sign.ps1   Bağımsız ve framework'e bağlı exe'leri ile rel
 
 PawnIO ayrı bir programdır; Windows'un uygulama listesinden kaldırılır.
 
-## Kod İmzalama Politikası (Code signing policy)
+## Kod İmzası
 
-> [!NOTE]
-> SignPath Foundation başvurusu hazırlanıyor. Bugüne kadarki sürümler **imzasızdır**; aşağıdakiler başvuru onaylanınca geçerli olacak.
+E-Helper sürümleri şu an **imzasızdır**.
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
-
-- **Geliştirenler ve inceleyenler:** [berkevnl](https://github.com/berkevnl), [yYusufAk](https://github.com/yYusufAk)
-- **İmza onayı:** [berkevnl](https://github.com/berkevnl)
-- Yalnızca bu depodaki kaynak koddan GitHub Actions'ın derlediği dosyalar imzalanır. Her sürüm elle onaylanır.
-
-### Gizlilik politikası
+## Gizlilik
 
 E-Helper kişisel veri toplamaz ve telemetri göndermez. Kendiliğinden yaptığı tek ağ isteği, GitHub Releases API'sine yapılan güncelleme kontrolüdür; GitHub bu istekte IP adresinizi ve uygulama sürümünü görür ([GitHub gizlilik bildirimi](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement)). Bunun dışında, siz istemedikçe hiçbir bilgi başka bir sisteme aktarılmaz.
 
