@@ -1,0 +1,51 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="EHelper.Desktop.ExtrasWindow" Title="E-Helper" Width="480" SizeToContent="Height" CanResize="False" WindowDecorations="None" Background="Transparent" TransparencyLevelHint="Transparent" WindowStartupLocation="CenterOwner" UseLayoutRounding="True" PointerPressed="Window_MouseLeftButtonDown" MaxHeight="760">
+    <Border Background="{DynamicResource WindowBg}" CornerRadius="10" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" Padding="18">
+        <StackPanel>
+            <Grid Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="TxtExtrasHeader" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+                <Button x:Name="BtnClose" Grid.Column="1" VerticalAlignment="Center" Click="BtnExtrasClose_Click" Theme="{StaticResource CloseBtnStyle}">
+                    <TextBlock Text="✕" FontSize="11" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
+                </Button>
+            </Grid>
+            <Border Background="{DynamicResource CardBg}" CornerRadius="8" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" Padding="14,12" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock x:Name="TxtPlanTitle" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,8" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="BtnPlanSaver" Grid.Column="0" Click="BtnPlanSaver_Click" Theme="{StaticResource ChipStyle}" />
+                        <Button x:Name="BtnPlanBalanced" Grid.Column="2" Click="BtnPlanBalanced_Click" Theme="{StaticResource ChipStyle}" />
+                        <Button x:Name="BtnPlanHigh" Grid.Column="4" Click="BtnPlanHigh_Click" Theme="{StaticResource ChipStyle}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+            <Border Background="{DynamicResource CardBg}" CornerRadius="8" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" Padding="14,12">
+                <StackPanel>
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
+                            <TextBlock x:Name="TxtProfilesHeader" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" />
+                            <TextBlock x:Name="TxtProfilesDesc" FontSize="10.5" Foreground="{DynamicResource TextMuted}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Button x:Name="BtnAddProfile" Grid.Column="1" VerticalAlignment="Center" Click="BtnAddProfile_Click" Theme="{StaticResource ModernBtnStyle}" />
+                    </Grid>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="420">
+                        <StackPanel x:Name="PnlProfilesList" />
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Border>
+</Window>

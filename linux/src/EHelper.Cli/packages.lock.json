@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "ehelper.linux": {
+        "type": "Project",
+        "dependencies": {
+          "EHelper.Shared": "[1.0.0, )"
+        }
+      },
+      "ehelper.shared": {
+        "type": "Project"
+      }
+    },
+    "net10.0/linux-x64": {}
+  }
+}

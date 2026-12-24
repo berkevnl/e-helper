@@ -1,0 +1,576 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="EHelper.Desktop.App" RequestedThemeVariant="Dark">
+    <Application.Resources>
+        <StreamGeometry x:Key="IconEco">M11,20 A7,7 0 0,1 9.8,6.1 C15.5,5 17,4.48 19,2 C20,4 21,6.18 21,10 C21,15.5 16.22,20 11,20 Z M2,21 C2,18 3.85,15.64 7.08,15 C9.5,14.52 12,13 13,12</StreamGeometry>
+        <StreamGeometry x:Key="IconBalanced">M4,21 L4,14 M4,10 L4,3 M12,21 L12,12 M12,8 L12,3 M20,21 L20,16 M20,12 L20,3 M1,14 L7,14 M9,8 L15,8 M17,16 L23,16</StreamGeometry>
+        <StreamGeometry x:Key="IconTurbo">M8.5,14.5 A2.5,2.5 0 0,0 11,12 C11,10.62 10.5,10 10,9 C8.93,6.86 9.78,4.95 12,3 C12.5,5.5 14,7.9 16,9.5 C18,11.1 19,13 19,15 A7,7 0 1,1 5,15 C5,13.85 5.43,12.7 6,12 A2.5,2.5 0 0,0 8.5,14.5 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconFanMini">M12,12 A2.5,2.5 0 1,0 12,9.5 A2.5,2.5 0 0,0 12,12 M12,9.5 C12,5 15,3 17,4 C19,5 17,9 12,9.5 M14.5,12 C19,12 21,15 20,17 C19,19 15,17 14.5,12 M12,14.5 C12,19 9,21 7,20 C5,19 7,15 12,14.5 M9.5,12 C5,12 3,9 4,7 C5,5 9,7 9.5,12</StreamGeometry>
+        <StreamGeometry x:Key="IconRam">M4,4 L20,4 L20,20 L4,20 Z M9,9 L15,9 L15,15 L9,15 Z M9,1 L9,4 M15,1 L15,4 M9,20 L9,23 M15,20 L15,23 M1,9 L4,9 M1,15 L4,15 M20,9 L23,9 M20,15 L23,15</StreamGeometry>
+        <StreamGeometry x:Key="IconDisk">M4,6 C4,4.9 4.9,4 6,4 L18,4 C19.1,4 20,4.9 20,6 L20,18 C20,19.1 19.1,20 18,20 L6,20 C4.9,20 4,19.1 4,18 Z M4,14 L20,14 M16,17 A1,1 0 1,0 16,15 A1,1 0 0,0 16,17</StreamGeometry>
+        <StreamGeometry x:Key="IconKeyboard">M2,6 C2,4.9 2.9,4 4,4 L20,4 C21.1,4 22,4.9 22,6 L22,18 C22,19.1 21.1,20 20,20 L4,20 C2.9,20 2,19.1 2,18 Z M6,8 L8,8 M11,8 L13,8 M16,8 L18,8 M6,12 L8,12 M16,12 L18,12 M10,12 L14,12 M6,16 L18,16</StreamGeometry>
+        <StreamGeometry x:Key="IconPalette">M12,2 C6.5,2 2,6.5 2,12 C2,17.5 6.5,22 12,22 C13.1,22 14,21.1 14,20 C14,19.5 13.8,19 13.5,18.6 C13.2,18.2 13,17.6 13,17 C13,15.9 13.9,15 15,15 L17,15 C19.8,15 22,12.8 22,10 C22,5.6 17.5,2 12,2 Z M6.5,11.5 C5.7,11.5 5,10.8 5,10 C5,9.2 5.7,8.5 6.5,8.5 C7.3,8.5 8,9.2 8,10 C8,10.8 7.3,11.5 6.5,11.5 Z M9.5,7.5 C8.7,7.5 8,6.8 8,6 C8,5.2 8.7,4.5 9.5,4.5 C10.3,4.5 11,5.2 11,6 C11,6.8 10.3,7.5 9.5,7.5 Z M14.5,7.5 C13.7,7.5 13,6.8 13,6 C13,5.2 13.7,4.5 14.5,4.5 C15.3,4.5 16,5.2 16,6 C16,6.8 15.3,7.5 14.5,7.5 Z M17.5,11.5 C16.7,11.5 16,10.8 16,10 C16,9.2 16.7,8.5 17.5,8.5 C18.3,8.5 19,9.2 19,10 C19,10.8 18.3,11.5 17.5,11.5 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconInfo">M12,2 A10,10 0 1,0 22,12 A10,10 0 0,0 12,2 M12,16 L12,12 M12,8 L12.01,8</StreamGeometry>
+        <StreamGeometry x:Key="IconSettings">M12,15 A3,3 0 1,0 12,9 A3,3 0 0,0 12,15 M19.4,15 A1.65,1.65 0 0,0 19.73,16.82 L19.79,16.88 A2,2 0 1,1 16.96,19.71 L16.9,19.65 A1.65,1.65 0 0,0 15.08,19.32 A1.65,1.65 0 0,0 14,20.88 L14,21 A2,2 0 1,1 10,21 L10,20.88 A1.65,1.65 0 0,0 8.92,19.32 A1.65,1.65 0 0,0 7.1,19.65 L7.04,19.71 A2,2 0 1,1 4.21,16.88 L4.27,16.82 A1.65,1.65 0 0,0 4.6,15 A1.65,1.65 0 0,0 3.04,13.92 L2.92,13.92 A2,2 0 1,1 2.92,9.92 L3.04,9.92 A1.65,1.65 0 0,0 4.6,8.84 A1.65,1.65 0 0,0 4.27,7.02 L4.21,6.96 A2,2 0 1,1 7.04,4.13 L7.1,4.19 A1.65,1.65 0 0,0 8.92,4.52 A1.65,1.65 0 0,0 10,2.96 L10,2.84 A2,2 0 1,1 14,2.84 L14,2.96 A1.65,1.65 0 0,0 15.08,4.52 A1.65,1.65 0 0,0 16.9,4.19 L16.96,4.13 A2,2 0 1,1 19.79,6.96 L19.73,7.02 A1.65,1.65 0 0,0 19.4,8.84 A1.65,1.65 0 0,0 20.96,9.92 L21.08,9.92 A2,2 0 1,1 21.08,13.92 L20.96,13.92 A1.65,1.65 0 0,0 19.4,15 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconSun">M 12,8 A 4,4 0 1,0 12,16 A 4,4 0 0,0 12,8 Z M 12,1.5 L 12,4.5 M 12,19.5 L 12,22.5 M 1.5,12 L 4.5,12 M 19.5,12 L 22.5,12 M 4.5,4.5 L 6.6,6.6 M 19.5,4.5 L 17.4,6.6 M 4.5,19.5 L 6.6,17.4 M 19.5,19.5 L 17.4,17.4</StreamGeometry>
+        <StreamGeometry x:Key="IconMoon">M21,12.79 A9,9 0 1,1 11.21,3 A7,7 0 0,0 21,12.79 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconGlobe">M12,2 A10,10 0 1,0 22,12 A10,10 0 0,0 12,2 M2,12 L22,12 M12,2 C14.5,5 16,8.5 16,12 C16,15.5 14.5,19 12,22 C9.5,19 8,15.5 8,12 C8,8.5 9.5,5 12,2</StreamGeometry>
+        <StreamGeometry x:Key="IconPower">M9,21 L5,21 C3.9,21 3,20.1 3,19 L3,5 C3,3.9 3.9,3 5,3 L9,3 M16,17 L21,12 L16,7 M21,12 L9,12</StreamGeometry>
+        <StreamGeometry x:Key="IconTimer">M12,2 A10,10 0 1,0 22,12 A10,10 0 0,0 12,2 M12,6 L12,12 L16,14</StreamGeometry>
+        <StreamGeometry x:Key="IconModeRainbow">M3,18 A9,9 0 0,1 21,18 M7,18 A5,5 0 0,1 17,18 M10,18 A2,2 0 0,1 14,18</StreamGeometry>
+        <StreamGeometry x:Key="IconModeCycle">M21,12 A9,9 0 1,1 18.36,5.64 L21,8 M21,3 L21,8 L16,8</StreamGeometry>
+        <StreamGeometry x:Key="IconModeStatic">M12,2 L14.5,8.5 L21,11 L14.5,13.5 L12,20 L9.5,13.5 L3,11 L9.5,8.5 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconModeBreathing">M2,12 C5,6 9,6 12,12 C15,18 19,18 22,12</StreamGeometry>
+        <StreamGeometry x:Key="IconModeDynamic">M13,2 L4,13 L11,13 L10,22 L19,11 L12,11 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconModeTripleZone">M3,6 C3,4.9 3.9,4 5,4 L19,4 C20.1,4 21,4.9 21,6 L21,18 C21,19.1 20.1,20 19,20 L5,20 C3.9,20 3,19.1 3,18 Z M9,4 L9,20 M15,4 L15,20</StreamGeometry>
+        <SolidColorBrush x:Key="WindowBg" Color="#14151B" />
+        <SolidColorBrush x:Key="CardBg" Color="#1C1E26" />
+        <SolidColorBrush x:Key="CardHoverBg" Color="#222530" />
+        <SolidColorBrush x:Key="CardBorder" Color="#252834" />
+        <SolidColorBrush x:Key="CardActiveBg" Color="#252834" />
+        <SolidColorBrush x:Key="CardActiveBorder" Color="#4C536A" />
+        <SolidColorBrush x:Key="TextPrimary" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="TextSecondary" Color="#D4D7E2" />
+        <SolidColorBrush x:Key="TextMuted" Color="#656A7B" />
+        <SolidColorBrush x:Key="ProgressTrack" Color="#252834" />
+        <SolidColorBrush x:Key="AccentColor" Color="#22D3EE" />
+        <SolidColorBrush x:Key="AccentCyan" Color="#22D3EE" />
+        <SolidColorBrush x:Key="AccentGreen" Color="#4ADE80" />
+        <SolidColorBrush x:Key="AccentAmber" Color="#F59E0B" />
+        <SolidColorBrush x:Key="SegmentBg" Color="#1E202A" />
+        <SolidColorBrush x:Key="SegmentBorder" Color="#2E3242" />
+        <SolidColorBrush x:Key="SegmentActiveBg" Color="#252834" />
+        <SolidColorBrush x:Key="SegmentActiveBorder" Color="#4C536A" />
+        <SolidColorBrush x:Key="BadgeBg" Color="#22242F" />
+        <SolidColorBrush x:Key="BadgeBorder" Color="#2D313F" />
+        <SolidColorBrush x:Key="BtnUpdateBg" Color="#2A2E3D" />
+        <SolidColorBrush x:Key="BtnUpdateBorder" Color="#4C536A" />
+        <SolidColorBrush x:Key="BtnUpdateFg" Color="#FFFFFF" />
+        <ControlTheme x:Key="ModernProgressBarStyle" TargetType="ProgressBar">
+            <Setter Property="Height" Value="6" />
+            <Setter Property="Background" Value="{DynamicResource ProgressTrack}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentColor}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Grid x:Name="TemplateRoot">
+                            <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="3" />
+                            <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}" CornerRadius="3" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.6" />
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="SegmentButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource SegmentBg}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SegmentBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Padding" Value="4,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" CornerRadius="5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.6" />
+            </Style>
+            <Style Selector="^:focus-visible">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+            </Style>
+            <Style Selector="^:pointerover /template/ Border#b">
+                <Setter Property="Background" Value="{DynamicResource CardHoverBg}" />
+            </Style>
+            <Style Selector="^:pointerover">
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="PowerCardButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="68" />
+            <Setter Property="Background" Value="{DynamicResource CardBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.6" />
+            </Style>
+            <Style Selector="^:focus-visible">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+            </Style>
+            <Style Selector="^:pointerover /template/ Border#b">
+                <Setter Property="Background" Value="{DynamicResource CardHoverBg}" />
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="UpdateActionButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource BtnUpdateBg}" />
+            <Setter Property="Foreground" Value="{DynamicResource BtnUpdateFg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BtnUpdateBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.6" />
+            </Style>
+            <Style Selector="^:focus-visible">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+            </Style>
+            <Style Selector="^:pointerover /template/ Border#b">
+                <Setter Property="Opacity" Value="0.88" />
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="WindowCtrlBtnStyle" TargetType="Button">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.6" />
+            </Style>
+            <Style Selector="^:focus-visible">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+            </Style>
+            <Style Selector="^:pointerover /template/ Border#b">
+                <Setter Property="Background" Value="{DynamicResource CardHoverBg}" />
+            </Style>
+            <Style Selector="^:pointerover">
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="FooterIconBtnStyle" TargetType="Button">
+            <Setter Property="Height" Value="28" />
+            <Setter Property="MinWidth" Value="28" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.6" />
+            </Style>
+            <Style Selector="^:focus-visible">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+            </Style>
+            <Style Selector="^:pointerover /template/ Border#b">
+                <Setter Property="Background" Value="{DynamicResource CardHoverBg}" />
+            </Style>
+            <Style Selector="^:pointerover">
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="SleepOptionBtnStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.6" />
+            </Style>
+            <Style Selector="^:focus-visible">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+            </Style>
+            <Style Selector="^:pointerover /template/ Border#b">
+                <Setter Property="Background" Value="{DynamicResource CardHoverBg}" />
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="FooterExitBtnStyle" TargetType="Button">
+            <Setter Property="Height" Value="28" />
+            <Setter Property="MinWidth" Value="68" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.6" />
+            </Style>
+            <Style Selector="^:focus-visible">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+            </Style>
+            <Style Selector="^:pointerover /template/ Border#b">
+                <Setter Property="Background" Value="{DynamicResource CardHoverBg}" />
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="ModernComboBoxItemStyle" TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border x:Name="itemBorder" Background="{TemplateBinding Background}" CornerRadius="4" Margin="2,1">
+                            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Left" VerticalAlignment="Center" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.6" />
+            </Style>
+            <Style Selector="^:pointerover /template/ Border#itemBorder">
+                <Setter Property="Background" Value="{DynamicResource CardHoverBg}" />
+            </Style>
+            <Style Selector="^:selected /template/ Border#itemBorder">
+                <Setter Property="Background" Value="{DynamicResource CardActiveBg}" />
+            </Style>
+            <Style Selector="^:selected">
+                <Setter Property="Foreground" Value="{DynamicResource AccentCyan}" />
+            </Style>
+        </ControlTheme>
+        <SolidColorBrush x:Key="CheckFg" Color="#14151B" />
+        <ControlTheme x:Key="CloseBtnStyle" TargetType="Button">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMuted}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.6" />
+            </Style>
+            <Style Selector="^:focus-visible">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+            </Style>
+            <Style Selector="^:pointerover /template/ Border#b">
+                <Setter Property="Background" Value="{DynamicResource CardHoverBg}" />
+            </Style>
+            <Style Selector="^:pointerover">
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="ModernBtnStyle" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource CardHoverBg}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.6" />
+            </Style>
+            <Style Selector="^:focus-visible">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+            </Style>
+            <Style Selector="^:pointerover /template/ Border#b">
+                <Setter Property="BorderBrush" Value="{DynamicResource CardActiveBorder}" />
+            </Style>
+            <Style Selector="^:pointerover /template/ Border#b">
+                <Setter Property="Background" Value="{DynamicResource CardActiveBg}" />
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="MiniIconBtnStyle" TargetType="Button">
+            <Setter Property="Width" Value="26" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.6" />
+            </Style>
+            <Style Selector="^:focus-visible">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+            </Style>
+            <Style Selector="^:pointerover /template/ Border#b">
+                <Setter Property="Background" Value="{DynamicResource CardHoverBg}" />
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="ColorPresetButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Grid>
+                            <Border x:Name="outerRing" Width="28" Height="28" CornerRadius="14" BorderBrush="Transparent" BorderThickness="2" Background="Transparent" />
+                            <Border x:Name="colorCircle" Width="22" Height="22" CornerRadius="11" Background="{TemplateBinding Background}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.6" />
+            </Style>
+            <Style Selector="^:focus-visible">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+            </Style>
+            <Style Selector="^:pointerover /template/ Border#outerRing">
+                <Setter Property="BorderBrush" Value="{DynamicResource CardActiveBorder}" />
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="ChipStyle" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource CardHoverBg}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="6" Padding="10,0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.6" />
+            </Style>
+            <Style Selector="^:focus-visible">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+            </Style>
+            <Style Selector="^:pointerover /template/ Border#b">
+                <Setter Property="Opacity" Value="0.85" />
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="ModernSwatchStyle" TargetType="Button">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Margin" Value="1" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="1" BorderThickness="1" BorderBrush="#2A2A2A">
+                            <Rectangle x:Name="focusRect" Stroke="White" StrokeThickness="1.5" Margin="1" Opacity="0" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.6" />
+            </Style>
+            <Style Selector="^:focus-visible">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+            </Style>
+            <Style Selector="^:pointerover /template/ Rectangle#focusRect">
+                <Setter Property="Opacity" Value="1" />
+            </Style>
+            <Style Selector="^:pointerover /template/ Border#b">
+                <Setter Property="BorderBrush" Value="#FFFFFF" />
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="WinDialogButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#2D2D2D" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#404040" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Width" Value="86" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.6" />
+            </Style>
+            <Style Selector="^:focus-visible">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+            </Style>
+            <Style Selector="^:pointerover /template/ Border#border">
+                <Setter Property="Background" Value="#383838" />
+            </Style>
+            <Style Selector="^:pointerover /template/ Border#border">
+                <Setter Property="BorderBrush" Value="#555555" />
+            </Style>
+            <Style Selector="^:pressed /template/ Border#border">
+                <Setter Property="Background" Value="#252525" />
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="ModernComboBoxStyle" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Grid>
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Name="border">
+                            <Grid Margin="{TemplateBinding Padding}" ColumnDefinitions="*,Auto">
+                                <ContentPresenter Name="PART_ContentPresenter" Grid.Column="0" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                                <Path Grid.Column="1" Data="M0,0 L4,4 L8,0" Stroke="{DynamicResource TextMuted}" StrokeThickness="1.5" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0,2,0" />
+                            </Grid>
+                        </Border>
+                        <Popup Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" IsLightDismissEnabled="True">
+                            <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="6" MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}" Margin="0,4,0,0">
+                                <ScrollViewer MaxHeight="200">
+                                    <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" Margin="2" />
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                </ControlTemplate>
+            </Setter>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="Background" Value="{DynamicResource SegmentBg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SegmentBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.6" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Background" Value="{DynamicResource SegmentBg}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource SegmentBorder}" />
+            </Style>
+            <Style Selector="^:pointerover /template/ Border#border">
+                <Setter Property="BorderBrush" Value="{DynamicResource CardActiveBorder}" />
+            </Style>
+        </ControlTheme>
+        <ControlTheme x:Key="ModernCheckBoxStyle" TargetType="CheckBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="Transparent" Padding="2">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Border Name="box" Grid.Column="0" Width="18" Height="18" CornerRadius="4" Background="{DynamicResource CardHoverBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                                <Viewbox Width="10" Height="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Path Name="checkMark" Data="M2,7 L5.5,10.5 L12,2.5" Stroke="{DynamicResource CheckFg}" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round" IsVisible="False" />
+                                </Viewbox>
+                            </Border>
+                            <ContentPresenter Grid.Column="1" VerticalAlignment="Center" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:checked /template/ Border#box">
+                <Setter Property="Background" Value="{DynamicResource CardActiveBorder}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource CardActiveBorder}" />
+            </Style>
+            <Style Selector="^:checked /template/ Path#checkMark">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="^:pointerover /template/ Border#box">
+                <Setter Property="BorderBrush" Value="{DynamicResource CardActiveBorder}" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.6" />
+            </Style>
+        </ControlTheme>
+    </Application.Resources>
+    <Application.Styles>
+        <FluentTheme />
+        <Style Selector="Window">
+            <Setter Property="FontFamily" Value="avares://Avalonia.Fonts.Inter/Assets#Inter" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+        </Style>
+    </Application.Styles>
+</Application>
