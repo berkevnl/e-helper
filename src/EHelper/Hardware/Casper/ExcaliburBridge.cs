@@ -229,10 +229,10 @@ namespace EHelper.Hardware.Casper
             {
                 gpuTemp = (byte)nvGpu.Temp;
             }
-            else if (gpuTemp == 30)
+            else if (NvmlHelper.IsGpuSleeping || gpuTemp == 30)
             {
-                // If NVML returned 0 (e.g. GPU is asleep in D3Cold) and EC returned the known 30°C dummy value,
-                // clear it to 0 so the UI displays "--°C" instead of a false static 30°C.
+                // If NVML returned 0 (GPU is asleep in D3 / idle) or EC returned the known 30°C dummy value,
+                // clear it to 0 so the UI displays "--°C" instead of a false static reading.
                 gpuTemp = 0;
             }
 
