@@ -48,7 +48,8 @@ namespace EHelper.Config
                     catch (Exception copyEx) when (copyEx is IOException or UnauthorizedAccessException) { }
                 }
 
-                return new AppSettings();
+                // Yalnızca ilk kurulumda (dosya yokken) dönemsel varsayılan renk kullanılır; mevcut kullanıcıların rengi değişmez.
+                return Normalize(new AppSettings { UsesDefaultAccent = !File.Exists(ConfigFilePath) });
             }
         }
 
@@ -65,6 +66,7 @@ namespace EHelper.Config
         /// <summary>Elle düzenlenmiş dosyadaki boş listeleri ve geçersiz fan eğrilerini kullanılabilir değerlere çevirir.</summary>
         internal static AppSettings Normalize(AppSettings s)
         {
+            if (s.UsesDefaultAccent) s.ThemeAccentColor = NewYear.DefaultAccentHex;
             s.Profiles ??= new();
             s.CustomFanModes ??= new();
             s.PowerSettingBackup ??= new();

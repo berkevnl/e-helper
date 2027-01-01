@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:EHelper"
+        xmlns:ui="clr-namespace:EHelper.UI"
         mc:Ignorable="d"
         Title="E-Helper"
         Icon="pack://application:,,,/E-Helper;component/Assets/app.ico"
@@ -415,6 +416,7 @@
         <!-- Profile Banner Action Buttons -->
     </Window.Resources>
 
+    <Grid>
     <!-- Main Container with Drop Shadow -->
     <Border x:Name="RootCard"
             Background="{DynamicResource WindowBg}"
@@ -450,8 +452,10 @@
 
                 <!-- Left: Title + Version Badge -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="E-HELPER" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" 
-                               VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <Grid VerticalAlignment="Center" Margin="0,0,8,0">
+                        <TextBlock Text="E-HELPER" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
+                        <ui:NewYearHat HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-5,-7,0,0"/>
+                    </Grid>
 
                     <Border Background="{DynamicResource BadgeBg}" BorderBrush="{DynamicResource BadgeBorder}" 
                             BorderThickness="1" CornerRadius="4" Padding="7,2" VerticalAlignment="Center">
@@ -459,6 +463,9 @@
                                    Foreground="{DynamicResource TextMuted}" TextWrapping="NoWrap"/>
                     </Border>
                 </StackPanel>
+
+                <!-- Yılbaşı süsü (geçici): yükseklik eklemez -->
+                <ui:NewYearMini Grid.Column="0" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,-12,6,-12"/>
 
                 <!-- Right: Window Controls (Close) -->
                 <Button Grid.Column="1" x:Name="BtnClose" Style="{StaticResource WindowCtrlBtnStyle}" Click="BtnClose_Click" ToolTip="Kapat / Tepsiye Gizle" VerticalAlignment="Center">
@@ -1137,4 +1144,7 @@
         </Grid>
         </ScrollViewer>
     </Border>
+    <!-- Yılbaşı ışıkları (geçici): kartın kenar boşluğuna da taşar -->
+    <ui:NewYearLights/>
+    </Grid>
 </Window>

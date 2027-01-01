@@ -59,6 +59,8 @@ namespace EHelper.Config
         public bool CopilotKeySeen { get; set; }
         public string Language { get; set; } = "TR";
         public string ThemeAccentColor { get; set; } = "#22D3EE";
+        /// <summary>İlk kurulumda true: renk seçilene kadar <see cref="Core.NewYear.DefaultAccentHex"/> izlenir.</summary>
+        public bool UsesDefaultAccent { get; set; }
         public List<AppProfile> Profiles { get; set; } = new();
     }
 }
