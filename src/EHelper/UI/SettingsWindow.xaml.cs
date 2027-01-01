@@ -94,6 +94,7 @@ namespace EHelper.UI
             if (string.IsNullOrWhiteSpace(hex)) return;
 
             _config.CurrentSettings.ThemeAccentColor = hex;
+            _config.CurrentSettings.UsesDefaultAccent = false;
             _config.SaveSettings();
 
             ApplyTheme(_isDark);
