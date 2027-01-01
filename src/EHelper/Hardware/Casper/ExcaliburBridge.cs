@@ -231,8 +231,9 @@ namespace EHelper.Hardware.Casper
             }
             else if (NvmlHelper.IsGpuSleeping || gpuTemp == 30)
             {
-                // If NVML returned 0 (GPU is asleep in D3 / idle) or EC returned the known 30°C dummy value,
-                // clear it to 0 so the UI displays "--°C" instead of a false static reading.
+                // Clear the EC value only when the GPU is verified asleep in D3 (or disabled) or the EC returned the
+                // known 30°C dummy, so the UI displays "--°C" instead of a false static reading. In every other
+                // case (NVML unavailable, init failed, idle in D0) a real EC temperature is kept.
                 gpuTemp = 0;
             }
 
