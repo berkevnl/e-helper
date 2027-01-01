@@ -169,7 +169,7 @@ E-Helper, Quanta ACPI/WMI EC arayüzünü kullanan **Casper Excalibur** laptopla
 - **EC köprüsü:** Komutlar `RW_GMWMI` WMI sınıfı üzerinden `SMI_STRUCT_S` paketleri olarak gönderilir.
   - `0xFA00` okuma · `0xFB00` yazma
   - Alt fonksiyonlar: `0x0100` LED · `0x0200` CPU/GPU verileri · `0x0203` ekran kartı modu · `0x0205` fan hızı · `0x0206` fan kontrolü · `0x0300` güç modu
-- **NVML:** `nvml.dll` çalışma anında yüklenir. NVIDIA sürücüsü yoksa GPU değerleri atlanır.
+- **NVML:** `nvml.dll` çalışma anında yüklenir. NVIDIA sürücüsü yoksa veya kart D3 uykusunda/boşta iken NVML çağrısı atlanır; böylece Optimus cihazlarda ekran kartı gereksiz yere uyandırılmaz.
 - **Ekran kartı modu:** BIOS modu bildirmiyorsa hiçbir şey yazılmaz. Eko'da NVIDIA aygıtı ayrıca Windows'un `pnputil` aracıyla devre dışı bırakılır.
 - **Başlangıç:** `HighestAvailable` yetkili bir zamanlanmış görev, E-Helper'ı oturum açılışında başlatır. EC açılış sırasında durumunu sıfırlayabildiği için kayıtlı ayarlar kısa bir süre sonra yeniden uygulanır.
 - **Bellek:** Panel gizlendiğinde çalışma belleği küçültülür; tepsideki bellek kullanımı düşük kalır.

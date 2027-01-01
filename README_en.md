@@ -169,7 +169,7 @@ E-Helper targets **Casper Excalibur** laptops that use the Quanta ACPI/WMI EC in
 - **EC bridge:** commands are sent as `SMI_STRUCT_S` packets through the `RW_GMWMI` WMI class.
   - `0xFA00` read · `0xFB00` write
   - Sub-functions: `0x0100` LED · `0x0200` CPU/GPU telemetry · `0x0203` GPU mode · `0x0205` fan speed · `0x0206` fan override · `0x0300` power mode
-- **NVML:** `nvml.dll` is loaded at runtime. If no NVIDIA driver is present, GPU readings are skipped.
+- **NVML:** `nvml.dll` is loaded at runtime. Readings are skipped when no NVIDIA driver is present or while the GPU is asleep (D3) / idle, avoiding unnecessary wake-ups on Optimus laptops.
 - **GPU mode:** nothing is written if the BIOS does not report a mode. In Eco the NVIDIA device is also disabled with the Windows `pnputil` tool.
 - **Startup:** a scheduled task with `HighestAvailable` run level starts E-Helper at logon. Saved settings are re-applied shortly afterwards, because the EC can reset its state during boot.
 - **Memory:** the working set is trimmed when the panel is hidden, keeping the tray footprint small.
