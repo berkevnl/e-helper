@@ -41,8 +41,12 @@ namespace EHelper
         private System.Threading.Tasks.Task? _animTask;
 
         private bool _isInitialized;
+        private volatile bool _isEffectivelyVisible;
         private UpdateCheckResult? _latestUpdateResult;
         private bool _isUpdating;
+
+        /// <summary>Thread-safe visibility flag (false when hidden to tray OR minimized).</summary>
+        internal bool IsEffectivelyVisible => _isEffectivelyVisible;
 
         private string? _activeProfileName;
         private AppProfile? _snapshotBeforeProfile;
@@ -76,6 +80,9 @@ namespace EHelper
             };
 
             InitializeComponent();
+
+            IsVisibleChanged += (_, _) => _isEffectivelyVisible = IsVisible && WindowState != WindowState.Minimized;
+            StateChanged += (_, _) => _isEffectivelyVisible = IsVisible && WindowState != WindowState.Minimized;
 
             Loaded += (s, e) => PositionBottomRight();
             ContentRendered += (s, e) => PositionBottomRight();
@@ -126,12 +133,10 @@ namespace EHelper
             // Initial System Metrics query
             UpdateSystemResourcesUI();
 
-            // Aggressive Startup Working Set Optimization (flushes initial WPF startup bloat down to ~25-35 MB)
+            // One-time startup working set trim (flushes initial WPF startup bloat).
             System.Threading.Tasks.Task.Run(async () =>
             {
-                await System.Threading.Tasks.Task.Delay(500);
-                MemoryOptimizer.TrimMemory();
-                await System.Threading.Tasks.Task.Delay(2000);
+                await System.Threading.Tasks.Task.Delay(1500);
                 MemoryOptimizer.TrimMemory();
             });
         }
@@ -184,12 +189,19 @@ namespace EHelper
                 Diagnostics.Mark("telemetry", telemetry.IsAvailable, "telemetri okunamadı");
 
                 // Zero UI overhead when minimized/hidden in tray
-                if (!IsVisible) return;
+                if (!_isEffectivelyVisible) return;
+
+                // Gather RAM/SSD/CPU%/GPU% on the polling thread (never block the WPF UI thread).
+                SystemResourceTelemetry? metrics = null;
+                try { metrics = SystemResourceMonitor.GetMetrics(); } catch { }
 
                 Dispatcher.InvokeAsync(() =>
                 {
                     UpdateTelemetryUI(telemetry);
-                    UpdateSystemResourcesUI();
+                    if (metrics is not null)
+                    {
+                        ApplySystemResourcesUI(metrics);
+                    }
                 });
             };
         }
@@ -224,8 +236,15 @@ namespace EHelper
         {
             try
             {
-                var metrics = SystemResourceMonitor.GetMetrics();
+                ApplySystemResourcesUI(SystemResourceMonitor.GetMetrics());
+            }
+            catch { }
+        }
 
+        private void ApplySystemResourcesUI(SystemResourceTelemetry metrics)
+        {
+            try
+            {
                 // CPU & GPU usage percent
                 SetTextIfChanged(TxtCpuUsagePercent, $"{metrics.CpuUsagePercent}%");
                 SetTextIfChanged(TxtGpuUsagePercent, $"{metrics.GpuUsagePercent}%");
@@ -300,7 +319,7 @@ namespace EHelper
         private void HideFlyout()
         {
             Hide();
-            System.Threading.Tasks.Task.Run(() => MemoryOptimizer.TrimMemory());
+            System.Threading.Tasks.Task.Run(MemoryOptimizer.TrimMemory);
         }
 
         private void OpenFlyout()
@@ -313,12 +332,17 @@ namespace EHelper
             Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, new Action(PositionBottomRight));
             Activate();
             Focus();
-            _openedAt = Environment.TickCount64;
+            long openedAt = Environment.TickCount64;
+            _openedAt = openedAt;
 
+            // Trim working set once a few seconds after opening (GC-free so UI stays smooth).
             System.Threading.Tasks.Task.Run(async () =>
             {
-                await System.Threading.Tasks.Task.Delay(300);
-                MemoryOptimizer.TrimMemory();
+                await System.Threading.Tasks.Task.Delay(2500);
+                if (_isEffectivelyVisible && _openedAt == openedAt)
+                {
+                    MemoryOptimizer.TrimWorkingSet();
+                }
             });
         }
 
@@ -335,13 +359,13 @@ namespace EHelper
         private void BtnMinimize_Click(object sender, RoutedEventArgs e)
         {
             WindowState = WindowState.Minimized;
-            System.Threading.Tasks.Task.Run(() => MemoryOptimizer.TrimMemory());
+            System.Threading.Tasks.Task.Run(MemoryOptimizer.TrimMemory);
         }
 
         private void BtnClose_Click(object sender, RoutedEventArgs e)
         {
             Hide();
-            System.Threading.Tasks.Task.Run(() => MemoryOptimizer.TrimMemory());
+            System.Threading.Tasks.Task.Run(MemoryOptimizer.TrimMemory);
         }
 
         private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)

@@ -50,6 +50,7 @@ namespace EHelper.Services
         [DllImport("kernel32.dll", SetLastError = true)]
         private static extern bool GetSystemTimes(out FileTimeUnion idleTime, out FileTimeUnion kernelTime, out FileTimeUnion userTime);
 
+        private static readonly object _metricsLock = new();
         private static ulong _prevIdleTime;
         private static ulong _prevTotalTime;
         private static int _lastCpuPercent;
@@ -57,6 +58,11 @@ namespace EHelper.Services
         private static readonly string _cachedCpuName = DetectCpuName();
         private static readonly string _sysDrivePath = Path.GetPathRoot(Environment.SystemDirectory) ?? "C:\\";
         private static readonly DriveInfo _sysDrive = new(_sysDrivePath);
+        private static long _lastDiskTicks;
+        private static double _cachedSsdUsedGb;
+        private static double _cachedSsdTotalGb = 512.0;
+        private static int _cachedSsdPercent;
+        private const long DiskCacheMs = 30_000;
 
         private static string DetectCpuName()
         {
@@ -99,26 +105,41 @@ namespace EHelper.Services
                 ramPercent = (int)memStatus.dwMemoryLoad;
             }
 
-            // 2. SSD Metrics (System Drive C:)
-            double ssdUsedGb = 0;
-            double ssdTotalGb = 512.0;
-            int ssdPercent = 0;
+            // 2. SSD Metrics (System Drive C:, cached for 30s to avoid per-tick filesystem syscalls)
+            double ssdUsedGb;
+            double ssdTotalGb;
+            int ssdPercent;
+            int cpuPercent;
 
-            try
+            // Lock protects CPU delta counters and SSD cache against concurrent calls
+            // from the polling thread and OpenFlyout() on the UI thread.
+            lock (_metricsLock)
             {
-                if (_sysDrive.IsReady)
+                long now = Environment.TickCount64;
+                if (_lastDiskTicks == 0 || (now - _lastDiskTicks) >= DiskCacheMs)
                 {
-                    double total = _sysDrive.TotalSize / (1024.0 * 1024 * 1024);
-                    double free = _sysDrive.TotalFreeSpace / (1024.0 * 1024 * 1024);
-                    ssdTotalGb = total;
-                    ssdUsedGb = total - free;
-                    ssdPercent = (int)((ssdUsedGb / total) * 100);
+                    try
+                    {
+                        if (_sysDrive.IsReady)
+                        {
+                            double total = _sysDrive.TotalSize / (1024.0 * 1024 * 1024);
+                            double free = _sysDrive.TotalFreeSpace / (1024.0 * 1024 * 1024);
+                            _cachedSsdTotalGb = total;
+                            _cachedSsdUsedGb = total - free;
+                            _cachedSsdPercent = (int)((_cachedSsdUsedGb / total) * 100);
+                            _lastDiskTicks = now;
+                        }
+                    }
+                    catch { }
                 }
-            }
-            catch { }
 
-            // 3. High-Precision CPU Usage via GetSystemTimes
-            int cpuPercent = CalculateCpuUsage();
+                ssdUsedGb = _cachedSsdUsedGb;
+                ssdTotalGb = _cachedSsdTotalGb;
+                ssdPercent = _cachedSsdPercent;
+
+                // 3. High-Precision CPU Usage via GetSystemTimes
+                cpuPercent = CalculateCpuUsage();
+            }
 
             // 4. GPU Metrics via NvmlHelper
             var gpuMetrics = NvmlHelper.GetGpuMetrics();

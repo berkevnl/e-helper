@@ -16,6 +16,9 @@ namespace EHelper.Services
         [DllImport("kernel32.dll")]
         private static extern IntPtr GetCurrentProcess();
 
+        /// <summary>
+        /// Full compaction + working-set trim for rare transitions (startup, hide to tray, minimize).
+        /// </summary>
         public static void TrimMemory()
         {
             try
@@ -28,6 +31,22 @@ namespace EHelper.Services
                 GC.WaitForPendingFinalizers();
                 GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true);
 
+                TrimWorkingSet();
+            }
+            catch
+            {
+                // Silently ignore memory trim exceptions
+            }
+        }
+
+        /// <summary>
+        /// Lightweight working-set trim without forcing a garbage collection.
+        /// Used for periodic background/open trims so pages return to the OS without GC stalls.
+        /// </summary>
+        public static void TrimWorkingSet()
+        {
+            try
+            {
                 // Release physical pages back to Windows memory manager using the kernel pseudo-handle
                 IntPtr handle = GetCurrentProcess();
                 EmptyWorkingSet(handle);
