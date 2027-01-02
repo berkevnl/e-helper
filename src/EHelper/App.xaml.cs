@@ -24,8 +24,9 @@ namespace EHelper
         private MainWindow? _mainWindow;
         private ProfileWatcherService? _profileWatcher;
         private FanCurveController? _fanCurve;
-        private long _lastBackgroundTrimTicks;
-        private const long BackgroundTrimIntervalMs = 60_000;
+        private long _lastTrimTicks;
+        private const long TrayTrimIntervalMs = 9_000;
+        private const long OpenTrimIntervalMs = 15_000;
 
         protected override void OnStartup(StartupEventArgs e)
         {
@@ -198,12 +199,15 @@ namespace EHelper
                         ? $"CPU: {FormatTemp(t.CpuTemperature)} Fan: {t.CpuFanRpm}RPM\nGPU: {FormatTemp(t.GpuTemperature)} Fan: {t.GpuFanRpm}RPM"
                         : "CPU: --°C Fan: --RPM\nGPU: --°C Fan: --RPM");
 
-                    // Trim only while hidden in the tray and at most once per minute (avoids aggressive GC thrashing).
+                    // GC-free working-set trim: every 9s while hidden/minimized (~9 MB target),
+                    // and every 15s while open so working set stays compact without blocking GC stalls.
+                    bool visible = _mainWindow?.IsEffectivelyVisible == true;
+                    long intervalMs = visible ? OpenTrimIntervalMs : TrayTrimIntervalMs;
                     long now = Environment.TickCount64;
-                    if (_mainWindow is { IsVisible: false } && (now - _lastBackgroundTrimTicks) >= BackgroundTrimIntervalMs)
+                    if (_lastTrimTicks == 0 || (now - _lastTrimTicks) >= intervalMs)
                     {
-                        _lastBackgroundTrimTicks = now;
-                        System.Threading.Tasks.Task.Run(() => MemoryOptimizer.TrimMemory(force: false));
+                        _lastTrimTicks = now;
+                        System.Threading.Tasks.Task.Run(MemoryOptimizer.TrimWorkingSet);
                     }
                 };
 
