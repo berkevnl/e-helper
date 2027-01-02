@@ -16,17 +16,31 @@ namespace EHelper.Services
         [DllImport("kernel32.dll")]
         private static extern IntPtr GetCurrentProcess();
 
-        public static void TrimMemory()
+        private static long _lastTrimTicks;
+        private const long MinAutoTrimIntervalMs = 30_000;
+
+        public static void TrimMemory(bool force = false)
         {
             try
             {
-                // Compact Large Object Heap to defragment memory
-                GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
+                long now = Environment.TickCount64;
+                if (!force && _lastTrimTicks > 0 && (now - _lastTrimTicks) < MinAutoTrimIntervalMs)
+                    return;
 
-                // Force full generation 0, 1 and 2 collection with heap compaction
-                GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true);
-                GC.WaitForPendingFinalizers();
-                GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true);
+                _lastTrimTicks = now;
+
+                if (force)
+                {
+                    // Full compaction only on explicit hide/idle transitions (never every few seconds).
+                    GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
+                    GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true, compacting: true);
+                    GC.WaitForPendingFinalizers();
+                }
+                else
+                {
+                    // Lightweight background collect without stalling the runtime or thrashing the working set.
+                    GC.Collect(GC.MaxGeneration, GCCollectionMode.Optimized, blocking: false, compacting: false);
+                }
 
                 // Release physical pages back to Windows memory manager using the kernel pseudo-handle
                 IntPtr handle = GetCurrentProcess();

@@ -24,7 +24,8 @@ namespace EHelper
         private MainWindow? _mainWindow;
         private ProfileWatcherService? _profileWatcher;
         private FanCurveController? _fanCurve;
-        private int _telemetryCounter;
+        private long _lastBackgroundTrimTicks;
+        private const long BackgroundTrimIntervalMs = 60_000;
 
         protected override void OnStartup(StartupEventArgs e)
         {
@@ -197,10 +198,12 @@ namespace EHelper
                         ? $"CPU: {FormatTemp(t.CpuTemperature)} Fan: {t.CpuFanRpm}RPM\nGPU: {FormatTemp(t.GpuTemperature)} Fan: {t.GpuFanRpm}RPM"
                         : "CPU: --°C Fan: --RPM\nGPU: --°C Fan: --RPM");
 
-                    // Periodically keep memory lean both in background (5-10 MB) and while UI is open (25-35 MB)
-                    if (++_telemetryCounter % 3 == 0)
+                    // Trim only while hidden in the tray and at most once per minute (avoids aggressive GC thrashing).
+                    long now = Environment.TickCount64;
+                    if (_mainWindow is { IsVisible: false } && (now - _lastBackgroundTrimTicks) >= BackgroundTrimIntervalMs)
                     {
-                        System.Threading.Tasks.Task.Run(() => MemoryOptimizer.TrimMemory());
+                        _lastBackgroundTrimTicks = now;
+                        System.Threading.Tasks.Task.Run(() => MemoryOptimizer.TrimMemory(force: false));
                     }
                 };
 

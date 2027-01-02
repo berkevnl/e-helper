@@ -126,13 +126,11 @@ namespace EHelper
             // Initial System Metrics query
             UpdateSystemResourcesUI();
 
-            // Aggressive Startup Working Set Optimization (flushes initial WPF startup bloat down to ~25-35 MB)
+            // One-time startup working set trim (flushes initial WPF startup bloat).
             System.Threading.Tasks.Task.Run(async () =>
             {
-                await System.Threading.Tasks.Task.Delay(500);
-                MemoryOptimizer.TrimMemory();
-                await System.Threading.Tasks.Task.Delay(2000);
-                MemoryOptimizer.TrimMemory();
+                await System.Threading.Tasks.Task.Delay(1500);
+                MemoryOptimizer.TrimMemory(force: true);
             });
         }
 
@@ -186,10 +184,17 @@ namespace EHelper
                 // Zero UI overhead when minimized/hidden in tray
                 if (!IsVisible) return;
 
+                // Gather RAM/SSD/CPU%/GPU% on the polling thread (never block the WPF UI thread).
+                SystemResourceTelemetry? metrics = null;
+                try { metrics = SystemResourceMonitor.GetMetrics(); } catch { }
+
                 Dispatcher.InvokeAsync(() =>
                 {
                     UpdateTelemetryUI(telemetry);
-                    UpdateSystemResourcesUI();
+                    if (metrics is not null)
+                    {
+                        ApplySystemResourcesUI(metrics);
+                    }
                 });
             };
         }
@@ -224,8 +229,15 @@ namespace EHelper
         {
             try
             {
-                var metrics = SystemResourceMonitor.GetMetrics();
+                ApplySystemResourcesUI(SystemResourceMonitor.GetMetrics());
+            }
+            catch { }
+        }
 
+        private void ApplySystemResourcesUI(SystemResourceTelemetry metrics)
+        {
+            try
+            {
                 // CPU & GPU usage percent
                 SetTextIfChanged(TxtCpuUsagePercent, $"{metrics.CpuUsagePercent}%");
                 SetTextIfChanged(TxtGpuUsagePercent, $"{metrics.GpuUsagePercent}%");
@@ -300,7 +312,7 @@ namespace EHelper
         private void HideFlyout()
         {
             Hide();
-            System.Threading.Tasks.Task.Run(() => MemoryOptimizer.TrimMemory());
+            System.Threading.Tasks.Task.Run(() => MemoryOptimizer.TrimMemory(force: true));
         }
 
         private void OpenFlyout()
@@ -314,12 +326,6 @@ namespace EHelper
             Activate();
             Focus();
             _openedAt = Environment.TickCount64;
-
-            System.Threading.Tasks.Task.Run(async () =>
-            {
-                await System.Threading.Tasks.Task.Delay(300);
-                MemoryOptimizer.TrimMemory();
-            });
         }
 
         protected override void OnClosed(EventArgs e)
@@ -335,13 +341,13 @@ namespace EHelper
         private void BtnMinimize_Click(object sender, RoutedEventArgs e)
         {
             WindowState = WindowState.Minimized;
-            System.Threading.Tasks.Task.Run(() => MemoryOptimizer.TrimMemory());
+            System.Threading.Tasks.Task.Run(() => MemoryOptimizer.TrimMemory(force: true));
         }
 
         private void BtnClose_Click(object sender, RoutedEventArgs e)
         {
             Hide();
-            System.Threading.Tasks.Task.Run(() => MemoryOptimizer.TrimMemory());
+            System.Threading.Tasks.Task.Run(() => MemoryOptimizer.TrimMemory(force: true));
         }
 
         private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)

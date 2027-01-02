@@ -138,7 +138,7 @@ namespace EHelper.Hardware.Common
         private const uint PDH_FMT_LARGE = 0x00000400;
         // Boşta adanmış VRAM ~0-4 MB kalır; dGPU'da oyun, 3D uygulama, HDMI çıkışı veya MUX modu açıkken >> 16 MB olur.
         private const long ActiveDedicatedVramThresholdBytes = 16L * 1024L * 1024L;
-        private const long SampleCacheMs = 1_500;
+        private const long SampleCacheMs = 800;
         private const uint PDH_MORE_DATA = 0x800007D2;
         private const uint PDH_CSTATUS_VALID_DATA = 0x00000000;
         private const uint PDH_CSTATUS_NEW_DATA = 0x00000001;
