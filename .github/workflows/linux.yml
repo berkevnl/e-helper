@@ -1,0 +1,64 @@
+name: Experimental Linux
+on:
+  push:
+    paths:
+      - 'linux/**'
+      - '.github/workflows/linux.yml'
+      - 'src/EHelper/Core/**'
+      - 'src/EHelper/Config/AppSettings.cs'
+      - 'src/EHelper/Hardware/Casper/ExcaliburSmi.cs'
+      - 'src/EHelper/Services/LocalizationManager.cs'
+      - 'src/EHelper/Assets/**'
+      - 'LICENSE'
+  pull_request:
+    paths:
+      - 'linux/**'
+      - '.github/workflows/linux.yml'
+      - 'src/EHelper/Core/**'
+      - 'src/EHelper/Config/AppSettings.cs'
+      - 'src/EHelper/Hardware/Casper/ExcaliburSmi.cs'
+      - 'src/EHelper/Services/LocalizationManager.cs'
+      - 'src/EHelper/Assets/**'
+      - 'LICENSE'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      AVALONIA_TELEMETRY_OPTOUT: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    defaults:
+      run:
+        working-directory: linux
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Install headless rendering and module build prerequisites
+        run: sudo apt-get update && sudo apt-get install -y libfontconfig1 libegl1 desktop-file-utils build-essential linux-headers-generic-hwe-24.04
+      - name: Installer and driver regressions
+        run: |
+          python3 tests/test_installation.py
+          python3 tests/test_driver.py
+      - name: Restore and audit all dependencies
+        run: |
+          dotnet restore E-Helper.Linux.slnx --locked-mode --force -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror
+          dotnet list E-Helper.Linux.slnx package --vulnerable --include-transitive
+      - run: dotnet build E-Helper.Linux.slnx -c Release --no-restore -m:1 -nr:false -p:UseSharedCompilation=false -warnaserror
+      - run: dotnet run --project tests/EHelper.Tests -c Release --no-build
+      - name: Compile module without loading
+        run: |
+          headers=$(find /usr/src -maxdepth 1 -type d -name 'linux-headers-*-generic' | sort -V | tail -1)
+          test -n "$headers"
+          make -C "$headers" M="$PWD/drivers/excalibur" modules
+      - name: Publish and validate installation layout
+        run: |
+          dotnet publish src/EHelper.Avalonia -c Release --no-restore --self-contained false -m:1 -nr:false -o out/gui
+          dotnet publish src/EHelper.Cli -c Release --no-restore --self-contained false -m:1 -nr:false -o out/cli
+          bash scripts/stage-install.sh "$PWD/out/ci-stage"
+          desktop-file-validate out/ci-stage/usr/share/applications/e-helper.desktop
+          python3 scripts/install_files.py check --stage "$PWD/out/ci-stage" --root "$PWD/out/ci-dest"

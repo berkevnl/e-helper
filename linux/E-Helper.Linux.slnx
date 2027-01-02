@@ -1,0 +1,1 @@
+<Solution><Project Path="src/EHelper.Shared/EHelper.Shared.csproj"/><Project Path="src/EHelper.Linux/EHelper.Linux.csproj"/><Project Path="src/EHelper.Avalonia/EHelper.Avalonia.csproj"/><Project Path="src/EHelper.Cli/EHelper.Cli.csproj"/><Project Path="tests/EHelper.Tests/EHelper.Tests.csproj"/></Solution>

@@ -1,0 +1,31 @@
+#!/bin/sh
+# Invoked by udev after an administrator installs the optional access policy.
+# Grants narrowly scoped group access and access for the installer-selected UID.
+set -eu
+[ "$(id -u)" = 0 ] || exit 1
+[ "$#" = 1 ] || exit 1
+path=$1
+case "$path" in
+  /sys/devices/*/leds/excalibur::kbd_backlight-left|/sys/devices/*/leds/excalibur::kbd_backlight-middle|/sys/devices/*/leds/excalibur::kbd_backlight-right|/sys/devices/*/leds/excalibur::kbd_backlight-corners)
+    attributes='color mode brightness'
+    ;;
+  /sys/devices/*/hwmon/hwmon[0-9]*)
+    [ "$(cat "$path/name")" = excalibur_wmi ] || exit 1
+    attributes='pwm1' # Excalibur POWER PLAN selector, never fan PWM.
+    ;;
+  *) exit 1 ;;
+esac
+owner=''
+if [ -f /etc/e-helper/hardware-user ] && [ ! -L /etc/e-helper/hardware-user ]; then
+  # Only trust an administrator-owned, non-writable policy file.
+  metadata=$(stat -c '%u:%a' /etc/e-helper/hardware-user)
+  [ "$metadata" = '0:644' ] || exit 1
+  owner=$(cat /etc/e-helper/hardware-user)
+  case "$owner" in ''|*[!0-9]*|0) exit 1 ;; esac
+fi
+for attribute in $attributes; do
+  [ -f "$path/$attribute" ] || continue
+  [ -z "$owner" ] || chown "$owner" "$path/$attribute"
+  chgrp e-helper "$path/$attribute"
+  chmod g+w "$path/$attribute"
+done

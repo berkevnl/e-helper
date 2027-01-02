@@ -1,0 +1,470 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="EHelper.Desktop.MainWindow" Title="E-Helper" Width="435" MinWidth="435" MaxWidth="435" SizeToContent="Height" CanResize="False" WindowDecorations="None" Background="Transparent" TransparencyLevelHint="Transparent" WindowStartupLocation="CenterScreen" UseLayoutRounding="True" PointerPressed="Window_MouseLeftButtonDown" Icon="avares://e-helper/Assets/app.ico">
+    <Border x:Name="RootCard" Background="{DynamicResource WindowBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="12" Margin="8">
+        <Grid Margin="16,14">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0" Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="E-HELPER" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <Border Background="{DynamicResource BadgeBg}" BorderBrush="{DynamicResource BadgeBorder}" BorderThickness="1" CornerRadius="4" Padding="7,2" VerticalAlignment="Center">
+                        <TextBlock x:Name="TxtAppVersionPill" Text="v1.4.0" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}" TextWrapping="NoWrap" />
+                    </Border>
+                </StackPanel>
+                <Button Grid.Column="1" x:Name="BtnClose" Click="BtnClose_Click" VerticalAlignment="Center" Theme="{StaticResource WindowCtrlBtnStyle}" ToolTip.Tip="Kapat / Tepsiye Gizle">
+                    <TextBlock Text="✕" FontSize="11" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
+                </Button>
+            </Grid>
+            <TextBlock Grid.Row="2" x:Name="TxtHeaderPowerOptions" Text="PERFORMANS MODU" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,8" />
+            <Grid Grid.Row="3" Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Button x:Name="BtnPowerOffice" Grid.Column="0" Click="BtnPowerOffice_Click" Theme="{StaticResource PowerCardButtonStyle}">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Viewbox Width="17" Height="17" Margin="0,0,0,5">
+                            <Path x:Name="IconPowerOffice" Data="{StaticResource IconEco}" Stroke="{DynamicResource TextMuted}" StrokeThickness="1.6" />
+                        </Viewbox>
+                        <TextBlock x:Name="TxtPowerOfficeTitle" Text="Sessiz" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" TextWrapping="NoWrap" />
+                        <TextBlock x:Name="TxtPowerOfficeSub" Text="Düşük ses" FontSize="9.5" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" Margin="0,2,0,0" TextWrapping="NoWrap" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="BtnPowerGaming" Grid.Column="2" Click="BtnPowerGaming_Click" Theme="{StaticResource PowerCardButtonStyle}">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Viewbox Width="17" Height="17" Margin="0,0,0,5">
+                            <Path x:Name="IconPowerGaming" Data="{StaticResource IconBalanced}" Stroke="{DynamicResource TextMuted}" StrokeThickness="1.6" />
+                        </Viewbox>
+                        <TextBlock x:Name="TxtPowerGamingTitle" Text="Dengeli" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" TextWrapping="NoWrap" />
+                        <TextBlock x:Name="TxtPowerGamingSub" Text="Günlük" FontSize="9.5" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" Margin="0,2,0,0" TextWrapping="NoWrap" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="BtnPowerTurbo" Grid.Column="4" Click="BtnPowerTurbo_Click" Theme="{StaticResource PowerCardButtonStyle}">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Viewbox Width="17" Height="17" Margin="0,0,0,5">
+                            <Path x:Name="IconPowerTurbo" Data="{StaticResource IconTurbo}" Fill="{DynamicResource TextMuted}" />
+                        </Viewbox>
+                        <TextBlock x:Name="TxtPowerTurboTitle" Text="Turbo" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" TextWrapping="NoWrap" />
+                        <TextBlock x:Name="TxtPowerTurboSub" Text="Maks. güç" FontSize="9.5" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" Margin="0,2,0,0" TextWrapping="NoWrap" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="BtnPowerCustom" Grid.Column="6" Click="BtnPowerCustom_Click" Theme="{StaticResource PowerCardButtonStyle}" ToolTip.Tip="Özel fan eğrisi">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Viewbox Width="17" Height="17" Margin="0,0,0,5">
+                            <TextBlock Text="⚙" FontSize="16" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" />
+                        </Viewbox>
+                        <TextBlock x:Name="TxtPowerCustomTitle" Text="Özel" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" TextWrapping="NoWrap" />
+                        <TextBlock x:Name="TxtPowerCustomSub" Text="Fan eğrisi" FontSize="9.5" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" Margin="0,2,0,0" TextWrapping="NoWrap" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+            <TextBlock Grid.Row="4" x:Name="TxtHeaderSystemResources" Text="SİSTEM KAYNAKLARI" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,8" />
+            <Grid Grid.Row="5" Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="12,10">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentCyan}" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                <TextBlock x:Name="TxtCpuHeader" Text="İŞLEMCİ" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock x:Name="TxtCpuModel" Text="—" FontSize="10.5" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                        <Grid Grid.Row="1" Margin="0,6,0,8">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock x:Name="TxtCpuTemp" Text="—" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" />
+                                <TextBlock Text="°C" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="2,4,0,0" VerticalAlignment="Top" />
+                            </StackPanel>
+                            <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock x:Name="TxtCpuUsagePercent" Text="—%" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AccentCyan}" HorizontalAlignment="Right" />
+                                <TextBlock x:Name="TxtCpuUsageLabel" Text="Kullanım" FontSize="9.5" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Right" Margin="0,1,0,0" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid Grid.Row="2">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Viewbox Width="12" Height="12" Margin="0,0,5,0" VerticalAlignment="Center">
+                                    <Path Data="{StaticResource IconFanMini}" Stroke="{DynamicResource TextMuted}" StrokeThickness="1.5" />
+                                </Viewbox>
+                                <TextBlock x:Name="TxtCpuFanLabel" Text="Fan" FontSize="10.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock x:Name="TxtCpuRpm" Text="— RPM" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                    </Grid>
+                </Border>
+                <Border Grid.Column="2" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="12,10">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentGreen}" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                <TextBlock x:Name="TxtGpuHeader" Text="EKRAN KARTI" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock x:Name="TxtGpuModel" Text="—" FontSize="10.5" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                        <Grid Grid.Row="1" Margin="0,6,0,8">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock x:Name="TxtGpuTemp" Text="—" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" />
+                                <TextBlock Text="°C" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="2,4,0,0" VerticalAlignment="Top" />
+                            </StackPanel>
+                            <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock x:Name="TxtGpuUsagePercent" Text="—%" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AccentGreen}" HorizontalAlignment="Right" />
+                                <TextBlock x:Name="TxtGpuUsageLabel" Text="Kullanım" FontSize="9.5" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Right" Margin="0,1,0,0" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid Grid.Row="2">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Viewbox Width="12" Height="12" Margin="0,0,5,0" VerticalAlignment="Center">
+                                    <Path Data="{StaticResource IconFanMini}" Stroke="{DynamicResource TextMuted}" StrokeThickness="1.5" />
+                                </Viewbox>
+                                <TextBlock x:Name="TxtGpuFanLabel" Text="Fan" FontSize="10.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock x:Name="TxtGpuRpm" Text="— RPM" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+            <Border Grid.Row="6" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,12">
+                <StackPanel>
+                    <Grid Margin="0,0,0,4">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Viewbox Width="13" Height="13" Margin="0,0,6,0" VerticalAlignment="Center">
+                                <Path x:Name="IconRamPath" Data="{StaticResource IconRam}" Stroke="{DynamicResource AccentColor}" StrokeThickness="1.5" />
+                            </Viewbox>
+                            <TextBlock x:Name="TxtRamLabel" Text="RAM (Bellek)" FontSize="11" Foreground="{DynamicResource TextSecondary}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock x:Name="TxtRamPercent" Text="—%" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentColor}" Margin="0,0,4,0" />
+                            <TextBlock x:Name="TxtRamUsage" Text="•  — / — GB" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="NoWrap" />
+                        </StackPanel>
+                    </Grid>
+                    <ProgressBar x:Name="PbRamUsage" Value="0" Maximum="100" Foreground="{DynamicResource AccentColor}" Margin="0,0,0,9" Theme="{StaticResource ModernProgressBarStyle}" />
+                    <Grid Margin="0,0,0,4">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Viewbox Width="13" Height="13" Margin="0,0,6,0" VerticalAlignment="Center">
+                                <Path x:Name="IconDiskPath" Data="{StaticResource IconDisk}" Stroke="{DynamicResource AccentColor}" StrokeThickness="1.5" />
+                            </Viewbox>
+                            <TextBlock x:Name="TxtSsdLabel" Text="SSD (Depolama)" FontSize="11" Foreground="{DynamicResource TextSecondary}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock x:Name="TxtSsdPercent" Text="—%" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentColor}" Margin="0,0,4,0" />
+                            <TextBlock x:Name="TxtSsdUsage" Text="•  — / — GB" FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="NoWrap" />
+                        </StackPanel>
+                    </Grid>
+                    <ProgressBar x:Name="PbSsdUsage" Value="0" Maximum="100" Foreground="{DynamicResource AccentColor}" Theme="{StaticResource ModernProgressBarStyle}" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Row="7" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="12,11" Margin="0,0,0,10">
+                <StackPanel>
+                    <Grid Margin="0,0,0,9">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Viewbox Width="14" Height="14" Margin="0,0,7,0" VerticalAlignment="Center">
+                                <Path Data="{StaticResource IconKeyboard}" Stroke="{DynamicResource TextPrimary}" StrokeThickness="1.6" />
+                            </Viewbox>
+                            <TextBlock x:Name="TxtHeaderRgb" Text="RGB Klavye Aydınlatma" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Grid Grid.Column="1" VerticalAlignment="Center">
+                            <Button x:Name="BtnRgbSleepTimer" Height="24" Padding="6,2" Click="BtnRgbSleepTimer_Click" Theme="{StaticResource FooterIconBtnStyle}" ToolTip.Tip="Klavye Uyku Zamanlayıcısı">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Viewbox Width="12.5" Height="12.5" Margin="0,0,4,0" VerticalAlignment="Center">
+                                        <Path x:Name="IconTimerPath" Data="{StaticResource IconTimer}" Stroke="{DynamicResource TextMuted}" StrokeThickness="1.6" StrokeLineCap="Round" />
+                                    </Viewbox>
+                                    <TextBlock x:Name="TxtRgbSleepTimerLabel" Text="Kapalı" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Popup x:Name="PopupRgbSleep" Placement="Bottom" PlacementTarget="{Binding #BtnRgbSleepTimer}" VerticalOffset="4" HorizontalOffset="-80" IsLightDismissEnabled="True">
+                                <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="4" MinWidth="135">
+                                    <StackPanel>
+                                        <Button Tag="0" Click="SleepOption_Click" Theme="{StaticResource SleepOptionBtnStyle}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock x:Name="TxtSleepOpt0" Text="Devre Dışı" FontSize="11" VerticalAlignment="Center" />
+                                                <Path x:Name="CheckSleepOpt0" Grid.Column="1" Data="M2,6 L5,9 L10,3" Stretch="Uniform" Width="11" Height="11" Stroke="{DynamicResource AccentColor}" StrokeThickness="2" StrokeJoin="Round" Margin="6,0,2,0" VerticalAlignment="Center" StrokeLineCap="Round" IsVisible="False" />
+                                            </Grid>
+                                        </Button>
+                                        <Button Tag="15" Click="SleepOption_Click" Theme="{StaticResource SleepOptionBtnStyle}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock x:Name="TxtSleepOpt15" Text="15 saniye" FontSize="11" VerticalAlignment="Center" />
+                                                <Path x:Name="CheckSleepOpt15" Grid.Column="1" Data="M2,6 L5,9 L10,3" Stretch="Uniform" Width="11" Height="11" Stroke="{DynamicResource AccentColor}" StrokeThickness="2" StrokeJoin="Round" Margin="6,0,2,0" VerticalAlignment="Center" StrokeLineCap="Round" IsVisible="False" />
+                                            </Grid>
+                                        </Button>
+                                        <Button Tag="30" Click="SleepOption_Click" Theme="{StaticResource SleepOptionBtnStyle}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock x:Name="TxtSleepOpt30" Text="30 saniye" FontSize="11" VerticalAlignment="Center" />
+                                                <Path x:Name="CheckSleepOpt30" Grid.Column="1" Data="M2,6 L5,9 L10,3" Stretch="Uniform" Width="11" Height="11" Stroke="{DynamicResource AccentColor}" StrokeThickness="2" StrokeJoin="Round" Margin="6,0,2,0" VerticalAlignment="Center" StrokeLineCap="Round" IsVisible="False" />
+                                            </Grid>
+                                        </Button>
+                                        <Button Tag="45" Click="SleepOption_Click" Theme="{StaticResource SleepOptionBtnStyle}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock x:Name="TxtSleepOpt45" Text="45 saniye" FontSize="11" VerticalAlignment="Center" />
+                                                <Path x:Name="CheckSleepOpt45" Grid.Column="1" Data="M2,6 L5,9 L10,3" Stretch="Uniform" Width="11" Height="11" Stroke="{DynamicResource AccentColor}" StrokeThickness="2" StrokeJoin="Round" Margin="6,0,2,0" VerticalAlignment="Center" StrokeLineCap="Round" IsVisible="False" />
+                                            </Grid>
+                                        </Button>
+                                        <Button Tag="60" Click="SleepOption_Click" Theme="{StaticResource SleepOptionBtnStyle}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock x:Name="TxtSleepOpt60" Text="60 saniye" FontSize="11" VerticalAlignment="Center" />
+                                                <Path x:Name="CheckSleepOpt60" Grid.Column="1" Data="M2,6 L5,9 L10,3" Stretch="Uniform" Width="11" Height="11" Stroke="{DynamicResource AccentColor}" StrokeThickness="2" StrokeJoin="Round" Margin="6,0,2,0" VerticalAlignment="Center" StrokeLineCap="Round" IsVisible="False" />
+                                            </Grid>
+                                        </Button>
+                                        <Button Tag="300" Click="SleepOption_Click" Theme="{StaticResource SleepOptionBtnStyle}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock x:Name="TxtSleepOpt300" Text="5 dakika" FontSize="11" VerticalAlignment="Center" />
+                                                <Path x:Name="CheckSleepOpt300" Grid.Column="1" Data="M2,6 L5,9 L10,3" Stretch="Uniform" Width="11" Height="11" Stroke="{DynamicResource AccentColor}" StrokeThickness="2" StrokeJoin="Round" Margin="6,0,2,0" VerticalAlignment="Center" StrokeLineCap="Round" IsVisible="False" />
+                                            </Grid>
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </Grid>
+                    <ComboBox x:Name="CmbLedMode" SelectionChanged="CmbLedMode_SelectionChanged" Margin="0,0,0,10" Theme="{StaticResource ModernComboBoxStyle}" ItemContainerTheme="{StaticResource ModernComboBoxItemStyle}">
+                        <ComboBoxItem x:Name="CmbItemRainbow" Tag="Rainbow">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <Viewbox Width="13" Height="13" Margin="0,0,8,0">
+                                    <Path Data="{StaticResource IconModeRainbow}" Stroke="{DynamicResource TextPrimary}" StrokeThickness="1.5" />
+                                </Viewbox>
+                                <TextBlock x:Name="TxtItemRainbowLabel" Text="Gökkuşağı Akışı" FontSize="11.5" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ComboBoxItem>
+                        <ComboBoxItem x:Name="CmbItemCycle" Tag="Cycle">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <Viewbox Width="13" Height="13" Margin="0,0,8,0">
+                                    <Path Data="{StaticResource IconModeCycle}" Stroke="{DynamicResource TextPrimary}" StrokeThickness="1.5" />
+                                </Viewbox>
+                                <TextBlock x:Name="TxtItemCycleLabel" Text="Spektrum" FontSize="11.5" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ComboBoxItem>
+                        <ComboBoxItem x:Name="CmbItemStatic" Tag="Static">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <Viewbox Width="13" Height="13" Margin="0,0,8,0">
+                                    <Path Data="{StaticResource IconModeStatic}" Stroke="{DynamicResource TextPrimary}" StrokeThickness="1.5" />
+                                </Viewbox>
+                                <TextBlock x:Name="TxtItemStaticLabel" Text="Sabit" FontSize="11.5" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ComboBoxItem>
+                        <ComboBoxItem x:Name="CmbItemBreathing" Tag="Breathing">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <Viewbox Width="13" Height="13" Margin="0,0,8,0">
+                                    <Path Data="{StaticResource IconModeBreathing}" Stroke="{DynamicResource TextPrimary}" StrokeThickness="1.5" />
+                                </Viewbox>
+                                <TextBlock x:Name="TxtItemBreathingLabel" Text="Nefes" FontSize="11.5" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ComboBoxItem>
+                        <ComboBoxItem x:Name="CmbItemDynamic" Tag="ColorfulCycle">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <Viewbox Width="13" Height="13" Margin="0,0,8,0">
+                                    <Path Data="{StaticResource IconModeDynamic}" Stroke="{DynamicResource TextPrimary}" StrokeThickness="1.5" />
+                                </Viewbox>
+                                <TextBlock x:Name="TxtItemDynamicLabel" Text="Dinamik" FontSize="11.5" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ComboBoxItem>
+                        <ComboBoxItem x:Name="CmbItemTripleZone" Tag="TripleZone">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <Viewbox Width="13" Height="13" Margin="0,0,8,0">
+                                    <Path Data="{StaticResource IconModeTripleZone}" Stroke="{DynamicResource TextPrimary}" StrokeThickness="1.5" />
+                                </Viewbox>
+                                <TextBlock x:Name="TxtItemTripleZoneLabel" Text="3-Bölge Özel" FontSize="11.5" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ComboBoxItem>
+                    </ComboBox>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock x:Name="TxtBrightnessTitle" Text="Parlaklık" FontSize="10.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4" />
+                            <Grid Height="28">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0" x:Name="BtnBright0" Content="%0" Click="BtnBright0_Click" Theme="{StaticResource SegmentButtonStyle}" />
+                                <Button Grid.Column="2" x:Name="BtnBright50" Content="%50" Click="BtnBright50_Click" Theme="{StaticResource SegmentButtonStyle}" />
+                                <Button Grid.Column="4" x:Name="BtnBright100" Content="%100" Click="BtnBright100_Click" Theme="{StaticResource SegmentButtonStyle}" />
+                            </Grid>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock x:Name="TxtDynamicControlTitle" Text="Hız" FontSize="10.5" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4" />
+                            <Grid x:Name="GridSpeedSelector" Height="28">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0" x:Name="BtnSpeedSlow" Content="Yavaş" Click="BtnSpeedSlow_Click" Theme="{StaticResource SegmentButtonStyle}" />
+                                <Button Grid.Column="2" x:Name="BtnSpeedMedium" Content="Orta" Click="BtnSpeedMedium_Click" Theme="{StaticResource SegmentButtonStyle}" />
+                                <Button Grid.Column="4" x:Name="BtnSpeedFast" Content="Hızlı" Click="BtnSpeedFast_Click" Theme="{StaticResource SegmentButtonStyle}" />
+                            </Grid>
+                            <Grid x:Name="GridSingleColorSelector" Height="28" IsVisible="False">
+                                <Button x:Name="BtnOpenColorPicker" Height="28" Click="BtnOpenColorPicker_Click" Theme="{StaticResource SegmentButtonStyle}">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Ellipse x:Name="EllipseSingleColor" Width="10" Height="10" Fill="#22D3EE" Margin="0,0,6,0" />
+                                        <TextBlock x:Name="TxtSingleColorHex" Text="#22D3EE" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,0,6,0" />
+                                        <Viewbox x:Name="ViewboxPaletteIcon" Width="11" Height="11">
+                                            <Path Data="{StaticResource IconPalette}" Fill="{DynamicResource TextMuted}" />
+                                        </Viewbox>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                            <Grid x:Name="GridTripleZoneSelector" Height="28" IsVisible="False">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0" x:Name="BtnZoneLeft" Height="28" Click="BtnZoneLeft_Click" Theme="{StaticResource SegmentButtonStyle}">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Ellipse x:Name="EllipseZoneLeft" Width="8" Height="8" Fill="#00E5FF" Margin="0,0,4,0" />
+                                        <TextBlock x:Name="TxtZoneLeftLabel" Text="Sol" FontSize="10" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Grid.Column="2" x:Name="BtnZoneCenter" Height="28" Click="BtnZoneCenter_Click" Theme="{StaticResource SegmentButtonStyle}">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Ellipse x:Name="EllipseZoneCenter" Width="8" Height="8" Fill="#22C55E" Margin="0,0,4,0" />
+                                        <TextBlock x:Name="TxtZoneCenterLabel" Text="Orta" FontSize="10" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Grid.Column="4" x:Name="BtnZoneRight" Height="28" Click="BtnZoneRight_Click" Theme="{StaticResource SegmentButtonStyle}">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Ellipse x:Name="EllipseZoneRight" Width="8" Height="8" Fill="#EF4444" Margin="0,0,4,0" />
+                                        <TextBlock x:Name="TxtZoneRightLabel" Text="Sağ" FontSize="10" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+            <Button Grid.Row="8" x:Name="BtnExtras" Click="BtnExtras_Click" Cursor="Hand" Height="34" Margin="0,0,0,14" Padding="12,0" HorizontalContentAlignment="Stretch" Theme="{StaticResource SegmentButtonStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="TxtExtrasButton" Text="Ek Özellikler" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+                    <Path Grid.Column="1" Data="M0,0 L5,5 L0,10" Stroke="{DynamicResource TextMuted}" StrokeThickness="1.8" StrokeJoin="Round" Width="6" Height="10" Stretch="Uniform" VerticalAlignment="Center" Margin="8,0,2,0" StrokeLineCap="Round" />
+                </Grid>
+            </Button>
+            <Border Grid.Row="9" x:Name="CardUpdateBanner" Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,10" IsVisible="False">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Viewbox Grid.Column="0" Width="14" Height="14" Margin="0,0,8,0" VerticalAlignment="Center">
+                        <Path Data="{StaticResource IconInfo}" Stroke="{DynamicResource TextMuted}" StrokeThickness="1.6" />
+                    </Viewbox>
+                    <TextBlock Grid.Column="1" x:Name="TxtUpdateBannerMessage" Text="" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Margin="0,0,8,0" />
+                    <Button Grid.Column="2" x:Name="BtnUpdateAction" Content="Güncelle" Click="BtnUpdateAction_Click" MinWidth="80" Height="28" Padding="14,0" Theme="{StaticResource UpdateActionButtonStyle}" />
+                </Grid>
+            </Border>
+            <Grid Grid.Row="10" VerticalAlignment="Center" Margin="0,2,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="TxtModelBadge" Text="E-Helper" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
+                    <TextBlock x:Name="TxtModelStatus" Text="" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BtnSettings" Click="BtnSettings_Click" Margin="0,0,3,0" Theme="{StaticResource FooterIconBtnStyle}" ToolTip.Tip="Ayarlar">
+                        <Viewbox Width="14" Height="14">
+                            <Path Data="{StaticResource IconSettings}" Stroke="{DynamicResource TextMuted}" StrokeThickness="1.6" />
+                        </Viewbox>
+                    </Button>
+                    <Button x:Name="BtnThemeToggle" Click="BtnThemeToggle_Click" Margin="0,0,3,0" Theme="{StaticResource FooterIconBtnStyle}" ToolTip.Tip="Tema (Koyu / Açık)">
+                        <Viewbox Width="14" Height="14">
+                            <Path x:Name="IconThemePath" StrokeThickness="1.5" StrokeLineCap="Round" Data="{StaticResource IconSun}" Stroke="{DynamicResource TextMuted}" />
+                        </Viewbox>
+                    </Button>
+                    <Button x:Name="BtnLangToggle" MinWidth="52" Padding="6,0" Click="BtnLangToggle_Click" Theme="{StaticResource FooterIconBtnStyle}" ToolTip.Tip="Dil (TR / EN)">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Viewbox Width="12" Height="12" Margin="0,0,4,0" VerticalAlignment="Center">
+                                <Path Data="{StaticResource IconGlobe}" Stroke="{DynamicResource TextMuted}" StrokeThickness="1.6" />
+                            </Viewbox>
+                            <TextBlock x:Name="TxtLangCode" Text="TR" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Rectangle Width="1" Height="14" Fill="{DynamicResource CardBorder}" Margin="6,0" />
+                    <Button x:Name="BtnExitApp" Click="BtnExitApp_Click" Theme="{StaticResource FooterExitBtnStyle}" ToolTip.Tip="Çıkış">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Viewbox Width="12" Height="12" Margin="0,0,5,0" VerticalAlignment="Center">
+                                <Path Data="{StaticResource IconPower}" Stroke="{DynamicResource TextMuted}" StrokeThickness="1.7" />
+                            </Viewbox>
+                            <TextBlock x:Name="TxtExitLabel" Text="Çıkış" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

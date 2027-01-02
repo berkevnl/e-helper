@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework><RuntimeIdentifier>linux-x64</RuntimeIdentifier><OutputType>WinExe</OutputType><AssemblyName>e-helper</AssemblyName></PropertyGroup><ItemGroup>
+<ProjectReference Include="../EHelper.Linux/EHelper.Linux.csproj" />
+<PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" /><PackageReference Include="Avalonia.Desktop" Version="12.2.1" /><PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" /><PackageReference Include="Avalonia.Wayland" Version="12.2.1" />
+<AvaloniaResource Include="../../../src/EHelper/Assets/logo.png" Link="Assets/logo.png" /><AvaloniaResource Include="../../../src/EHelper/Assets/app.ico" Link="Assets/app.ico" />
+</ItemGroup><ItemGroup><Content Include="../../../LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest"/><Content Include="../../docs/THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest"/></ItemGroup></Project>

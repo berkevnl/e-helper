@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+<ItemGroup>
+<Compile Include="../../../src/EHelper/Core/*.cs" Exclude="../../../src/EHelper/Core/HardwareDetector.cs" Link="Upstream/%(Filename)%(Extension)" />
+<Compile Include="../../../src/EHelper/Config/AppSettings.cs" Link="Upstream/AppSettings.cs" />
+<Compile Include="../../../src/EHelper/Hardware/Casper/ExcaliburSmi.cs" Link="Upstream/ExcaliburSmi.cs" />
+<Compile Include="../../../src/EHelper/Services/LocalizationManager.cs" Link="Upstream/LocalizationManager.cs" /></ItemGroup></Project>

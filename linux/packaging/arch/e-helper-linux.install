@@ -1,0 +1,28 @@
+# Kernel/DKMS removal is handled by the distribution hooks. Never unload here.
+post_install() {
+    systemd-sysusers /usr/lib/sysusers.d/e-helper.conf
+    udevadm control --reload-rules
+}
+post_upgrade() { post_install; }
+post_remove() {
+    udevadm control --reload-rules
+    udevadm settle --timeout=15
+    # The access helper has already been removed by pacman. Revoke ONLY the
+    # exact reviewed attributes; no firmware command or module load occurs.
+    for path in /sys/class/leds/excalibur::kbd_backlight-left /sys/class/leds/excalibur::kbd_backlight-middle /sys/class/leds/excalibur::kbd_backlight-right /sys/class/leds/excalibur::kbd_backlight-corners /sys/class/hwmon/hwmon*; do
+        [ -d "$path" ] || continue
+        case "$path" in
+            /sys/class/hwmon/*)
+                [ "$(cat "$path/name")" = excalibur_wmi ] || continue
+                attributes=pwm1 ;;
+            *) attributes='color mode brightness' ;;
+        esac
+        for attribute in $attributes; do
+            [ -f "$path/$attribute" ] && [ ! -L "$path/$attribute" ] || continue
+            chown root:root "$path/$attribute"
+            chmod go-w "$path/$attribute"
+        done
+    done
+    # Preserve policy configuration for review/reinstallation; with the rule
+    # and helper removed it grants no access. Never delete user preferences.
+}

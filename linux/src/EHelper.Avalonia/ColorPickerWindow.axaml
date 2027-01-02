@@ -1,0 +1,159 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="EHelper.Desktop.ColorPickerWindow" Title="Color" Width="396" SizeToContent="Height" CanResize="False" WindowDecorations="None" Background="Transparent" TransparencyLevelHint="Transparent" WindowStartupLocation="CenterOwner" UseLayoutRounding="True" PointerPressed="Window_MouseLeftButtonDown">
+    <Border Background="#1F1F1F" BorderBrush="#383838" BorderThickness="1" CornerRadius="4" Margin="8">
+        <Grid Margin="16,12,16,14">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0" Margin="0,0,0,12" PointerPressed="Header_MouseDown">
+                <TextBlock x:Name="TxtDialogTitle" Text="Color" FontSize="13" Foreground="#FFFFFF" VerticalAlignment="Center" />
+                <Button Content="✕" Width="26" Height="22" HorizontalAlignment="Right" Background="Transparent" Foreground="#8E8E93" BorderThickness="0" FontSize="11" Cursor="Hand" Click="BtnClose_Click">
+                    <Button.Template>
+                        <ControlTemplate>
+                            <Border x:Name="btnBrd" Background="{TemplateBinding Background}" CornerRadius="2">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+            <Grid Grid.Row="1" Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="188" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="18" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Width="188" Height="188" BorderBrush="#383838" BorderThickness="1" ClipToBounds="True" Cursor="Cross" PointerPressed="SvBox_MouseDown" PointerMoved="SvBox_MouseMove" PointerReleased="SvBox_MouseUp">
+                    <Grid x:Name="GridSvBox">
+                        <Rectangle x:Name="RectHueBase">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0.0%,50.0%" EndPoint="100.0%,50.0%">
+                                    <GradientStop Color="#FFFFFF" Offset="0.0" />
+                                    <GradientStop Color="#FF0000" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+                        <Rectangle>
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="50.0%,0.0%" EndPoint="50.0%,100.0%">
+                                    <GradientStop Color="#00000000" Offset="0.0" />
+                                    <GradientStop Color="#FF000000" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+                        <Canvas x:Name="CanvasReticle" IsHitTestVisible="False">
+                            <Ellipse x:Name="Reticle" Width="12" Height="12" Stroke="#FFFFFF" StrokeThickness="2" Fill="Transparent">
+                                </Ellipse>
+                        </Canvas>
+                    </Grid>
+                </Border>
+                <Border Grid.Column="2" Width="18" Height="188" BorderBrush="#383838" BorderThickness="1" ClipToBounds="True" Cursor="Hand" PointerPressed="HueBar_MouseDown" PointerMoved="HueBar_MouseMove" PointerReleased="HueBar_MouseUp">
+                    <Grid x:Name="GridHueBar">
+                        <Rectangle>
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="50.0%,0.0%" EndPoint="50.0%,100.0%">
+                                    <GradientStop Color="#FF0000" Offset="0.0" />
+                                    <GradientStop Color="#FFFF00" Offset="0.17" />
+                                    <GradientStop Color="#00FF00" Offset="0.33" />
+                                    <GradientStop Color="#00FFFF" Offset="0.50" />
+                                    <GradientStop Color="#0000FF" Offset="0.67" />
+                                    <GradientStop Color="#FF00FF" Offset="0.83" />
+                                    <GradientStop Color="#FF0000" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+                        <Canvas x:Name="CanvasHueThumb" IsHitTestVisible="False">
+                            <Border x:Name="HueThumb" Width="18" Height="5" Background="#FFFFFF" BorderBrush="#000000" BorderThickness="1" />
+                        </Canvas>
+                    </Grid>
+                </Border>
+                <Grid Grid.Column="4">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Border Grid.Row="0" x:Name="BrdNewColor" Height="78" Background="#FF0000" BorderBrush="#383838" BorderThickness="1" CornerRadius="1" />
+                    <TextBlock Grid.Row="1" Text="Hex" FontSize="11" Foreground="#CCCCCC" Margin="0,10,0,3" />
+                    <Border Grid.Row="2" Background="#2B2B2B" BorderBrush="#454545" BorderThickness="1" CornerRadius="1" Height="26">
+                        <TextBox x:Name="TxtHexInput" Background="Transparent" Foreground="#FFFFFF" BorderThickness="0" FontFamily="Consolas, Segoe UI" FontSize="12" VerticalContentAlignment="Center" Padding="5,0" CaretBrush="#0090FF" MaxLength="7" />
+                    </Border>
+                    <StackPanel Grid.Row="3" Margin="0,10,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="R " FontSize="11" Foreground="#AAAAAA" />
+                            <TextBlock x:Name="TxtRVal" Text="255" FontSize="11" Foreground="#FFFFFF" Margin="0,0,8,0" />
+                            <TextBlock Text="G " FontSize="11" Foreground="#AAAAAA" />
+                            <TextBlock x:Name="TxtGVal" Text="0" FontSize="11" Foreground="#FFFFFF" Margin="0,0,8,0" />
+                            <TextBlock Text="B " FontSize="11" Foreground="#AAAAAA" />
+                            <TextBlock x:Name="TxtBVal" Text="0" FontSize="11" Foreground="#FFFFFF" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+            <Grid Grid.Row="2" Margin="0,0,0,14">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <UniformGrid Grid.Row="0" Columns="14">
+                    <Button Background="#FF0000" Tag="#FF0000" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#FF3D00" Tag="#FF3D00" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#FF7A00" Tag="#FF7A00" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#FFB700" Tag="#FFB700" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#FFF200" Tag="#FFF200" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#76FF03" Tag="#76FF03" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#00E676" Tag="#00E676" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#1DE9B6" Tag="#1DE9B6" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#00E5FF" Tag="#00E5FF" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#0091EA" Tag="#0091EA" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#0022FF" Tag="#0022FF" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#651FFF" Tag="#651FFF" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#D500F9" Tag="#D500F9" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#FF007F" Tag="#FF007F" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                </UniformGrid>
+                <UniformGrid Grid.Row="1" Columns="14">
+                    <Button Background="#FFFFFF" Tag="#FFFFFF" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#E0E0E0" Tag="#E0E0E0" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#BDBDBD" Tag="#BDBDBD" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#9E9E9E" Tag="#9E9E9E" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#757575" Tag="#757575" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#616161" Tag="#616161" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#424242" Tag="#424242" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#000000" Tag="#000000" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#FFCDD2" Tag="#FFCDD2" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#FFE0B2" Tag="#FFE0B2" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#FFF9C4" Tag="#FFF9C4" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#DCEDC8" Tag="#DCEDC8" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#B2EBF2" Tag="#B2EBF2" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#D1C4E9" Tag="#D1C4E9" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                </UniformGrid>
+                <UniformGrid Grid.Row="2" Columns="14">
+                    <Button Background="#FFFFFF" Tag="#FFFFFF" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#F8FAFC" Tag="#F8FAFC" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#F1F5F9" Tag="#F1F5F9" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#E2E8F0" Tag="#E2E8F0" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#CBD5E1" Tag="#CBD5E1" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#94A3B8" Tag="#94A3B8" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#64748B" Tag="#64748B" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#475569" Tag="#475569" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#334155" Tag="#334155" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#1E293B" Tag="#1E293B" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#0F172A" Tag="#0F172A" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#FFFFFF" Tag="#FFFFFF" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#FFFFFF" Tag="#FFFFFF" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                    <Button Background="#FFFFFF" Tag="#FFFFFF" Click="Swatch_Click" Theme="{StaticResource ModernSwatchStyle}" />
+                </UniformGrid>
+            </Grid>
+            <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="BtnApply" Content="OK" Margin="0,0,8,0" Click="BtnApply_Click" Theme="{StaticResource WinDialogButtonStyle}" />
+                <Button x:Name="BtnCancel" Content="Cancel" Click="BtnCancel_Click" Theme="{StaticResource WinDialogButtonStyle}" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

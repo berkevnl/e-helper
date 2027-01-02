@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=E-Helper
+Comment=Native Linux telemetry and supported hardware controls
+Exec=e-helper
+Icon=e-helper
+Terminal=false
+Categories=Settings;HardwareSettings;
+StartupWMClass=e-helper
